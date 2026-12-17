@@ -2,27 +2,74 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
-import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, getProduct, parsePrice } from "@/data/site";
+import { deliveryChargeFor, getProduct, parsePrice } from "@/data/site";
 import { resolveDiscount } from "@/lib/discounts";
 
 type IncomingItem = { slug: string; size?: string; qty: number };
+type PaymentMethod = "online" | "cod";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_PROOF_BYTES = 8 * 1024 * 1024;
+const PROOF_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "application/pdf",
+];
+
+type OrderBody = {
+  customer?: { name?: string; email?: string; phone?: string; city?: string; address?: string };
+  items?: IncomingItem[];
+  discountCode?: string;
+  paymentMethod?: PaymentMethod;
+};
+
+/** The form posts multipart when a receipt is attached and JSON otherwise. */
+async function readBody(
+  request: Request,
+): Promise<{ body: OrderBody | null; proof: File | null; problem?: string }> {
+  const type = request.headers.get("content-type") ?? "";
+
+  if (!type.includes("multipart/form-data")) {
+    return { body: (await request.json().catch(() => null)) as OrderBody | null, proof: null };
+  }
+
+  const form = await request.formData().catch(() => null);
+  if (!form) return { body: null, proof: null, problem: "Could not read the form." };
+
+  const raw = form.get("payload");
+  let body: OrderBody | null = null;
+  if (typeof raw === "string") {
+    try {
+      body = JSON.parse(raw) as OrderBody;
+    } catch {
+      return { body: null, proof: null, problem: "Could not read the order." };
+    }
+  }
+
+  const file = form.get("proof");
+  return { body, proof: file instanceof File && file.size > 0 ? file : null };
+}
 
 /**
- * Places an order. Prices are looked up from the catalogue and the discount is
+ * Places an order. Prices come from the catalogue and the discount is
  * re-validated here — the client's numbers are never trusted.
+ *
+ * Bank transfers must arrive with a receipt: the file is stored in the private
+ * `payment-proofs` collection and linked to the order for staff to check.
+ * Cash on delivery needs nothing extra.
  */
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as {
-    customer?: { name?: string; email?: string; phone?: string; city?: string; address?: string };
-    items?: IncomingItem[];
-    discountCode?: string;
-  } | null;
+  const { body, proof, problem } = await readBody(request);
+  if (problem) return NextResponse.json({ ok: false, message: problem }, { status: 400 });
 
   if (!body?.customer || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ ok: false, message: "Your bag is empty." }, { status: 400 });
   }
+
+  const paymentMethod: PaymentMethod = body.paymentMethod === "online" ? "online" : "cod";
 
   const { name = "", email = "", phone = "", city = "", address = "" } = body.customer;
   if (!name.trim() || !EMAIL.test(email) || !city.trim() || !address.trim()) {
@@ -48,6 +95,24 @@ export async function POST(request: Request) {
     });
   }
 
+  if (paymentMethod === "online") {
+    if (!proof) {
+      return NextResponse.json(
+        { ok: false, message: "Attach a photo or PDF of your payment receipt to continue." },
+        { status: 400 },
+      );
+    }
+    if (!PROOF_TYPES.includes(proof.type)) {
+      return NextResponse.json(
+        { ok: false, message: "Receipts must be an image (JPG, PNG, WEBP, HEIC) or a PDF." },
+        { status: 400 },
+      );
+    }
+    if (proof.size > MAX_PROOF_BYTES) {
+      return NextResponse.json({ ok: false, message: "That file is larger than 8 MB." }, { status: 400 });
+    }
+  }
+
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const discount = body.discountCode
     ? await resolveDiscount(body.discountCode, subtotal)
@@ -56,11 +121,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: discount.message }, { status: 400 });
   }
 
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+  const shipping = deliveryChargeFor(subtotal);
   const total = Math.max(0, subtotal - discount.amount) + shipping;
 
   try {
     const payload = await getPayload({ config });
+
+    let proofId: number | undefined;
+    if (paymentMethod === "online" && proof) {
+      const buffer = Buffer.from(await proof.arrayBuffer());
+      const uploaded = await payload.create({
+        collection: "payment-proofs",
+        data: { note: `Order receipt from ${email.trim().toLowerCase()}` },
+        file: {
+          data: buffer,
+          mimetype: proof.type,
+          name: proof.name || `receipt-${Date.now()}.bin`,
+          size: buffer.length,
+        },
+      });
+      proofId = uploaded.id as number;
+    }
 
     const order = await payload.create({
       collection: "orders",
@@ -81,6 +162,9 @@ export async function POST(request: Request) {
         discountAmount: discount.amount,
         shipping,
         total,
+        paymentMethod,
+        paymentProof: proofId,
+        paymentVerified: false,
         status: "pending",
       },
     });
@@ -109,6 +193,11 @@ export async function POST(request: Request) {
       subtotal,
       discount: discount.amount,
       shipping,
+      paymentMethod,
+      message:
+        paymentMethod === "cod"
+          ? `Keep Rs ${total.toLocaleString("en-IN")} ready at your pickup location.`
+          : "We will confirm your transfer before dispatch.",
     });
   } catch (error) {
     console.error("[checkout] order could not be saved:", error);
@@ -119,7 +208,10 @@ export async function POST(request: Request) {
   }
 }
 
-/** Exposed so the checkout page can show the same shipping numbers the API uses. */
+/** Exposed so the checkout page can show the same numbers the API uses. */
 export async function GET() {
-  return NextResponse.json({ freeShippingThreshold: FREE_SHIPPING_THRESHOLD, shippingFee: SHIPPING_FEE });
+  return NextResponse.json({
+    freeShippingThreshold: 5000,
+    shippingFee: deliveryChargeFor(0),
+  });
 }

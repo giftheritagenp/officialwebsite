@@ -158,10 +158,38 @@ checks the admin itself is untouched, then restores the previous values.
 - `/api/discount` validates a code against the CMS (active, expiry, minimum
   spend, usage limit) and returns the amount to deduct.
 - `/api/checkout` re-prices the bag from the catalogue, re-validates the code,
-  applies delivery (free over Rs 5,000, otherwise Rs 150), writes the order and
-  increments the code's redemption count. Client prices are never trusted.
+  applies delivery, writes the order and increments the code's redemption count.
+  Client prices are never trusted.
 - The order appears immediately in `Admin → Orders` and on the dashboard's
   “Recent orders” table.
+
+### Payment
+
+Checkout offers two methods, and the order stores which one was used:
+
+| Method | What happens |
+|---|---|
+| **Online payment** | The page shows the bank QR and account details, and the customer must attach a receipt (image or PDF, max 8 MB) before the order can be placed. |
+| **Cash on delivery** | Nothing to upload. The page says “Keep Rs … ready at your pickup location” and the order is placed straight away. |
+
+The receipt is stored in the **Payment proofs** collection (`Admin → Sales →
+Payment proofs`), which lives outside `public/` and is staff-only — an anonymous
+request gets a 403. Open the order, check the amount on the receipt, then tick
+**Payment verified**.
+
+**Delivery charge:** the total is always shown as *Product price* + *Delivery
+charge* = *Total amount*. Delivery is Rs 150, waived once the product value is
+**over** Rs 5,000 (exactly Rs 5,000 still pays the fee, matching the announcement
+bar). The rule lives in `deliveryChargeFor()` in `src/data/site.ts` and is applied
+by the API, not the browser.
+
+**Replacing the QR:** `Admin → Storefront → Store settings → Payment — bank
+transfer`. Upload the QR from your bank and set the account fields; until then
+the checkout falls back to `public/images/payment-qr.png` (regenerate it with
+`node scripts/make-payment-qr.mjs`).
+
+The checkout page asks `/api/payment-info` for the QR and bank lines, so changing
+them in the admin needs no redeploy.
 
 ## Store settings
 
