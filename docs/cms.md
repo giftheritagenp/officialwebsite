@@ -43,6 +43,34 @@ discount codes. It is idempotent: running it again only tops up what is missing.
 Default admin account: `hello@giftheritagenepal.com` / `Heritage@2026` — change
 the password after the first login.
 
+## Ten-minute tour
+
+Open `/admin` and sign in with `hello@giftheritagenepal.com` / `Heritage@2026`.
+
+1. **Home** — the KPIs, the 14-day revenue chart, Top products, recent orders,
+   low stock. Every number is live from the database.
+2. **Products → any product** — the form runs top to bottom in the order the
+   brief asks for. Open the *Gifting* tab for occasion, collections and the
+   “Show in Bestsellers” checkbox.
+3. **Bestsellers round trip** — untick the checkbox, save, open `/` in the
+   storefront: the product is gone from the Bestsellers rail. Tick it again,
+   save, reload: it is back. (Collection hooks revalidate the page; no deploy.)
+4. **Orders → newest** — every order placed at `/checkout` lands here with its
+   customer, delivery address, line items, discount and totals. Change a status
+   and it shows on the dashboard pill.
+5. **Discounts** — edit `WELCOME10` to 20% and try it at checkout; the bag
+   total updates. Set `active` off and the code is rejected with a reason.
+6. **Announcements** — edit a message (or add one); the bar above the storefront
+   header picks it up and cycles through it every 5s. `Store settings` switches
+   between slide and marquee, or turns the bar off.
+7. **Code snippets** — paste a tag into Head, save, then view source on the
+   storefront: it sits between `<head>` and `</head>`. Body code appears as the
+   first thing inside `<body>`; footer code inside `<footer>`. `npm run
+   cms:verify` proves the placement automatically.
+8. **Media** — uploads are resized to thumbnail/card/wide automatically and
+   served from `/api/media/file/...`.
+9. **Users** — add a second admin account, or change the seeded password.
+
 ## Collections
 
 | Collection | What it holds |

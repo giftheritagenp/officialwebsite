@@ -21,7 +21,10 @@ const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:3000",
+  // Empty by default: upload URLs are then stored relative (`/api/media/file/…`)
+  // and work from any host — localhost, a preview domain, or production.
+  // Set PAYLOAD_SERVER_URL only if you need absolute URLs (e.g. emails).
+  serverURL: process.env.PAYLOAD_SERVER_URL ?? "",
   secret: process.env.PAYLOAD_SECRET ?? "gift-heritage-dev-secret-change-me",
   admin: {
     user: Users.slug,
