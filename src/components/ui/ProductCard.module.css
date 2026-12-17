@@ -2,6 +2,24 @@
   position: relative;
 }
 
+/* Framed card — the homepage Bestsellers grid: a 1px ink rule with a white
+   mat around the photograph, matching the reference. */
+.card[data-framed="true"] {
+  border: 1px solid var(--ink);
+  background: var(--white);
+  padding: 10px;
+  height: 100%;
+}
+
+.card[data-framed="true"] .info {
+  padding: 14px 4px 16px;
+}
+
+.card[data-framed="true"] .badge {
+  top: 20px;
+  left: 20px;
+}
+
 .mediaWrap {
   position: relative;
   display: block;

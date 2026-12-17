@@ -33,7 +33,7 @@ export function Bestsellers({ products }: { products?: Product[] } = {}) {
         >
           {list.map((p) => (
             <motion.div key={p.slug} variants={enterItem}>
-              <ProductCard product={p} variant="grid" />
+              <ProductCard product={p} variant="grid" framed />
             </motion.div>
           ))}
         </motion.div>
