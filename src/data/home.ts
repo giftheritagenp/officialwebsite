@@ -82,14 +82,6 @@ export const newArrivals: Product[] = [
     img: "/images/product-mud.jpg",
     imgHover: "/images/model-a.jpg",
   },
-  {
-    slug: "garment-tee-rust",
-    name: "Garment Tee — Rust",
-    category: "Tees",
-    price: "£74",
-    img: "/images/product-rust.jpg",
-    imgHover: "/images/model-a.jpg",
-  },
 ];
 
 export const bestsellers: Product[] = [

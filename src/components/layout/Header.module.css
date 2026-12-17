@@ -100,8 +100,13 @@
   transform-origin: left;
 }
 
+/* Bag is label + count on one line, unlike the stacked label/underline links. */
 .bag {
   margin-left: 6px;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 .bagCount {

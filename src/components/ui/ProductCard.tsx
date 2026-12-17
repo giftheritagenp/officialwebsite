@@ -44,8 +44,10 @@ export function ProductCard({ product, className, priority }: Props) {
         <a href="#" className={styles.name}>
           {product.name}
         </a>
-        <span className={styles.meta}>{product.category}</span>
-        <span className={styles.price}>{product.price}</span>
+        <span className={styles.infoMeta}>
+          <span className={styles.meta}>{product.category}</span>
+          <span className={styles.price}>{product.price}</span>
+        </span>
       </div>
     </article>
   );

@@ -30,8 +30,10 @@
   color: var(--bone);
 }
 
-/* label-swap: row holds normal label + ghost copy stacked; both shift on hover */
+/* label-swap: row is a 12px window holding the label + a ghost copy below it;
+   hover slides both up one label-height, so the swap reads as a tick. */
 .labelRow {
+  position: relative;
   display: block;
   overflow: hidden;
   height: 12px; /* 12px label at line-height 1 */
@@ -45,21 +47,16 @@
   line-height: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .labelGhost {
   position: absolute;
-  left: 26px;
-  top: 17px;
-  transform: translateY(100%);
+  left: 0;
+  top: 100%;
 }
 
-@media (max-width: 809.98px) {
-  .button {
-    padding: 14px 20px;
-  }
-  .labelGhost {
-    left: 20px;
-    top: 14px;
-  }
+.button:hover .label,
+.button:focus-visible .label {
+  transform: translateY(-100%);
 }

@@ -110,6 +110,11 @@
     margin-top: 28px;
     flex-wrap: wrap;
   }
+  /* stacked CTAs read as a ragged pair when widths are content-sized;
+     make both full-width rows so the block stays squared off. */
+  .actions > * {
+    flex: 1 0 100%;
+  }
   .meta {
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;

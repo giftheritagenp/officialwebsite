@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify": "node scripts/verify.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -34,6 +36,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/gsap": "^1.20.2",
     "@types/node": "^20.19.43",
@@ -41,6 +44,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "puppeteer-core": "^26.3.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

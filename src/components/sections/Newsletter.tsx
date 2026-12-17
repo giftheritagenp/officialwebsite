@@ -15,7 +15,10 @@ export function Newsletter() {
         <p className={`label-mono ${styles.label}`}>{newsletter.label}</p>
 
         <div className={styles.row}>
-          <h2 className={`mona h2 ${styles.title}`}>{newsletter.title}</h2>
+          <div className={styles.head}>
+            <h2 className={`mona h2 ${styles.title}`}>{newsletter.title}</h2>
+            <p className={styles.note}>{newsletter.note}</p>
+          </div>
 
           <form
             className={styles.form}
@@ -44,8 +47,6 @@ export function Newsletter() {
             </button>
           </form>
         </div>
-
-        <p className={styles.note}>{newsletter.note}</p>
       </div>
     </section>
   );

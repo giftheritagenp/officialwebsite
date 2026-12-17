@@ -67,11 +67,13 @@
   text-transform: uppercase;
 }
 
+/* Name wraps freely on the left; category + price stay glued to the right so
+   long titles never split the meta pair across lines. */
 .info {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   padding-top: 12px;
 }
 
@@ -81,6 +83,15 @@
   line-height: 1.35;
   color: var(--ink);
   flex: 1 1 auto;
+  min-width: 0;
+}
+
+.infoMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding-top: 1px;
 }
 
 .name:hover {
@@ -101,7 +112,6 @@
   font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--ink);
-  margin-left: auto;
 }
 
 @media (max-width: 809.98px) {

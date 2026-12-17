@@ -24,13 +24,7 @@ export function Editorial() {
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
           >
-            <motion.div
-              className={styles.media}
-              initial={{ clipPath: "inset(100% 0 0 0)" }}
-              whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ ...enter, duration: 0.8, delay: i * 0.1 }}
-            >
+            <div className={styles.media}>
               <Image
                 className={styles.img}
                 src={ed.img}
@@ -38,7 +32,18 @@ export function Editorial() {
                 fill
                 sizes="(max-width: 809px) 100vw, 50vw"
               />
-            </motion.div>
+              {/* Cover wipes upward to reveal the image. Chosen over animating
+                  clip-path on .media: a clipped ancestor keeps the lazy image
+                  out of the intersection area, so it would never load. */}
+              <motion.span
+                className={styles.cover}
+                aria-hidden="true"
+                initial={{ scaleY: 1 }}
+                whileInView={{ scaleY: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ ...enter, duration: 0.8, delay: i * 0.1 }}
+              />
+            </div>
             <div className={styles.body}>
               <motion.p className={`label-mono ${styles.eyebrow}`} variants={enterItem}>
                 {ed.eyebrow}

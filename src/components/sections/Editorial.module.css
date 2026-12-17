@@ -26,6 +26,17 @@
 
 .img {
   object-fit: cover;
+  object-position: 50% 28%;
+}
+
+/* Reveal cover: ink panel that scales away upward over the image. */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--ink);
+  transform-origin: top;
+  will-change: transform;
 }
 
 .media::after {
