@@ -147,7 +147,8 @@
   right: 0;
   bottom: 0;
   background: var(--bone);
-  padding: 32px var(--pad-x);
+  /* reference .uod9f6 */
+  padding: 8px 24px 28px;
   z-index: 9;
   display: flex;
   flex-direction: column;
@@ -194,5 +195,8 @@
   }
   .nav {
     padding-inline: var(--pad-x);
+  }
+  .menu {
+    padding: 4px 16px 24px;
   }
 }

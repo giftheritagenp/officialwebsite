@@ -222,8 +222,22 @@ A second pass closed the remaining card-level gaps:
 Product cards are now a `variant` prop (`feature` | `grid`) rather than one
 card stretched two ways, so both reference components are represented honestly.
 
-`npm run conformance` is green on every metric it knows, axe still reports 0
-violations at 1440 and 360, and no width has overflow or console errors.
+A third pass closed the last three deltas:
+
+- **Footer wordmark** now spans exactly **102%** of its container at every width
+  (`51.3cqw`, derived by measuring the face: the word is 1.9883× its font-size
+  wide). It was previously approximated with `clamp()` and filled only 47.7%.
+  The glyphs also overhung their line box at `line-height: .78` and were being
+  clipped by the footer edge; the wordmark now carries enough bottom padding to
+  contain them.
+- **Footer padding** follows the reference's `72 / 24 / 24` (64 and 56 at the
+  smaller breakpoints), which is what stops the wordmark sitting flush.
+- **Mobile menu** padding matches `.uod9f6` (`8 24 28`, `4 16 24` at phone).
+- **Journal cards** carry the reference's 1px ink border.
+
+`npm run conformance` is green on every metric it knows — including a new guard
+that asserts the wordmark stays at 102% — axe reports 0 violations at 1440 and
+360, and no width has overflow or console errors.
 
 ### Deliberate deviation: the hero
 

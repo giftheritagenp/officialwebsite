@@ -58,9 +58,13 @@ export function Footer() {
           </ul>
         </div>
 
-        <Link href="/" className={`mona ${styles.wordmark}`} aria-label={brand.name}>
-          {brand.wordmark}
-        </Link>
+        {/* container-query wrapper: the wordmark is sized as a share of this
+            box so it fills the footer exactly like the reference (102%) */}
+        <div className={styles.wordmarkBox}>
+          <Link href="/" className={`mona ${styles.wordmark}`} aria-label={brand.name}>
+            {brand.wordmark}
+          </Link>
+        </div>
       </div>
     </footer>
   );

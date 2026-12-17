@@ -1,8 +1,8 @@
 .footer {
   background: var(--ink);
   color: var(--bone);
-  padding-top: 96px;
-  padding-bottom: 0;
+  /* reference .ara3lt: 72 / 24 / 24, tightened at each breakpoint */
+  padding: 72px 0 24px;
   overflow: hidden;
 }
 
@@ -90,15 +90,25 @@
 }
 
 /* giant wordmark — sized so it fills the container width */
+.wordmarkBox {
+  container-type: inline-size;
+  width: 100%;
+}
+
+/* 51.3cqw is measured from the face: at 1px the word renders 1.9883px wide,
+   so 102 / 1.9883 makes it span 102% of the footer exactly as the reference
+   does, at every width, instead of approximating with clamp(). */
 .wordmark {
   display: block;
   width: 100%;
-  font-size: clamp(90px, 24vw, 348px);
+  font-size: 51.3cqw;
   line-height: 0.78;
   text-align: center;
   color: var(--bone);
   letter-spacing: -0.02em;
-  padding-bottom: 0.06em;
+  /* room for the glyph bottoms: at line-height .78 the letters overhang
+     their line box and were clipped by the footer edge */
+  padding-bottom: 0.16em;
   user-select: none;
 }
 
@@ -111,7 +121,7 @@
 
 @media (max-width: 809.98px) {
   .footer {
-    padding-top: 64px;
+    padding: 64px 0 24px;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(50px, 1fr));
@@ -123,7 +133,5 @@
     align-items: flex-start;
     gap: 10px;
   }
-  .wordmark {
-    font-size: clamp(64px, 26vw, 160px);
-  }
+
 }

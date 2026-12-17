@@ -17,6 +17,8 @@
   flex-direction: column;
   background: var(--bone);
   color: var(--ink);
+  /* reference .rpl13d */
+  border: 1px solid var(--ink);
   transition: transform var(--dur-base) var(--ease-out);
 }
 

@@ -79,6 +79,19 @@ for (const width of WIDTHS) {
         const el = q('main section[aria-label="Bestsellers"] article [class*="media"]');
         return el ? Math.round(el.getBoundingClientRect().height) : null;
       })(),
+      wordmarkPct: (() => {
+        const wm = q("footer a[class*=wordmark]");
+        if (!wm) return null;
+        const box = wm.closest("div");
+        const cs = getComputedStyle(wm);
+        const probe = document.createElement("span");
+        probe.textContent = wm.textContent.trim();
+        probe.style.cssText = `position:absolute;white-space:nowrap;font-family:${cs.fontFamily};font-size:${cs.fontSize};letter-spacing:${cs.letterSpacing};font-variation-settings:${cs.fontVariationSettings};text-transform:uppercase`;
+        document.body.appendChild(probe);
+        const w = probe.getBoundingClientRect().width;
+        probe.remove();
+        return +((w / box.getBoundingClientRect().width) * 100).toFixed(1);
+      })(),
       gridCols: (() => {
         const el = q('main section[aria-label="Bestsellers"] div[class*="grid"]');
         return el ? getComputedStyle(el).gridTemplateColumns.split(" ").length : null;
@@ -160,6 +173,8 @@ console.log("");
 row("feature card h", (r) => r.featureCardH, (w) => (w >= 1200 ? 976 : w >= 810 ? 640 : 460));
 row("grid card h", (r) => r.gridCardH, () => 425);
 row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : 3));
+console.log("");
+row("wordmark width %", (r) => r.wordmarkPct, () => 102, 1);
 
 console.log("\n--- fixed tokens (1440) ---");
 const m1440 = results.find((r) => r.width === 1440);
