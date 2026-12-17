@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-import Providers from "./providers";
 
 const geistMono = GeistMono;
 
@@ -18,8 +17,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistMono.variable} antialiased`}>
+      <head>
+        {/* the display face is the largest paint on every route: fetch it in
+            parallel with the CSS instead of after it */}
+        <link
+          rel="preload"
+          href="/fonts/MonaSans-wdth75.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );
