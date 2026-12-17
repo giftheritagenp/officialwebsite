@@ -162,11 +162,11 @@ main {
   padding-inline: var(--pad-x);
 }
 
-/* type presets — Mona Sans rendered at wdth 75 / wght 900 */
+/* type presets — Mona Sans rendered at wdth 75 / wght 800 */
 .mona {
   font-family: var(--font-mona);
   font-weight: 400;
-  font-variation-settings: "wdth" 75, "wght" 900;
+  font-variation-settings: "wdth" 75, "wght" 800;
   text-transform: uppercase;
 }
 
@@ -211,9 +211,7 @@ main {
 
 @media (max-width: 809.98px) {
   .h1-hero {
-    /* 64px at wght 900 runs wider than a 390px phone; step down so the
-       headline keeps its full stop instead of clipping at the viewport edge */
-    font-size: min(64px, 14.4vw);
+    font-size: 64px;
   }
   .h1-alt {
     font-size: 48px;

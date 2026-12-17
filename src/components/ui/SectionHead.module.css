@@ -21,6 +21,12 @@
   margin: 0;
 }
 
+/* Bestsellers and New arrivals only — the rest of the headings stay at the
+   shared .mona weight. */
+.title[data-bold="true"] {
+  font-variation-settings: "wdth" 75, "wght" 900;
+}
+
 .cta {
   flex-shrink: 0;
   margin-bottom: 6px;
