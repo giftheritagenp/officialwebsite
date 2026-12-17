@@ -12,6 +12,11 @@ export const metadata: Metadata = {
 
 const SHOTS = [
   {
+    src: "/admin-preview/00-sign-in.jpg",
+    title: "Sign in",
+    copy: "A single white card on bone, with a rust hairline across the top — Archivo for the fields, Helvetica for the wordmark.",
+  },
+  {
     src: "/admin-preview/01-dashboard.jpg",
     title: "Home",
     copy: "Revenue, orders, products and average order across the top; a 14-day revenue chart and Top products underneath; recent orders with status pills, low stock and quick actions on the right.",
@@ -60,7 +65,8 @@ export default function AdminPreviewPage() {
         <p className={styles.label}>( Back office )</p>
         <h1 className={styles.title}>Inside the admin</h1>
         <p className={styles.lead}>
-          Snapshots of the Payload CMS that ships with this site — real data, not mockups. The live
+          Nine snapshots of the Payload CMS that ships with this site — real data, not mockups,
+          in the storefront palette with Archivo body text and Helvetica headings. The live
           admin is at <code className={styles.code}>/admin</code>; sign in there from its own browser
           tab, because embedded previews cannot keep the session cookie.
         </p>

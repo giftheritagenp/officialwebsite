@@ -8,6 +8,7 @@
   display: grid;
   gap: clamp(20px, 2.4vw, 32px);
   font-family: var(--font-sans, system-ui);
+  color: var(--theme-text);
 }
 
 .header {
@@ -21,17 +22,19 @@
 .eyebrow {
   margin: 0 0 6px;
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--theme-elevation-500);
+  color: var(--ghn-rust, #c8431c);
 }
 
 .title {
   margin: 0;
-  font-size: clamp(24px, 2.2vw, 32px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-family: var(--font-helvetica, Helvetica, "Helvetica Neue", Arial, sans-serif);
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 
 .subtitle {
@@ -91,6 +94,7 @@
 
 .statCard {
   border: 1px solid var(--theme-elevation-150);
+  border-top: 3px solid var(--card-accent, var(--ghn-rust, #c8431c));
   border-radius: 10px;
   background: var(--theme-elevation-0);
   padding: 20px 22px;
@@ -98,19 +102,39 @@
   gap: 6px;
 }
 
+/* each figure owns one colour from the storefront palette */
+.stats > .statCard:nth-child(1) {
+  --card-accent: var(--ghn-rust, #c8431c);
+}
+
+.stats > .statCard:nth-child(2) {
+  --card-accent: var(--ghn-ink, #0e0e0e);
+}
+
+.stats > .statCard:nth-child(3) {
+  --card-accent: var(--ghn-muted, #6b6862);
+}
+
+.stats > .statCard:nth-child(4) {
+  --card-accent: var(--ghn-rust-line, rgba(200, 67, 28, 0.32));
+}
+
 .statLabel {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--theme-elevation-500);
 }
 
 .statValue {
   margin: 0;
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-helvetica, Helvetica, "Helvetica Neue", Arial, sans-serif);
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .statSub {
@@ -150,9 +174,20 @@
 
 .panelTitle {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-helvetica, Helvetica, "Helvetica Neue", Arial, sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.panelTitle::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--ghn-rust, #c8431c);
 }
 
 .link {
@@ -219,18 +254,25 @@
 
 .badge[data-status="paid"],
 .badge[data-status="delivered"] {
-  background: #e7f2e9;
-  color: #1f5c33;
+  background: var(--ghn-ink, #0e0e0e);
+  color: var(--ghn-bone, #f1efea);
 }
 
-.badge[data-status="pending"] {
-  background: #fdf1e3;
-  color: #8a4b12;
+.badge[data-status="pending"],
+.badge[data-status="packed"] {
+  background: rgba(200, 67, 28, 0.12);
+  color: var(--ghn-rust, #c8431c);
+}
+
+.badge[data-status="shipped"] {
+  background: var(--ghn-surface, #e4e1da);
+  color: #3a3733;
 }
 
 .badge[data-status="cancelled"] {
-  background: #fbe9e7;
-  color: #8c2b1f;
+  background: transparent;
+  color: var(--theme-elevation-500);
+  box-shadow: inset 0 0 0 1px var(--ghn-ink-24, rgba(14, 14, 14, 0.24));
 }
 
 /* ---------- lists ---------- */
@@ -295,6 +337,7 @@
 
 .quickLink:hover {
   background: var(--theme-elevation-100);
+  color: var(--ghn-rust, #c8431c);
 }
 
 /* ---------- responsive ---------- */
@@ -352,20 +395,20 @@
   display: flex;
   align-items: flex-end;
   height: 100%;
-  background: var(--theme-elevation-50);
+  background: var(--theme-elevation-100);
   border-radius: 3px;
   overflow: hidden;
 }
 
 .bar {
   width: 100%;
-  background: var(--theme-text);
+  background: var(--ghn-rust, #c8431c);
   border-radius: 3px 3px 0 0;
   transition: height 200ms ease;
 }
 
 .bar:hover {
-  background: #c8431c;
+  background: var(--ghn-ink, #0e0e0e);
 }
 
 .barLabel {

@@ -1,8 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 type Result = { label: string; value: string; ok?: boolean };
+
+/** Browser facts, read once and cached so the snapshot stays referentially stable. */
+let cachedEnv: Result[] | null = null;
+
+function readEnv(): Result[] {
+  if (cachedEnv) return cachedEnv;
+
+  let framed = false;
+  try {
+    framed = window.self !== window.top;
+  } catch {
+    framed = true;
+  }
+
+  let cookieStore = true;
+  try {
+    document.cookie = "ghn_probe=1; SameSite=Lax; path=/";
+    cookieStore = document.cookie.includes("ghn_probe=1");
+    document.cookie = "ghn_probe=; Max-Age=0; path=/";
+  } catch {
+    cookieStore = false;
+  }
+
+  cachedEnv = [
+    { label: "Page address", value: window.location.href },
+    { label: "Origin", value: window.location.origin },
+    { label: "Protocol", value: window.location.protocol, ok: window.location.protocol === "https:" },
+    { label: "Framed (inside an iframe)", value: framed ? "YES — cookies are third-party here" : "no", ok: !framed },
+    { label: "navigator.cookieEnabled", value: String(navigator.cookieEnabled), ok: navigator.cookieEnabled },
+    { label: "A test cookie could be written", value: cookieStore ? "yes" : "NO", ok: cookieStore },
+  ];
+
+  return cachedEnv;
+}
+
+const emptyEnv = (): Result[] => [];
+
+function subscribe() {
+  return () => {};
+}
 
 /**
  * Answers "why can't I sign in?" without devtools: is this page framed, are
@@ -10,36 +50,9 @@ type Result = { label: string; value: string; ok?: boolean };
  * does the session survive the next request.
  */
 export function Diag() {
-  const [env, setEnv] = useState<Result[]>([]);
   const [run, setRun] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let framed = false;
-    try {
-      framed = window.self !== window.top;
-    } catch {
-      framed = true;
-    }
-    const cookiesEnabled = navigator.cookieEnabled;
-    let cookieStore = true;
-    try {
-      document.cookie = "ghn_probe=1; SameSite=Lax; path=/";
-      cookieStore = document.cookie.includes("ghn_probe=1");
-      document.cookie = "ghn_probe=; Max-Age=0; path=/";
-    } catch {
-      cookieStore = false;
-    }
-
-    setEnv([
-      { label: "Page address", value: window.location.href },
-      { label: "Origin", value: window.location.origin },
-      { label: "Protocol", value: window.location.protocol, ok: window.location.protocol === "https:" },
-      { label: "Framed (inside an iframe)", value: framed ? "YES — cookies are third-party here" : "no", ok: !framed },
-      { label: "navigator.cookieEnabled", value: String(cookiesEnabled), ok: cookiesEnabled },
-      { label: "A test cookie could be written", value: cookieStore ? "yes" : "NO", ok: cookieStore },
-    ]);
-  }, []);
+  const env = useSyncExternalStore(subscribe, readEnv, emptyEnv);
 
   async function test() {
     setBusy(true);

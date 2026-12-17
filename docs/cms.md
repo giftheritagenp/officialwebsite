@@ -176,7 +176,15 @@ support email.
 - The sidebar is pinned open above 1025px (Payload collapses it under 1440px by
   default, which leaves most laptops looking bare).
 - The palette, radii and type in `src/app/(payload)/custom.scss` mirror the
-  storefront: bone background, ink text, rust accent.
+  storefront and use nothing outside it: bone `#f1efea`, ink `#0e0e0e`,
+  surface `#e4e1da`, muted `#6b6862`, white and rust `#c8431c`. Hairlines are
+  ink at 8/14/24% — no new hues.
+- Type is admin-only: **Archivo** for body, labels, tables and the sidebar
+  (self-hosted from `public/fonts/archivo`, loaded only by the admin layout);
+  **Helvetica** for every heading. The storefront keeps Mona Sans and Switzer.
+- The sidebar carries the wordmark, uppercase group labels, 14px links and a
+  rust rule plus white pill on the current page. Stat cards, chart bars, status
+  pills, tabs, buttons and focus rings all draw from the same five colours.
 - Verified with `npm run qa:admin` — no horizontal overflow from 320px to 2560px
   across dashboard, product list, product edit, orders and code snippets.
 
