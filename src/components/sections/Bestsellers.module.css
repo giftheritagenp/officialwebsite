@@ -1,0 +1,55 @@
+.section {
+  padding-block: 120px;
+  background: var(--surface);
+  /* small muted text needs the darker pairing on this tone */
+  --muted: var(--muted-on-surface);
+}
+
+.grid {
+  display: grid;
+  /* reference card is 340 wide with a 425 (4:5) image, which only resolves to
+     a whole number of columns at four across */
+  grid-template-columns: repeat(4, minmax(50px, 1fr));
+  gap: 40px 8px;
+  margin-top: 48px;
+}
+
+@media (max-width: 1439.98px) and (min-width: 1200px) {
+  .grid {
+    gap: 32px 8px;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .section {
+    padding-block: 96px;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(50px, 1fr));
+    gap: 36px 16px;
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .section {
+    padding-block: 72px;
+  }
+  .grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--pad-x) * -1);
+    padding-inline: var(--pad-x);
+    margin-top: 32px;
+  }
+  .grid::-webkit-scrollbar {
+    display: none;
+  }
+  .grid > * {
+    flex: 0 0 64%;
+    scroll-snap-align: start;
+  }
+}

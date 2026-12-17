@@ -1,0 +1,63 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px 26px;
+  border-radius: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.primary {
+  background: var(--rust);
+  /* white (4.91:1) rather than bone (4.27:1) meets AA at 12px */
+  color: var(--white);
+}
+
+.primary:hover {
+  background: var(--ink);
+}
+
+.secondary {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.secondary:hover {
+  background: var(--ink);
+  color: var(--bone);
+}
+
+/* label-swap: row is a 12px window holding the label + a ghost copy below it;
+   hover slides both up one label-height, so the swap reads as a tick. */
+.labelRow {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 12px; /* 12px label at line-height 1 */
+}
+
+.label {
+  display: block;
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.labelGhost {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+
+.button:hover .label,
+.button:focus-visible .label {
+  transform: translateY(-100%);
+}

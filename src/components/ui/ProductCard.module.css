@@ -1,0 +1,166 @@
+.card {
+  position: relative;
+}
+
+.media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* reference .1dhrf8s — new arrivals feature card */
+.card[data-variant="feature"] .media {
+  height: 976px;
+}
+
+/* reference .UcFSE — 340px catalogue card, 425px image */
+.card[data-variant="grid"] .media {
+  height: 425px;
+}
+
+.img {
+  object-fit: cover;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.imgHover {
+  opacity: 0;
+}
+
+.card:hover .imgHover {
+  opacity: 1;
+}
+
+.card:hover .img:not(.imgHover) {
+  opacity: 0;
+}
+
+/* quick-add bar slides up from the image bottom on hover */
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--ink);
+  color: var(--bone);
+  transform: translateY(100%);
+  transition: transform var(--dur-base) var(--ease-out);
+  padding: 14px 16px;
+}
+
+.card:hover .bar {
+  transform: translateY(0);
+}
+
+.barLabel {
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  text-align: center;
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--bone);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Name wraps freely on the left; category + price stay glued to the right so
+   long titles never split the meta pair across lines. */
+.info {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+/* reference .1pia8mz — grid card meta block metrics */
+.card[data-variant="grid"] .info {
+  padding: 14px 14px 18px;
+  gap: 12px;
+}
+
+.card[data-variant="grid"] .name {
+  min-height: 54px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.name {
+  font-family: var(--font-switzer);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.infoMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding-top: 1px;
+}
+
+.name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.price {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+@media (max-width: 1199.98px) {
+  .card[data-variant="feature"] .media {
+    height: 640px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .card[data-variant="feature"] .media {
+    height: 460px;
+  }
+  .bar {
+    display: none; /* touch: no hover state — keep card static */
+  }
+  /* two products per row on phones leave ~150px per card: stack the meta
+     under the name instead of squeezing the title to a few characters */
+  .info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .name {
+    font-size: 12px;
+  }
+  .infoMeta {
+    padding-top: 0;
+  }
+}

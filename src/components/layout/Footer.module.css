@@ -1,0 +1,137 @@
+.footer {
+  background: var(--ink);
+  color: var(--bone);
+  /* reference .ara3lt: 72 / 24 / 24, tightened at each breakpoint */
+  padding: 72px 0 24px;
+  overflow: hidden;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(50px, 1fr));
+  gap: 32px;
+  padding-bottom: 72px;
+}
+
+.colTitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* bone @45% measured 4.08:1 on ink; @52% clears the 4.5:1 floor */
+  color: color-mix(in srgb, var(--bone) 52%, transparent);
+  margin-bottom: 18px;
+}
+
+.colList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.colLink {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-switzer);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--bone);
+}
+
+.underline {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.legalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--bone) 16%, transparent);
+}
+
+.copy {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+
+.legal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 20px;
+}
+
+.legalLink {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+
+.legalLink:hover {
+  color: var(--bone);
+}
+
+/* giant wordmark — sized so it fills the container width */
+.wordmarkBox {
+  container-type: inline-size;
+  width: 100%;
+}
+
+/* 51.3cqw is measured from the face: at 1px the word renders 1.9883px wide,
+   so 102 / 1.9883 makes it span 102% of the footer exactly as the reference
+   does, at every width, instead of approximating with clamp(). */
+.wordmark {
+  display: block;
+  width: 100%;
+  font-size: 51.3cqw;
+  line-height: 0.78;
+  text-align: center;
+  color: var(--bone);
+  letter-spacing: -0.02em;
+  /* room for the glyph bottoms: at line-height .78 the letters overhang
+     their line box and were clipped by the footer edge */
+  padding-bottom: 0.16em;
+  user-select: none;
+}
+
+@media (max-width: 1199.98px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(50px, 1fr));
+    gap: 40px 24px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .footer {
+    padding: 64px 0 24px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(50px, 1fr));
+    gap: 32px 20px;
+    padding-bottom: 48px;
+  }
+  .legalRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+}

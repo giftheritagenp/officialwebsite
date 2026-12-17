@@ -1,0 +1,32 @@
+.section {
+  /* first block under the hero: top padding only, per the reference */
+  padding-block: 64px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(50px, 1fr));
+  gap: 56px 16px;
+  margin-top: 48px;
+}
+
+@media (max-width: 1199.98px) {
+  .section {
+    padding-block: 72px 0;
+  }
+  .grid {
+    gap: 44px 12px;
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .section {
+    padding-block: 48px 0;
+  }
+  /* reference keeps two columns on the phone, with a wider row gap */
+  .grid {
+    gap: 28px 8px;
+    margin-top: 32px;
+  }
+}

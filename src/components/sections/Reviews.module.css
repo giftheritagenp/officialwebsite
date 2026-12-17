@@ -1,0 +1,163 @@
+.section {
+  /* reference reviews block pads 96px, tighter than the other sections */
+  padding-block: 96px;
+  background: var(--bone);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+}
+
+.label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0;
+}
+
+.figures {
+  display: flex;
+  gap: 48px;
+  align-items: flex-end;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.figureValue {
+  font-family: var(--font-mona);
+  font-weight: 400;
+  font-variation-settings: "wdth" 75, "wght" 800;
+  font-size: 48px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.figureCaption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scroller {
+  display: flex;
+  gap: 16px;
+  margin-top: 48px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  /* full-bleed scroller: let cards run to the viewport edge */
+  margin-inline: calc(var(--pad-x) * -1);
+  padding-inline: var(--pad-x);
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex: 0 0 340px;
+  height: 515px;
+  margin: 0;
+  scroll-snap-align: start;
+  background: transparent;
+  border: 1px solid var(--ink);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stars {
+  color: var(--rust);
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--font-switzer);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  /* takes the slack so the caption stays pinned to the card's bottom edge */
+  flex: 1;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--ink-16);
+  padding-top: 16px;
+}
+
+.name {
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.bought {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (max-width: 1199.98px) {
+  .section {
+    padding-block: 96px;
+  }
+  .figureValue {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .section {
+    padding-block: 72px;
+  }
+  .head {
+    grid-template-columns: 1fr;
+  }
+  .figures {
+    gap: 32px;
+  }
+  .figureValue {
+    font-size: 36px;
+  }
+  .scroller {
+    margin-top: 32px;
+    gap: 12px;
+  }
+  .scroller {
+    gap: 12px;
+    padding-inline: 16px;
+    margin-inline: -16px;
+  }
+  .card {
+    flex-basis: 260px;
+    height: 323px;
+    padding: 20px;
+  }
+  .quote {
+    font-size: 15px;
+  }
+}

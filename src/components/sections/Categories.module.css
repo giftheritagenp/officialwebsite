@@ -1,0 +1,127 @@
+.section {
+  padding-block: 120px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(50px, 1fr));
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.card {
+  position: relative;
+  display: block;
+  height: 640px;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+}
+
+.img {
+  object-fit: cover;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.card:hover .img {
+  transform: scale(1.04);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(14, 14, 14, 0.72) 0%,
+    rgba(14, 14, 14, 0.18) 45%,
+    rgba(14, 14, 14, 0.08) 100%
+  );
+}
+
+.cardBody {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title arrow"
+    "desc arrow";
+  gap: 10px 16px;
+  align-items: end;
+}
+
+.cardTitle {
+  grid-area: title;
+  font-family: var(--font-mona);
+  font-weight: 400;
+  font-variation-settings: "wdth" 75, "wght" 800;
+  font-size: 36px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cardDesc {
+  grid-area: desc;
+  font-family: var(--font-switzer);
+  font-size: 13px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--bone) 72%, transparent);
+  max-width: 30ch;
+}
+
+.arrow {
+  grid-area: arrow;
+  font-size: 26px;
+  line-height: 1;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.card:hover .arrow {
+  transform: translateX(6px);
+}
+
+@media (max-width: 1199.98px) {
+  .section {
+    padding-block: 96px;
+  }
+  .grid {
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .card {
+    height: 420px;
+  }
+  .cardTitle {
+    font-size: 30px;
+  }
+  .cardBody {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .section {
+    padding-block: 72px;
+  }
+  /* reference stacks the category cards to one column at the phone width */
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .card {
+    height: 440px;
+  }
+  .cardBody {
+    padding: 20px;
+  }
+  .cardTitle {
+    font-size: 26px;
+  }
+  .cardDesc {
+    font-size: 12px;
+  }
+}

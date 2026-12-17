@@ -1,0 +1,41 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+}
+
+.cta {
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+
+.inverse .label {
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+
+@media (max-width: 809.98px) {
+  .label {
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  .cta {
+    margin-bottom: 4px;
+  }
+}

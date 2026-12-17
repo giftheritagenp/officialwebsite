@@ -1,26 +1,300 @@
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap");
 @import "tailwindcss";
 
+/* ============================================================
+   Fonts — Mona Sans self-hosted (variable wdth/wght),
+   Switzer via Fontshare CDN, Geist Mono via next/font (layout).
+   ============================================================ */
+/* Mona Sans, instanced to the one width the design uses (wdth 75) with the
+   weight axis intact: 300 KB -> 90 KB after subsetting to the Latin set plus
+   the punctuation the copy actually needs. */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/fonts/MonaSans-wdth75.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+/* Metric-matched stand-in for the pre-swap frame. Mona Sans at wdth 75
+   renders the hero line 803px wide where Helvetica/Arial renders 1330px, so
+   the swap moved the headline and produced a 0.095 CLS. Scaling the fallback
+   by 60.4% keeps line lengths stable until the variable font arrives. */
+@font-face {
+  font-family: "Mona Sans Fallback";
+  src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans");
+  size-adjust: 60.4%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+/* ============================================================
+   Design tokens (extracted from reference source CSS)
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* colors */
+  --bone: #f1efea;
+  --ink: #0e0e0e;
+  --muted: #6b6862;
+  /* --muted measures 4.25:1 on --surface, short of the 4.5:1 AA floor for
+     small text; this darker pair is used wherever muted sits on surface. */
+  --muted-on-surface: #625f59;
+  --surface: #e4e1da;
+  --white: #ffffff;
+  --rust: #c8431c;
+  --ink-35: #0e0e0e59;
+  /* unfilled state of the scroll-filled statement: ink @35% measures 2.27:1
+     on bone, below the 3:1 floor for large text, so 48% is used instead. */
+  --ink-statement: #0e0e0e7a;
+  --ink-16: #0e0e0e29; /* ink @ 0.16 */
+
+  /* type families */
+  --font-mona: "Mona Sans", "Mona Sans Fallback", "Helvetica Neue", Arial, sans-serif;
+  --font-switzer: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), "SFMono-Regular", Menlo, monospace;
+
+  /* motion tokens */
+  --dur-fast: 150ms;
+  --dur-base: 400ms;
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+
+  /* layout */
+  --pad-x: 24px;
+  --header-h: 88px; /* 32 announcement + 56 nav */
+  --maxw: 1440px;
+
+  /* shadows (reference token set) */
+  --shadow-hairline: 0 0 0 1px inset #000000;
+  --shadow-soft: 0 0.602187px 1.56569px -1.5px #0000002b,
+    0 2.28853px 5.95019px -3px #00000024, 0 10px 26px -4.5px #00000005;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (max-width: 1199.98px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --pad-x: 20px;
+  }
+}
+@media (max-width: 809.98px) {
+  :root {
+    --pad-x: 16px;
   }
 }
 
+/* Visible keyboard focus everywhere. Default UA rings vanish on the ink
+   panels, so the brand rust is used with a matching offset. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   Base reset (mirrors Framer export)
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure {
+  margin: 0;
+}
+
+body {
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-switzer);
+  font-size: 12px;
+  line-height: normal;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ============================================================
+   Shared helpers
+   ============================================================ */
+
+/* fixed chrome sits above document flow — offset the page by header height */
+main {
+  padding-top: var(--header-h);
+}
+
+/* max-width 1440 container with responsive inline padding (24/20/16) */
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+
+/* type presets — Mona Sans rendered at wdth 75 / wght 800 */
+.mona {
+  font-family: var(--font-mona);
+  font-weight: 400;
+  font-variation-settings: "wdth" 75, "wght" 800;
+  text-transform: uppercase;
+}
+
+.h1-hero {
+  font-size: 168px;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+.h1-alt {
+  font-size: 104px;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+}
+
+.h2 {
+  font-size: 64px;
+  line-height: 0.92;
+  letter-spacing: 0;
+}
+
+.h3 {
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1199.98px) {
+  .h1-hero {
+    font-size: 112px;
+  }
+  .h1-alt {
+    font-size: 76px;
+  }
+  .h2 {
+    font-size: 48px;
+  }
+  .h3 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .h1-hero {
+    font-size: 64px;
+  }
+  .h1-alt {
+    font-size: 48px;
+  }
+  .h2 {
+    font-size: 36px;
+  }
+  .h3 {
+    font-size: 26px;
+  }
+}
+
+/* mono label preset (Geist Mono, uppercase) */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 809.98px) {
+  .label-mono {
+    font-size: 11px;
+  }
+}
+
+/* small uppercase switzer label (buttons / eyebrows) */
+.label-btn {
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   Marquee (announcement + strip) — text duplicated 2x in DOM
+   ============================================================ */
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  overflow: hidden;
+  width: 100%;
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
