@@ -3,24 +3,34 @@
 import React, { useEffect, useState } from "react";
 
 /**
- * Shown above the login form when the admin is being viewed inside an iframe —
- * which is how preview panes embed it. Browsers refuse to store third-party
- * cookies in framed pages, so sign-in silently fails and the form re-renders.
- * Opening the admin as a top-level tab fixes it, so say so instead of looping.
+ * Shown above the login form when the admin is inside an iframe — which is how
+ * preview panes embed it. Browsers refuse to store third-party cookies in
+ * framed pages, so sign-in silently fails and the form re-renders.
+ *
+ * The button is a real anchor (popups can be blocked by the embedding sandbox)
+ * and the URL is printed so it can be copied even when nothing can be opened.
  */
 export function IframeNotice() {
-  const [framed, setFramed] = useState(false);
+  const [url, setUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     try {
-      setFramed(window.self !== window.top);
+      if (window.self !== window.top) setUrl(window.location.origin + "/admin");
     } catch {
       // cross-origin access to window.top throws — that also means we're framed
-      setFramed(true);
+      setUrl(window.location.origin + "/admin");
     }
   }, []);
 
-  if (!framed) return null;
+  if (!url) return null;
+
+  const link: React.CSSProperties = {
+    color: "inherit",
+    textDecoration: "underline",
+    textUnderlineOffset: 2,
+    fontWeight: 600,
+  };
 
   return (
     <div
@@ -34,31 +44,46 @@ export function IframeNotice() {
         background: "var(--theme-elevation-50)",
         color: "var(--theme-text)",
         fontSize: 13,
-        lineHeight: 1.5,
+        lineHeight: 1.55,
       }}
     >
-      <strong style={{ display: "block", marginBottom: 4 }}>
-        Open the admin in its own tab to sign in.
-      </strong>
-      This preview runs inside a frame, and browsers block the sign-in cookie in framed pages — the
-      form would just send you back here.{" "}
-      <button
-        type="button"
-        onClick={() => window.open(window.location.href, "_blank", "noopener,noreferrer")}
-        style={{
-          appearance: "none",
-          border: 0,
-          background: "none",
-          padding: 0,
-          font: "inherit",
-          color: "inherit",
-          textDecoration: "underline",
-          textUnderlineOffset: 2,
-          cursor: "pointer",
-        }}
-      >
-        Open in a new tab
-      </button>
+      <strong style={{ display: "block", marginBottom: 4 }}>Sign in from a full browser tab.</strong>
+      This page is embedded in a frame, and browsers refuse to keep the sign-in cookie in framed
+      pages — so the form will just send you back here. Open the address below in a new tab (copy it
+      into the address bar if the link is blocked), then sign in there.
+      <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+        <a href={url} target="_blank" rel="noopener noreferrer" style={link}>
+          {url}
+        </a>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(url);
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 2500);
+            } catch {
+              setCopied(false);
+            }
+          }}
+          style={{
+            appearance: "none",
+            border: "1px solid var(--theme-elevation-250)",
+            background: "var(--theme-elevation-0)",
+            borderRadius: 6,
+            padding: "4px 10px",
+            font: "inherit",
+            fontSize: 12,
+            color: "var(--theme-text)",
+            cursor: "pointer",
+          }}
+        >
+          {copied ? "Copied" : "Copy address"}
+        </button>
+        <a href="/diag" target="_blank" rel="noopener noreferrer" style={{ ...link, fontWeight: 400, fontSize: 12 }}>
+          Run diagnostics
+        </a>
+      </div>
     </div>
   );
 }
