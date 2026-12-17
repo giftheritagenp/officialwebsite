@@ -110,18 +110,42 @@
 /* each figure owns one colour from the storefront palette */
 .stats > .statCard:nth-child(1) {
   --card-accent: var(--ghn-rust, #c8431c);
+  background: var(--ghn-ink, #0e0e0e);
+  border-color: var(--ghn-ink, #0e0e0e);
+}
+
+.stats > .statCard:nth-child(1) .statLabel {
+  color: var(--ghn-rust, #c8431c);
+}
+
+.stats > .statCard:nth-child(1) .statValue {
+  color: var(--ghn-bone, #f1efea);
+}
+
+.stats > .statCard:nth-child(1) .statSub {
+  color: rgba(241, 239, 234, 0.72);
 }
 
 .stats > .statCard:nth-child(2) {
-  --card-accent: var(--ghn-ink, #0e0e0e);
+  --card-accent: var(--ghn-rust, #c8431c);
+  background: var(--ghn-rust-wash, rgba(200, 67, 28, 0.1));
+  border-color: var(--ghn-rust-line, rgba(200, 67, 28, 0.32));
+}
+
+.stats > .statCard:nth-child(2) .statLabel {
+  color: var(--ghn-rust, #c8431c);
 }
 
 .stats > .statCard:nth-child(3) {
-  --card-accent: var(--ghn-muted, #6b6862);
+  --card-accent: var(--ghn-success, #1f6b43);
+  background: var(--ghn-white, #ffffff);
+  border-color: var(--ghn-surface, #e4e1da);
 }
 
 .stats > .statCard:nth-child(4) {
-  --card-accent: var(--ghn-rust-line, rgba(200, 67, 28, 0.32));
+  --card-accent: var(--ghn-surface, #e4e1da);
+  background: var(--ghn-bone, #f1efea);
+  border-color: var(--ghn-surface, #e4e1da);
 }
 
 .statLabel {
@@ -170,6 +194,8 @@
 }
 
 .panelHead {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--theme-elevation-150);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -259,25 +285,28 @@
 
 .badge[data-status="paid"],
 .badge[data-status="delivered"] {
+  background: var(--ghn-success-wash, rgba(31, 107, 67, 0.12));
+  color: var(--ghn-success, #1f6b43);
+}
+
+.badge[data-status="pending"] {
+  background: var(--ghn-rust, #c8431c);
+  color: var(--ghn-white, #ffffff);
+}
+
+.badge[data-status="packed"] {
+  background: var(--ghn-surface, #e4e1da);
+  color: var(--ghn-ink, #0e0e0e);
+}
+
+.badge[data-status="shipped"] {
   background: var(--ghn-ink, #0e0e0e);
   color: var(--ghn-bone, #f1efea);
 }
 
-.badge[data-status="pending"],
-.badge[data-status="packed"] {
-  background: rgba(200, 67, 28, 0.12);
-  color: var(--ghn-rust, #c8431c);
-}
-
-.badge[data-status="shipped"] {
-  background: var(--ghn-surface, #e4e1da);
-  color: #3a3733;
-}
-
 .badge[data-status="cancelled"] {
-  background: transparent;
-  color: var(--theme-elevation-500);
-  box-shadow: inset 0 0 0 1px var(--ghn-ink-24, rgba(14, 14, 14, 0.24));
+  background: var(--ghn-error-wash, rgba(163, 42, 23, 0.1));
+  color: var(--ghn-error, #a32a17);
 }
 
 /* ---------- lists ---------- */
