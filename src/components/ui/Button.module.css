@@ -13,7 +13,8 @@
 
 .primary {
   background: var(--rust);
-  color: var(--bone);
+  /* white (4.91:1) rather than bone (4.27:1) meets AA at 12px */
+  color: var(--white);
 }
 
 .primary:hover {

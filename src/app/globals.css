@@ -21,10 +21,16 @@
   --bone: #f1efea;
   --ink: #0e0e0e;
   --muted: #6b6862;
+  /* --muted measures 4.25:1 on --surface, short of the 4.5:1 AA floor for
+     small text; this darker pair is used wherever muted sits on surface. */
+  --muted-on-surface: #625f59;
   --surface: #e4e1da;
   --white: #ffffff;
   --rust: #c8431c;
   --ink-35: #0e0e0e59;
+  /* unfilled state of the scroll-filled statement: ink @35% measures 2.27:1
+     on bone, below the 3:1 floor for large text, so 48% is used instead. */
+  --ink-statement: #0e0e0e7a;
   --ink-16: #0e0e0e29; /* ink @ 0.16 */
 
   /* type families */
@@ -57,6 +63,13 @@
   :root {
     --pad-x: 16px;
   }
+}
+
+/* Visible keyboard focus everywhere. Default UA rings vanish on the ink
+   panels, so the brand rust is used with a matching offset. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
 }
 
 /* ============================================================

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import styles from "./Header.module.css";
@@ -15,6 +15,29 @@ import { hoverSpring } from "@/lib/motion";
  */
 export function Header() {
   const [open, setOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the menu, page scroll is locked while it is open, and focus
+  // returns to the trigger rather than being lost off the removed panel.
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        burgerRef.current?.focus();
+      }
+    };
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <header className={styles.header}>
@@ -94,6 +117,7 @@ export function Header() {
         </ul>
 
         <button
+          ref={burgerRef}
           type="button"
           className={styles.burger}
           aria-expanded={open}
@@ -109,6 +133,9 @@ export function Header() {
         {open && (
           <motion.div
             className={styles.menu}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}

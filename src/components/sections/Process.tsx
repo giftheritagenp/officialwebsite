@@ -80,7 +80,7 @@ export function Process() {
             <span
               key={i}
               className={styles.word}
-              style={{ color: i < filled ? "var(--ink)" : "var(--ink-35)" }}
+              style={{ color: i < filled ? "var(--ink)" : "var(--ink-statement)" }}
             >
               {w}{" "}
             </span>

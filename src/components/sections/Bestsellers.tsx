@@ -5,16 +5,21 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { bestsellers } from "@/data/home";
 import { motion } from "framer-motion";
+import { useScrollRegion } from "@/lib/useScrollRegion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
 /** Bestsellers — 5-column grid of product cards. */
 export function Bestsellers() {
+  const { ref, regionProps } = useScrollRegion("Bestsellers — scroll for more products");
+
   return (
     <section className={styles.section} aria-label="Bestsellers">
       <div className="wrap">
         <SectionHead label="( Most worn )" title="Bestsellers" cta="Shop all" />
 
         <motion.div
+          ref={ref}
+          {...regionProps}
           className={styles.grid}
           variants={enterContainer}
           initial="hidden"

@@ -22,7 +22,9 @@
 }
 
 .eyebrow {
-  color: color-mix(in srgb, var(--bone) 75%, transparent);
+  /* translucent bone on rust measured 3.03:1; hierarchy is carried by size
+     and tracking instead of by opacity so the text clears AA */
+  color: var(--white);
 }
 
 .title {
@@ -33,7 +35,7 @@
   font-family: var(--font-switzer);
   font-size: 15px;
   line-height: 1.55;
-  color: color-mix(in srgb, var(--bone) 88%, transparent);
+  color: var(--white);
   max-width: 44ch;
 }
 

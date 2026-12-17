@@ -3,6 +3,7 @@
 import styles from "./Reviews.module.css";
 import { reviews } from "@/data/home";
 import { motion } from "framer-motion";
+import { useScrollRegion } from "@/lib/useScrollRegion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
 /**
@@ -10,6 +11,8 @@ import { enterContainer, enterItem } from "@/lib/motion";
  * of bordered 340×515 cards (quote / name / city / item bought).
  */
 export function Reviews() {
+  const { ref, regionProps } = useScrollRegion("Customer reviews — scroll for more");
+
   return (
     <section className={styles.section} aria-label="Reviews">
       <div className="wrap">
@@ -30,6 +33,8 @@ export function Reviews() {
         </div>
 
         <motion.div
+          ref={ref}
+          {...regionProps}
           className={styles.scroller}
           variants={enterContainer}
           initial="hidden"

@@ -18,7 +18,8 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--bone) 45%, transparent);
+  /* bone @45% measured 4.08:1 on ink; @52% clears the 4.5:1 floor */
+  color: color-mix(in srgb, var(--bone) 52%, transparent);
   margin-bottom: 18px;
 }
 

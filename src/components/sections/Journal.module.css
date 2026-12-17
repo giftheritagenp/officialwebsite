@@ -1,6 +1,8 @@
 .section {
   padding-block: 120px;
   background: var(--surface);
+  /* small muted text needs the darker pairing on this tone */
+  --muted: var(--muted-on-surface);
 }
 
 .grid {

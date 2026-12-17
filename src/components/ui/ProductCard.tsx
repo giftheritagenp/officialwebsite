@@ -38,8 +38,8 @@ export function ProductCard({ product, className, priority }: Props) {
         <span className={styles.bar} aria-hidden="true">
           <span className={styles.barLabel}>Quick add +</span>
         </span>
-        {product.featured && <span className={styles.badge}>Featured</span>}
       </a>
+      {product.featured && <span className={styles.badge}>Featured</span>}
       <div className={styles.info}>
         <a href="#" className={styles.name}>
           {product.name}
