@@ -1,5 +1,5 @@
 .section {
-  padding-block: 140px;
+  padding-block: 120px 0;
 }
 
 .label {
@@ -17,10 +17,10 @@
 }
 
 .stats {
-  margin: 96px 0 0;
+  margin: 72px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(50px, 1fr));
   gap: 24px;
   border-top: 1px solid var(--ink);
 }
@@ -53,10 +53,10 @@
 
 @media (max-width: 1199.98px) {
   .section {
-    padding-block: 110px;
+    padding-block: 96px 0;
   }
   .stats {
-    margin-top: 72px;
+    margin-top: 56px;
   }
   .statValueRow {
     font-size: 56px;
@@ -65,13 +65,13 @@
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 72px;
+    padding-block: 72px 0;
   }
   .label {
     margin-bottom: 24px;
   }
   .stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(50px, 1fr));
     gap: 28px 16px;
     margin-top: 48px;
   }

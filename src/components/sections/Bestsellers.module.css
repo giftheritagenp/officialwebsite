@@ -7,14 +7,14 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(50px, 1fr));
   gap: 40px 16px;
   margin-top: 48px;
 }
 
 @media (max-width: 1439.98px) and (min-width: 1200px) {
   .grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(50px, 1fr));
   }
 }
 
@@ -23,7 +23,7 @@
     padding-block: 96px;
   }
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(50px, 1fr));
     gap: 36px 16px;
     margin-top: 40px;
   }
@@ -31,7 +31,7 @@
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 64px;
+    padding-block: 72px;
   }
   .grid {
     display: flex;

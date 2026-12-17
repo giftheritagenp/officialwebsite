@@ -1,5 +1,6 @@
 .section {
-  padding-block: 120px;
+  /* reference reviews block pads 96px, tighter than the other sections */
+  padding-block: 96px;
   background: var(--bone);
 }
 
@@ -69,11 +70,11 @@
 
 .card {
   flex: 0 0 340px;
-  min-height: 460px;
+  height: 515px;
   margin: 0;
   scroll-snap-align: start;
-  background: var(--bone);
-  border: 1px solid var(--ink-16);
+  background: transparent;
+  border: 1px solid var(--ink);
   padding: 28px;
   display: flex;
   flex-direction: column;
@@ -92,10 +93,8 @@
   font-size: 17px;
   line-height: 1.55;
   color: var(--ink);
-  /* fills the gap between stars and caption, text optically centred in it */
+  /* takes the slack so the caption stays pinned to the card's bottom edge */
   flex: 1;
-  display: flex;
-  align-items: center;
 }
 
 .caption {
@@ -133,7 +132,7 @@
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 64px;
+    padding-block: 72px;
   }
   .head {
     grid-template-columns: 1fr;
@@ -148,11 +147,15 @@
     margin-top: 32px;
     gap: 12px;
   }
+  .scroller {
+    gap: 12px;
+    padding-inline: 16px;
+    margin-inline: -16px;
+  }
   .card {
-    flex-basis: 84vw;
-    height: auto;
-    min-height: 420px;
-    padding: 22px;
+    flex-basis: 260px;
+    height: 323px;
+    padding: 20px;
   }
   .quote {
     font-size: 15px;

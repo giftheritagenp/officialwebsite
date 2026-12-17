@@ -177,3 +177,46 @@ BASE_URL=http://localhost:3100/ npm run perf
 The Chromium these scripts drive needs `LD_LIBRARY_PATH` pointing at the
 locally built NSPR/NSS (`/tmp/nssbuild/dist/.../lib`) in this sandbox; on a
 normal machine with system NSS it runs as-is. Screenshots are gitignored.
+
+---
+
+## 7. Spec-conformance pass (added after the first verification round)
+
+The Phase 1 audit records the reference's own CSS values per component. A new
+`npm run conformance` asserts the build against them at 1920/1440/1200/1024/
+810/809/390/360. It exposed uniform values where the reference has per-component
+ones, all now corrected:
+
+| item | was | now (reference) |
+|---|---|---|
+| section padding at ≤809 | 64 px everywhere | 72 px (except first block, 48 px) |
+| first block under hero | 120 px | 64 px top only (48 px at phone) |
+| category cards | 640 / 520 / 460 | 640 / 420 / 440, pad 24 / 18 / 20 |
+| category grid at phone | snap scroller | single column, gap 12 |
+| editorial duo | 24 px gap, pad 40 | **1 px seam**, pad 24 / 20 / 16 |
+| editorial heights | 860 / 680 / 560 | 860 / 580 / 540 |
+| lookbook at phone | 560 px | 640 px |
+| instagram tiles | square | 300 / 338 / 244 px, cols 6 / 3 / 2 |
+| review cards | bone bg, `ink-16` border, 460 min | transparent, 1 px ink border, 515 / 323 px |
+| new arrivals at phone | snap scroller | 2 columns, gap 28 / 8 |
+| process block | 140 / 110 / 72 | 120 / 96 / 72, stats gap 72 / 56 / 48 |
+| grid tracks | `1fr` | `minmax(50px, 1fr)` — long product names were widening their own column |
+
+Two defects the pass surfaced that were invisible in the screenshots:
+
+- **Unequal product columns at 360 px** (`189px 131px`): `1fr` tracks may grow to
+  min-content, so the longest product name set the column width. The reference's
+  `minmax(50px, 1fr)` fixes it.
+- **Crushed captions on phones**: at ~150 px per card the meta pair squeezed the
+  title to a few characters. Card meta now stacks under the name at ≤809.
+
+`npm run conformance` is green on every metric it knows, axe still reports 0
+violations at 1440 and 360, and no width has overflow or console errors.
+
+### Still outstanding
+
+The hero is the one place where the audit and the build disagree structurally:
+the reference hero (`.14oesck`) is **ink-backed, 100vh, with a full-bleed image
+behind a 35→100% gradient, content bottom-left**, while this build uses a
+bone-backed typographic hero. That is a composition decision, not a tweak, so it
+is waiting on a reference screenshot rather than being guessed at.

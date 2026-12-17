@@ -4,8 +4,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(50px, 1fr));
+  gap: 16px;
   margin-top: 48px;
 }
 
@@ -43,7 +43,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 28px;
+  padding: 24px;
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
@@ -88,41 +88,35 @@
     padding-block: 96px;
   }
   .grid {
-    gap: 20px;
+    gap: 12px;
     margin-top: 40px;
   }
   .card {
-    height: 520px;
+    height: 420px;
   }
   .cardTitle {
     font-size: 30px;
   }
   .cardBody {
-    padding: 22px;
+    padding: 18px;
   }
 }
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 64px;
+    padding-block: 72px;
   }
+  /* reference stacks the category cards to one column at the phone width */
   .grid {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin-inline: calc(var(--pad-x) * -1);
-    padding-inline: var(--pad-x);
+    grid-template-columns: 1fr;
+    gap: 12px;
     margin-top: 32px;
   }
-  .grid::-webkit-scrollbar {
-    display: none;
+  .card {
+    height: 440px;
   }
-  .grid > * {
-    flex: 0 0 82%;
-    scroll-snap-align: start;
-    height: 460px;
+  .cardBody {
+    padding: 20px;
   }
   .cardTitle {
     font-size: 26px;

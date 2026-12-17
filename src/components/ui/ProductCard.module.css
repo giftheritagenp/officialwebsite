@@ -118,7 +118,17 @@
   .bar {
     display: none; /* touch: no hover state — keep card static */
   }
+  /* two products per row on phones leave ~150px per card: stack the meta
+     under the name instead of squeezing the title to a few characters */
+  .info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
   .name {
     font-size: 12px;
+  }
+  .infoMeta {
+    padding-top: 0;
   }
 }

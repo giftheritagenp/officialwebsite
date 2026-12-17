@@ -13,7 +13,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(50px, 1fr));
   gap: 0;
   margin-top: 40px;
 }
@@ -21,7 +21,7 @@
 .tile {
   position: relative;
   display: block;
-  aspect-ratio: 1;
+  height: 300px;
   overflow: hidden;
   background: var(--surface);
 }
@@ -69,18 +69,24 @@
     padding-block: 96px;
   }
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(50px, 1fr));
     margin-top: 32px;
+  }
+  .tile {
+    height: 338px;
   }
 }
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 64px;
+    padding-block: 72px;
   }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(50px, 1fr));
     margin-top: 24px;
+  }
+  .tile {
+    height: 244px;
   }
   .hashtag {
     margin-top: 24px;

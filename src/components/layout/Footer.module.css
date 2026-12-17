@@ -8,7 +8,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(50px, 1fr));
   gap: 32px;
   padding-bottom: 72px;
 }
@@ -104,7 +104,7 @@
 
 @media (max-width: 1199.98px) {
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(50px, 1fr));
     gap: 40px 24px;
   }
 }
@@ -114,7 +114,7 @@
     padding-top: 64px;
   }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(50px, 1fr));
     gap: 32px 20px;
     padding-bottom: 48px;
   }
