@@ -1,1 +1,37 @@
-# officialwebsite
+# giftheritagenp Official Website
+
+Official website built with **Next.js (App Router) + TypeScript + Tailwind CSS**.
+
+## Stack
+
+### Animations
+| Library | Package | Notes |
+|---|---|---|
+| Framer Motion | `framer-motion` | React layout/entrance animations, `whileInView`, AnimatePresence |
+| GSAP | `gsap` | ScrollTrigger, timelines, text effects |
+| Lenis | `lenis` | Smooth scrolling — wired to GSAP's ticker via `src/components/SmoothScroll.tsx` |
+| React Spring | `@react-spring/web` | Physics-based animation alternative |
+
+### UI
+| Library | Package | Notes |
+|---|---|---|
+| Material UI | `@mui/material` + `@mui/icons-material` | Theme in `src/app/theme.ts`, providers in `src/app/providers.tsx` |
+| Radix UI | `@radix-ui/react-*` | Headless primitives (dialog, dropdown, tooltip, accordion) |
+| Lucide React | `lucide-react` | Icons |
+| UIverse | *(copy-paste)* | No npm package — components go in `src/components/uiverse/` (see its README) |
+| Class helpers | `clsx`, `tailwind-merge`, `class-variance-authority` | `cn()` helper in `src/lib/utils.ts` |
+
+## Getting started
+
+```bash
+npm install      # install dependencies
+npm run dev      # start dev server on http://localhost:3000
+npm run build    # production build
+npm run lint     # eslint
+```
+
+## Notes
+
+- **Fonts:** Geist is self-hosted via the `geist` package (Google Fonts is unreachable in this environment).
+- **MUI v9:** system props (`fontWeight`, `justifyContent`, …) must be passed via `sx`, not as direct props.
+- **Lenis + GSAP:** `SmoothScroll` is mounted in the root layout; register extra ScrollTrigger animations inside components with `gsap.registerPlugin(ScrollTrigger)`.
