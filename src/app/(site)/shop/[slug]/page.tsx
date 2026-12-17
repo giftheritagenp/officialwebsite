@@ -84,7 +84,7 @@ export default async function ProductPage({
       </div>
 
       <section className={styles.section}>
-        <PageHead label="( More from the batch )" title="You might also like" />
+        <PageHead label="( More from the batch )" title="You might also like" level={2} size="section" />
         <div className={styles.grid}>
           {related.map((p) => (
             <ProductCard key={p.slug} product={p} />
