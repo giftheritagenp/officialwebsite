@@ -71,6 +71,18 @@ Open `/admin` and sign in with `hello@giftheritagenepal.com` / `Heritage@2026`.
    served from `/api/media/file/...`.
 9. **Users** — add a second admin account, or change the seeded password.
 
+### Sign-in loops? Open the admin in its own tab
+
+Preview panes embed the site in an iframe. Browsers refuse to store third-party
+cookies in framed pages, so the `payload-token` session cookie is dropped and
+Payload sends you back to the form every time — it looks like a login loop but no
+credentials are wrong.
+
+The login screen now detects this and offers an **Open in a new tab** button.
+You can always go straight to the admin's own URL
+(`https://<preview-host>/admin`) in a new browser tab; cookies work normally
+there.
+
 ## Collections
 
 | Collection | What it holds |
