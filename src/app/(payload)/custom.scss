@@ -294,7 +294,7 @@ h1,
 .doc-controls {
   flex-wrap: wrap;
   gap: 12px;
-  padding: 12px 0;
+  padding: 12px var(--gutter-h, 24px);
   border-top: 1px solid var(--ghn-ink-8);
   border-bottom: 1px solid var(--ghn-ink-8);
   background: var(--ghn-bone);
@@ -359,14 +359,49 @@ h1,
 }
 
 /* ============================================================
-   Buttons, links, focus
+   Buttons — square, roomy, solid fill with contrasting text
    ============================================================ */
 
-.btn {
-  border-radius: 8px;
-  font-family: var(--font-archivo);
+/* no radii anywhere a control is clickable */
+.btn,
+.pill,
+.doc-tab,
+.list-controls .pill,
+.paginator button,
+.paginator__page,
+.upload__dropzone,
+.file-field__upload,
+.btn--style-primary,
+.btn--style-secondary,
+.btn--style-tab {
+  border-radius: 0;
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 20px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--font-archivo);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+/* icon-only controls keep the square shape but not the bulk */
+.btn--icon-only,
+.btn--icon-style-without-border.btn--icon-only,
+.btn[class*="icon-only"] {
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+/* primary: ink on bone */
 .btn--style-primary {
   background: var(--ghn-ink);
   border-color: var(--ghn-ink);
@@ -385,42 +420,192 @@ h1,
   color: var(--ghn-white);
 }
 
+/* secondary: surface with ink text */
 .btn--style-secondary {
-  background: var(--ghn-white);
-  border-color: var(--ghn-ink-24);
+  background: var(--ghn-surface);
+  border-color: var(--ghn-surface);
   color: var(--ghn-ink);
 }
 
 .btn--style-secondary:hover,
 .btn--style-secondary:focus-visible {
-  background: var(--ghn-bone);
+  background: var(--ghn-ink);
   border-color: var(--ghn-ink);
+  color: var(--ghn-bone);
 }
 
-/* Edit / API tabs and field tabs */
-.doc-tab--active {
+/* tertiary: outline on white */
+.btn--style-tertiary {
+  background: var(--ghn-white);
+  border-color: var(--ghn-ink-24);
   color: var(--ghn-ink);
-  box-shadow: inset 0 -2px 0 var(--ghn-rust);
 }
 
-.doc-tab:hover {
+.btn--style-tertiary:hover {
+  background: var(--ghn-ink);
+  border-color: var(--ghn-ink);
+  color: var(--ghn-bone);
+}
+
+/* "Create New" is the page's main action: solid ink, bone text */
+.btn--style-pill {
+  background: var(--ghn-ink);
+  border-color: var(--ghn-ink);
+  color: var(--ghn-bone);
+}
+
+.btn--style-pill:hover,
+.btn--style-pill:focus-visible {
+  background: var(--ghn-rust);
+  border-color: var(--ghn-rust);
+  color: var(--ghn-white);
+}
+
+/* Edit / API page tabs behave like buttons */
+.doc-tab {
+  min-height: 36px;
+  padding: 4px 16px;
+  background: var(--ghn-white);
+  border: 1px solid var(--ghn-ink-24);
+  border-radius: 0;
+  color: var(--ghn-ink);
+  box-shadow: none;
+}
+
+.doc-tab--active {
+  background: var(--ghn-ink);
+  border-color: var(--ghn-ink);
+  color: var(--ghn-bone);
+  box-shadow: none;
+}
+
+.doc-tab--active .doc-tab__label,
+.doc-tab--active .btn__label {
+  color: inherit;
+}
+
+.doc-tab:not(.doc-tab--active):hover {
+  background: var(--ghn-rust);
+  border-color: var(--ghn-rust);
+  color: var(--ghn-white);
+}
+
+/* Columns / Filters / boolean cells */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--ghn-surface);
+  color: var(--ghn-ink);
+  font-family: var(--font-archivo);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pill--style-light,
+.pill--style-white {
+  background: var(--ghn-surface);
+  color: var(--ghn-ink);
+}
+
+.pill:hover,
+.pill--has-action:hover {
+  background: var(--ghn-ink);
+  color: var(--ghn-bone);
+}
+
+/* breathing room between grouped controls */
+.list-controls {
+  gap: 14px;
+  padding-block: 6px;
+}
+
+.list-create-new-doc,
+.list-create-new-doc__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.doc-header__actions {
+  gap: 12px;
+  padding-left: 16px;
+}
+
+/* the "Create New" button sits beside the list title */
+.doc-header .list-create-new-doc {
+  margin-left: 16px;
+}
+
+.list-header__title-and-actions {
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.list-header__title-actions {
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.doc-controls__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.list-controls__wrap,
+.list-controls__buttons,
+.list-controls__search,
+.doc-header__actions,
+.doc-tabs__tabs-container,
+.doc-tabs__tabs,
+.form-submit,
+.relationship-add-new,
+.array-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-header__actions {
+  row-gap: 10px;
+}
+
+.doc-tabs {
+  margin-bottom: 4px;
+}
+
+.doc-controls {
+  gap: 14px;
+}
+
+/* links inside lists pick up the accent, focus keeps a square ring */
+.table a:hover {
   color: var(--ghn-rust);
 }
 
-.tabs-field__tabs {
-  border-bottom: 1px solid var(--ghn-ink-14);
+/* paginator pages read as square buttons */
+.paginator__page,
+.paginator button {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 0;
 }
 
-.tabs-field__tab-button,
-.tabs-field__tab {
-  font-family: var(--font-archivo);
-}
-
-.tabs-field__tab-button--active,
-.tabs-field__tab-button[aria-selected="true"],
-.tabs-field__tab[aria-selected="true"] {
-  color: var(--ghn-ink);
-  box-shadow: inset 0 -2px 0 var(--ghn-rust);
+.paginator__page--is-current {
+  background: var(--ghn-ink);
+  color: var(--ghn-bone);
 }
 
 /* status pills */
@@ -551,6 +736,18 @@ button:focus-visible,
   .collection-list__title {
     border-left-width: 3px;
     padding-left: 10px;
+  }
+
+  .doc-controls {
+    padding-inline: 16px;
+  }
+
+  .doc-header .list-create-new-doc {
+    margin-left: 0;
+  }
+
+  .list-header__title-and-actions {
+    gap: 12px;
   }
 }
 
