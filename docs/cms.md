@@ -203,10 +203,17 @@ support email.
   greeting, four KPIs, recent orders, low stock, quick actions.
 - The sidebar is pinned open above 1025px (Payload collapses it under 1440px by
   default, which leaves most laptops looking bare).
-- The palette, radii and type in `src/app/(payload)/custom.scss` mirror the
-  storefront and use nothing outside it: bone `#f1efea`, ink `#0e0e0e`,
-  surface `#e4e1da`, muted `#6b6862`, white and rust `#c8431c`. Hairlines are
-  ink at 8/14/24% — no new hues.
+- The palette in `src/app/(payload)/custom.scss` is the storefront's own list,
+  taken from `src/app/globals.css` and the site CSS — nothing outside it:
+  bone `#f1efea`, ink `#0e0e0e`, surface `#e4e1da`, muted `#6b6862`,
+  muted-on-surface `#625f59`, ink-soft `#3a3733`, white, rust `#c8431c`,
+  success `#1f6b43` and error `#a32a17` (the colours the storefront already uses
+  for discounts and form errors), plus the border greys `#cfcabf`/`#c9c4ba` and
+  ink at 8/14/24% for hairlines.
+- Where it shows: an ink revenue card beside a rust-wash orders card, rust chart
+  bars, rust/ink/surface/green status pills, a rust rule under the wordmark and
+  under table headers, surface sidebar against the bone page, rust focus rings
+  and tab underlines.
 - Type is admin-only: **Archivo** for body, labels, tables and the sidebar
   (self-hosted from `public/fonts/archivo`, loaded only by the admin layout);
   **Helvetica** for every heading. The storefront keeps Mona Sans and Switzer.
