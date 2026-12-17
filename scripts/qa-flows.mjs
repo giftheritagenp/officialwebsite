@@ -1,0 +1,163 @@
+/**
+ * Interaction QA — the things a screenshot cannot show.
+ *   cart: quick add from a card → header badge → /bag qty → remove → persistence
+ *   newsletter: UI submit, invalid + valid
+ *   mobile menu: opens, Esc closes, focus returns, scroll locks
+ *   links: every internal href on every route resolves (no 404s, no "#")
+ *
+ * Usage: BASE_URL=http://localhost:3100 node scripts/qa-flows.mjs
+ */
+import chromium from "@sparticuz/chromium";
+import puppeteer from "puppeteer-core";
+
+const BASE = (process.env.BASE_URL ?? "http://localhost:3100").replace(/\/$/, "");
+const results = [];
+const check = (name, pass, detail = "") => {
+  results.push({ name, pass, detail });
+  console.log(`${pass ? "✓" : "✗"} ${name}${detail ? ` — ${detail}` : ""}`);
+};
+
+const browser = await puppeteer.launch({
+  args: chromium.args,
+  executablePath: await chromium.executablePath(),
+  headless: true,
+});
+const page = await browser.newPage();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------- cart ---------- */
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
+await page.evaluate(() => localStorage.removeItem("batch.cart.v1"));
+await page.reload({ waitUntil: "networkidle2" });
+
+const badgeBefore = await page.$eval('[class*="bagCount"]', (e) => e.textContent.trim());
+check("cart starts empty", badgeBefore === "(0)", badgeBefore);
+
+// hover the first card so its quick-add bar is interactive, then click it
+await page.hover('article [class*="mediaWrap"]');
+await wait(450);
+await page.evaluate(() => {
+  const btn = document.querySelector('article button[class*="bar"]');
+  btn?.click();
+});
+await wait(400);
+const badgeAfter = await page.$eval('[class*="bagCount"]', (e) => e.textContent.trim());
+check("quick add updates header badge", badgeAfter === "(1)", badgeAfter);
+
+await page.goto(`${BASE}/bag`, { waitUntil: "networkidle2" });
+const lines = await page.$$eval("li[class*='line']", (els) => els.length);
+check("bag renders the line", lines === 1, `${lines} line(s)`);
+
+const subtotal = await page.$$eval('[class*="summary"] [class*="row"]', (rows) =>
+  rows.map((r) => r.textContent.trim())
+);
+check("bag shows a subtotal", /£\d/.test(subtotal.join(" ")), subtotal[0] ?? "");
+
+await page.evaluate(() => {
+  const plus = [...document.querySelectorAll("button")].find((b) =>
+    /increase quantity/i.test(b.getAttribute("aria-label") ?? "")
+  );
+  plus?.click();
+});
+await wait(350);
+const qty = await page.evaluate(() => document.body.innerText.match(/£(\d+)/)?.[0] ?? "");
+const badgeQty = await page.$eval('[class*="bagCount"]', (e) => e.textContent.trim());
+check("quantity increments", badgeQty === "(2)", badgeQty);
+
+await page.reload({ waitUntil: "networkidle2" });
+const persisted = await page.$eval('[class*="bagCount"]', (e) => e.textContent.trim());
+check("cart persists across reload", persisted === "(2)", persisted);
+
+await page.evaluate(() => {
+  const rm = [...document.querySelectorAll("button")].find((b) => /^remove$/i.test(b.textContent.trim()));
+  rm?.click();
+});
+await wait(350);
+const emptied = await page.evaluate(() => document.body.innerText.includes("Your bag is empty"));
+check("remove empties the bag", emptied, qty);
+
+/* ---------- newsletter ---------- */
+await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+await page.type("#newsletter-email", "not-an-email");
+await page.evaluate(() => {
+  const btn = [...document.querySelectorAll("button")].find((b) => /join/i.test(b.textContent));
+  btn?.click();
+});
+await wait(500);
+const invalidBlocked = await page.evaluate(() => {
+  const input = document.getElementById("newsletter-email");
+  const form = input.closest("form");
+  // the input is type=email + required, so the browser blocks submission and
+  // reports validity natively; the custom error path is for server rejections
+  return {
+    valid: input.validity.valid,
+    formBlocked: !form.checkValidity(),
+    notSubmitted: !document.body.innerText.includes("You’re in"),
+  };
+});
+check(
+  "newsletter rejects an invalid address",
+  invalidBlocked.valid === false && invalidBlocked.formBlocked && invalidBlocked.notSubmitted,
+  JSON.stringify(invalidBlocked)
+);
+
+await page.evaluate(() => {
+  const input = document.getElementById("newsletter-email");
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  setter.call(input, "qa@batch.example");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+await page.evaluate(() => {
+  const btn = [...document.querySelectorAll("button")].find((b) => /join/i.test(b.textContent));
+  btn?.click();
+});
+await wait(700);
+const accepted = await page.evaluate(() =>
+  document.body.innerText.includes("You’re in") || document.body.innerText.includes("Thanks —")
+);
+check("newsletter accepts a valid address", accepted);
+
+/* ---------- mobile menu ---------- */
+await page.setViewport({ width: 360, height: 780 });
+await page.goto(`${BASE}/lookbook`, { waitUntil: "networkidle2" });
+await page.click('button[aria-label="Open menu"]');
+await wait(400);
+const menuOpen = await page.$('[role="dialog"]');
+check("mobile menu opens on an inner page", !!menuOpen);
+
+const locked = await page.evaluate(() => getComputedStyle(document.body).overflow);
+check("background scroll locks", locked === "hidden", locked);
+
+await page.keyboard.press("Escape");
+await wait(400);
+const closed = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
+const focusBack = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
+check("Escape closes the menu", closed);
+check("focus returns to the trigger", /menu/i.test(focusBack ?? ""), focusBack ?? "");
+
+/* ---------- link integrity ---------- */
+const internal = new Set();
+for (const route of ["/", "/shop", "/shop/pigment-box-tee-chalk", "/journal", "/about", "/help", "/lookbook"]) {
+  await page.goto(BASE + route, { waitUntil: "networkidle2" });
+  const hrefs = await page.$$eval("a[href]", (as) =>
+    as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/"))
+  );
+  hrefs.forEach((h) => internal.add(h.split("#")[0] || "/"));
+}
+let broken = 0;
+const brokenList = [];
+for (const href of internal) {
+  const res = await page.goto(BASE + href, { waitUntil: "domcontentloaded" });
+  if (res.status() >= 400) {
+    broken += 1;
+    brokenList.push(`${res.status()} ${href}`);
+  }
+}
+check(`all ${internal.size} internal links resolve`, broken === 0, brokenList.join(", "));
+
+await browser.close();
+
+const failed = results.filter((r) => !r.pass);
+console.log(`\n${failed.length ? `✗ ${failed.length} failed` : `✓ ${results.length} interaction checks passed`}`);
+process.exit(failed.length ? 1 : 0);

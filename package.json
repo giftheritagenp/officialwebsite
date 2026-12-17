@@ -12,7 +12,9 @@
     "a11y": "node scripts/a11y.mjs",
     "perf": "node scripts/perf.mjs",
     "pixdiff": "node scripts/pixdiff.mjs",
-    "conformance": "node scripts/conformance.mjs"
+    "conformance": "node scripts/conformance.mjs",
+    "qa": "node scripts/qa.mjs",
+    "qa:flows": "node scripts/qa-flows.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

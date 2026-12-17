@@ -304,3 +304,48 @@ list exists.
 | add-to-bag → header badge → `/bag` | header shows (1), bag renders 1 line |
 
 `scripts/page-shots.mjs` captures the inner routes at any width for visual review.
+
+
+## 9. QA sweep across every route
+
+The earlier passes verified the homepage thoroughly and the inner pages only by
+spot check. `npm run qa` closes that gap: it reads the route list from the
+build's own `/sitemap.xml` (so a new page cannot be missed), then for each of
+**27 routes × 4 widths** (360 / 768 / 1440 / 1920) checks status, page overflow,
+offending elements, console errors, page errors and failed requests; once per
+route it checks one `<h1>`, a unique title, a description, an OG image, `lang`,
+missing `alt` text and broken images, and runs axe.
+
+`npm run qa:flows` covers what a page scan cannot see: cart add / increment /
+remove / persistence, newsletter validation, mobile-menu open, scroll lock,
+Escape, focus return, and that all 31 internal links resolve.
+
+### Defects the sweep found
+
+| defect | where | fix |
+|---|---|---|
+| **two `<h1>`s per page** | every product page — `PageHead` hard-coded `<h1>` and was reused for the "you might also like" band | `PageHead` gained `level` and `size`; the band is now an `<h2>` section head |
+| **links with no accessible name** | journal cards — a link wrapping an image with `alt=""` | `aria-label` on the card image link |
+| **duplicate page title** | `/bag` had no metadata (client component) | split into a server page exporting metadata + a client `BagView` |
+| **default Next 404, not the branded one** | unmatched URLs — `(site)/not-found.tsx` only catches `notFound()` inside the group | added `(site)/[...rest]` catch-all, so unknown URLs render the branded 404 with chrome |
+| **soft 404s** | unknown product/article slugs returned **200** because the PPR shell is already sent | middleware labels unknown detail URLs `X-Robots-Tag: noindex` (the status cannot be corrected from a page) |
+| **404 title was the site default** | `not-found.tsx` cannot export metadata | React 19 `<title>`/`<meta>` inside the not-found component |
+
+Two harness bugs were fixed as well: a `304` was being counted as a wrong
+status, and axe was run on mid-animation frames (opacity transitions read as
+contrast failures) — QA now emulates reduced motion so it audits the settled DOM.
+One axe finding remains by design: the ghost drop numeral in Next drop is
+`aria-hidden` decoration at 14% opacity, exempt under WCAG 1.4.3, so the sweep
+excludes `aria-hidden` nodes from the contrast check only. Nothing else is
+excluded anywhere.
+
+### Result
+
+| check | result |
+|---|---|
+| routes clean (status, overflow, console, requests) | **27/27** at 360, 768, 1440, 1920 |
+| axe (WCAG 2.1 A/AA) per route | 0 violations |
+| one `<h1>`, unique title, description, OG image | all routes |
+| interaction checks | **14/14** |
+| internal links | 31/31 resolve |
+| perf, inner routes | FCP 124–152 ms, LCP 124–160 ms, **CLS 0.0000** |

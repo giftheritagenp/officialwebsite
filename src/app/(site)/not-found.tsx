@@ -5,6 +5,9 @@ import styles from "./inner.module.css";
 export default function NotFound() {
   return (
     <div className={styles.page}>
+      {/* React 19 hoists these into <head>; not-found.tsx cannot export metadata */}
+      <title>Page not found — BATCH®</title>
+      <meta name="robots" content="noindex" />
       <PageHead
         label="( Error 404 )"
         title="Lost the thread"
