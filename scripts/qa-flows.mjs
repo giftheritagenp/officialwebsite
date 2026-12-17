@@ -52,7 +52,7 @@ check("bag renders the line", lines === 1, `${lines} line(s)`);
 const subtotal = await page.$$eval('[class*="summary"] [class*="row"]', (rows) =>
   rows.map((r) => r.textContent.trim())
 );
-check("bag shows a subtotal", /£\d/.test(subtotal.join(" ")), subtotal[0] ?? "");
+check("bag shows a subtotal", /Rs\s?[\d,]/.test(subtotal.join(" ")), subtotal[0] ?? "");
 
 await page.evaluate(() => {
   const plus = [...document.querySelectorAll("button")].find((b) =>
@@ -138,7 +138,7 @@ check("focus returns to the trigger", /menu/i.test(focusBack ?? ""), focusBack ?
 
 /* ---------- link integrity ---------- */
 const internal = new Set();
-for (const route of ["/", "/shop", "/shop/pigment-box-tee-chalk", "/journal", "/about", "/help", "/lookbook"]) {
+for (const route of ["/", "/shop", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help", "/lookbook"]) {
   await page.goto(BASE + route, { waitUntil: "networkidle2" });
   const hrefs = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/"))

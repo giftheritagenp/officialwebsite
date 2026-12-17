@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import styles from "./Header.module.css";
-import { brand } from "@/data/home";
+import { announcements, brand } from "@/data/home";
 import { navLinks, navLinksRight } from "@/data/site";
 import { hoverSpring } from "@/lib/motion";
 import { MotionLink } from "@/lib/motionLink";
@@ -50,16 +50,12 @@ export function Header() {
           <div className={styles.announceTrack} style={{ animationDuration: "40s" }}>
             {[0, 1].map((i) => (
               <span key={i} className={styles.announceGroup} aria-hidden={i === 1}>
-                <span className={styles.announceItem}>Free UK shipping on orders over £150</span>
-                <span className={styles.dot}>✦</span>
-                <span className={styles.announceItem}>Drop 01 — Core Batch — lands Friday 10:00 GMT</span>
-                <span className={styles.dot}>✦</span>
-                <span className={styles.announceItem}>Garment-dyed in small batches</span>
-                <span className={styles.dot}>✦</span>
-                <span className={styles.announceItem}>30-day returns, no questions</span>
-                <span className={styles.dot}>✦</span>
-                <span className={styles.announceItem}>Join the list for early access</span>
-                <span className={styles.dot}>✦</span>
+                {announcements.map((item) => (
+                  <Fragment key={item}>
+                    <span className={styles.announceItem}>{item}</span>
+                    <span className={styles.dot}>✦</span>
+                  </Fragment>
+                ))}
               </span>
             ))}
           </div>
@@ -89,7 +85,7 @@ export function Header() {
           ))}
         </ul>
 
-        <Link href="/" className={`mona ${styles.logo}`} aria-label={`${brand.name} home`}>
+        <Link href="/" className={`mona ${styles.logo}`} aria-label={`${brand.wordmark} — ${brand.name} home`}>
           {brand.wordmark}
         </Link>
 

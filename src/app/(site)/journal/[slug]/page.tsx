@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -17,8 +18,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = getArticle(slug);
   return article
-    ? { title: `${article.title} — BATCH® Journal`, description: article.excerpt }
-    : { title: "Not found — BATCH®" };
+    ? { title: `${article.title} — ${brand.name} Journal`, description: article.excerpt }
+    : { title: `Not found — ${brand.name}` };
 }
 
 export default async function ArticlePage({
@@ -68,7 +69,7 @@ export default async function ArticlePage({
         </div>
         <p className={styles.note} style={{ marginTop: 40 }}>
           <Link href="/shop" style={{ textDecoration: "underline" }}>
-            Shop the Core Batch
+            Shop the collection
           </Link>
         </p>
       </div>

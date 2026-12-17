@@ -76,8 +76,14 @@
   height: min(72%, 720px);
   opacity: 0.14;
   pointer-events: none;
-  mask-image: linear-gradient(to top left, black 30%, transparent 85%);
-  -webkit-mask-image: linear-gradient(to top left, black 30%, transparent 85%);
+  /* fade on both open edges: a single diagonal mask left a visible vertical
+     seam where the image met the type */
+  mask-image: linear-gradient(to right, transparent 0%, black 55%),
+    linear-gradient(to top, black 45%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 55%),
+    linear-gradient(to top, black 45%, transparent 100%);
+  -webkit-mask-composite: source-in;
 }
 
 .washImg {

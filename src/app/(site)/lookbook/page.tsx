@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHead } from "@/components/layout/PageHead";
 import { lookbookShots } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
-  title: "Lookbook — BATCH®",
-  description: "Chapter 03, Late Hours: the Core Batch shot after closing time in Bethnal Green.",
+  title: `Lookbook — ${brand.name}`,
+  description: "Heritage: heavyweight tees, retro shirting and the handmade pieces they are given with, shot in Patan.",
 };
 
 export default function LookbookPage() {
@@ -15,7 +16,7 @@ export default function LookbookPage() {
       <PageHead
         label="( Lookbook )"
         title="Late Hours"
-        lead="Chapter 03 of the Core Batch. Shot on a Tuesday night in Bethnal Green, after the shop had shut and the lights were the only thing keeping the room warm."
+        lead="Chapter 03. Heavyweight tees and retro shirting shot in Patan over one weekend, alongside the candles, ceramics and lights they get given with."
       />
 
       <div className={styles.lookGrid}>

@@ -6,6 +6,7 @@ import { PageHead } from "@/components/layout/PageHead";
 import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { allProducts, getProduct, getProductDetail } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -19,10 +20,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
-  if (!product) return { title: "Not found — BATCH®" };
+  if (!product) return { title: `Not found — ${brand.name}` };
   return {
-    title: `${product.name} — BATCH®`,
-    description: `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Garment-dyed heavyweight jersey, made in Portugal.`,
+    title: `${product.name} — ${brand.name}`,
+    description: `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Handmade in Kathmandu, gift-wrapped by hand.`,
   };
 }
 
@@ -75,7 +76,7 @@ export default async function ProductPage({
           </dl>
 
           <p className={styles.note}>
-            Free UK shipping over £150 · 30-day returns ·{" "}
+            Free Kathmandu Valley delivery over Rs 5,000 · 7-day returns ·{" "}
             <Link href="/help#sizing" style={{ textDecoration: "underline" }}>
               Size guide
             </Link>

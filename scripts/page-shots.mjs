@@ -12,10 +12,10 @@ const width = Number(process.argv[2] ?? 1440);
 
 const routes = [
   ["shop", "/shop"],
-  ["product", "/shop/pigment-box-tee-chalk"],
+  ["product", "/shop/himalayan-cedar-candle"],
   ["lookbook", "/lookbook"],
   ["journal", "/journal"],
-  ["article", "/journal/what-to-wear-with-rust"],
+  ["article", "/journal/candle-care"],
   ["about", "/about"],
   ["help", "/help"],
   ["bag", "/bag"],

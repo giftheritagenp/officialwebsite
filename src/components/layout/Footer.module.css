@@ -102,14 +102,17 @@
   width: 100%;
 }
 
-/* 51.3cqw is measured from the face: at 1px the word renders 1.9883px wide,
-   so 102 / 1.9883 makes it span 102% of the footer exactly as the reference
-   does, at every width, instead of approximating with clamp(). */
+/* Measured from the face: "GIFT HERITAGE" renders 4.2236x its font-size wide,
+   so 102 / 4.2236 makes it span 102% of the footer at every width instead of
+   approximating with clamp(). Re-measure if the wordmark text changes. */
 .wordmark {
   display: block;
   width: 100%;
-  font-size: 51.3cqw;
+  font-size: 24.15cqw;
   line-height: 0.78;
+  /* the wordmark is 102% of the container by design: one line that bleeds,
+     rather than wrapping onto two */
+  white-space: nowrap;
   text-align: center;
   color: var(--bone);
   letter-spacing: -0.02em;

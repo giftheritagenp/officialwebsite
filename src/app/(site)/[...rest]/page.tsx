@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { brand } from "@/data/home";
 
 export const metadata: Metadata = {
-  title: "Page not found — BATCH®",
+  title: `Page not found — ${brand.name}`,
   robots: { index: false, follow: true },
 };
 

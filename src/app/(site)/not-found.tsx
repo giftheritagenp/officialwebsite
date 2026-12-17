@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
+import { brand } from "@/data/home";
 import styles from "./inner.module.css";
 
 export default function NotFound() {
   return (
     <div className={styles.page}>
       {/* React 19 hoists these into <head>; not-found.tsx cannot export metadata */}
-      <title>Page not found — BATCH®</title>
+      {/* one string child: React renders a title with mixed children empty */}
+      <title>{`Page not found — ${brand.name}`}</title>
       <meta name="robots" content="noindex" />
       <PageHead
         label="( Error 404 )"
-        title="Lost the thread"
-        lead="That page does not exist — or it belonged to a batch that has since sold through."
+        title="Nothing here"
+        lead="That page does not exist — or the piece it pointed to has since sold out. The rest of the collection is still here."
       />
       <div className={styles.empty}>
         <div className={styles.chips}>
