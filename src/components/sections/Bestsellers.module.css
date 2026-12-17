@@ -7,14 +7,16 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(50px, 1fr));
-  gap: 40px 16px;
+  /* reference card is 340 wide with a 425 (4:5) image, which only resolves to
+     a whole number of columns at four across */
+  grid-template-columns: repeat(4, minmax(50px, 1fr));
+  gap: 40px 8px;
   margin-top: 48px;
 }
 
 @media (max-width: 1439.98px) and (min-width: 1200px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(50px, 1fr));
+    gap: 32px 8px;
   }
 }
 

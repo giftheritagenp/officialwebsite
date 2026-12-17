@@ -28,7 +28,7 @@ export function Bestsellers() {
         >
           {bestsellers.map((p) => (
             <motion.div key={p.slug} variants={enterItem}>
-              <ProductCard product={p} />
+              <ProductCard product={p} variant="grid" />
             </motion.div>
           ))}
         </motion.div>

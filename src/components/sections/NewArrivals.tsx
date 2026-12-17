@@ -23,7 +23,7 @@ export function NewArrivals() {
         >
           {newArrivals.map((p, i) => (
             <motion.div key={p.slug} variants={enterItem}>
-              <ProductCard product={p} priority={i < 2} />
+              <ProductCard product={p} priority={i < 2} variant="feature" />
             </motion.div>
           ))}
         </motion.div>

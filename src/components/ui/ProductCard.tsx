@@ -9,15 +9,21 @@ type Props = {
   product: Product;
   className?: string;
   priority?: boolean;
+  /**
+   * "feature" — the tall two-up cards in New arrivals (fixed 976/640/460).
+   * "grid"    — the 340px catalogue cards in Bestsellers (425px image).
+   * Both heights come from the reference component map.
+   */
+  variant?: "feature" | "grid";
 };
 
 /**
  * Product card: 2:3 image with hover cross-fade to worn shot,
  * title / category / price row, sliding "Quick add" bar over the image bottom.
  */
-export function ProductCard({ product, className, priority }: Props) {
+export function ProductCard({ product, className, priority, variant = "grid" }: Props) {
   return (
-    <article className={cn(styles.card, className)}>
+    <article className={cn(styles.card, className)} data-variant={variant}>
       <a href="#" className={styles.media} aria-label={product.name}>
         <Image
           className={styles.img}

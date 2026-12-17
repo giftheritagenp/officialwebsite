@@ -71,6 +71,18 @@ for (const width of WIDTHS) {
       igCols: igGrid ? cs(igGrid).gridTemplateColumns.split(" ").length : null,
       igGap: igGrid ? cs(igGrid).gap : null,
       igTileH: igTile ? Math.round(igTile.getBoundingClientRect().height) : null,
+      featureCardH: (() => {
+        const el = q('main section[aria-label="New arrivals"] article [class*="media"]');
+        return el ? Math.round(el.getBoundingClientRect().height) : null;
+      })(),
+      gridCardH: (() => {
+        const el = q('main section[aria-label="Bestsellers"] article [class*="media"]');
+        return el ? Math.round(el.getBoundingClientRect().height) : null;
+      })(),
+      gridCols: (() => {
+        const el = q('main section[aria-label="Bestsellers"] div[class*="grid"]');
+        return el ? getComputedStyle(el).gridTemplateColumns.split(" ").length : null;
+      })(),
       edPanelH: (() => {
         const el = q('main section[aria-label="Editorial"] article');
         return el ? Math.round(el.getBoundingClientRect().height) : null;
@@ -144,6 +156,10 @@ row("review card h", (r) => r.reviewH, (w) => (w >= 1200 ? 515 : w >= 810 ? 515 
 row("ig columns", (r) => r.igCols, (w) => (w >= 1200 ? 6 : w >= 810 ? 3 : 2));
 row("ig tile h", (r) => r.igTileH, (w) => (w >= 1200 ? 300 : w >= 810 ? 338 : 244));
 row("ig gap", (r) => r.igGap, () => "0px");
+console.log("");
+row("feature card h", (r) => r.featureCardH, (w) => (w >= 1200 ? 976 : w >= 810 ? 640 : 460));
+row("grid card h", (r) => r.gridCardH, () => 425);
+row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : 3));
 
 console.log("\n--- fixed tokens (1440) ---");
 const m1440 = results.find((r) => r.width === 1440);

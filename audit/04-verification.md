@@ -210,13 +210,28 @@ Two defects the pass surfaced that were invisible in the screenshots:
 - **Crushed captions on phones**: at ~150 px per card the meta pair squeezed the
   title to a few characters. Card meta now stacks under the name at ≤809.
 
+A second pass closed the remaining card-level gaps:
+
+| item | was | now (reference) |
+|---|---|---|
+| new arrivals cards | `aspect-ratio: 2/3` (~1032 tall) | fixed **976 / 640 / 460** (`.1dhrf8s`) |
+| bestsellers cards | 5 columns, 2:3 images | **4 columns**, 342×425 — the 340×425 pair is a 4:5 card, which only resolves to whole columns at four across (`.UcFSE`) |
+| product meta block | one shared layout | grid variant gets `pad 14 14 18`, 2-line clamped name, `min-height 54` |
+| process stat cells | `padding-top: 24` | **`28 20 64 0`, gap 24** (810: 24 16 48 0; 390: 20 12 40 0) |
+
+Product cards are now a `variant` prop (`feature` | `grid`) rather than one
+card stretched two ways, so both reference components are represented honestly.
+
 `npm run conformance` is green on every metric it knows, axe still reports 0
 violations at 1440 and 360, and no width has overflow or console errors.
 
-### Still outstanding
+### Deliberate deviation: the hero
 
-The hero is the one place where the audit and the build disagree structurally:
-the reference hero (`.14oesck`) is **ink-backed, 100vh, with a full-bleed image
-behind a 35→100% gradient, content bottom-left**, while this build uses a
-bone-backed typographic hero. That is a composition decision, not a tweak, so it
-is waiting on a reference screenshot rather than being guessed at.
+The audit describes the reference hero (`.14oesck`) as ink-backed, 100vh, with a
+full-bleed image behind a 35→100% gradient and content anchored bottom-left. The
+build instead uses a bone-backed typographic hero with a faint decorative wash.
+
+**Decision (2026-12-17): keep the typographic hero.** The Phase 2 mapping was
+approved with this composition, and the owner chose to treat that approval as
+authoritative rather than switch to the audit's structure. This is the one
+structural difference from the reference that is intentional, not an oversight.
