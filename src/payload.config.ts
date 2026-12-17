@@ -39,6 +39,8 @@ export default buildConfig({
           Component: "/components/admin/Dashboard#Dashboard",
         },
       },
+      // warn when the admin is embedded: third-party cookie blocking breaks sign-in
+      beforeLogin: ["/components/admin/IframeNotice#IframeNotice"],
       graphics: {
         Logo: "/components/admin/Brand#BrandLogo",
         Icon: "/components/admin/Brand#BrandIcon",
