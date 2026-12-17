@@ -17,18 +17,24 @@ type Props = {
    * Both heights come from the reference component map.
    */
   variant?: "feature" | "grid";
+  /** Frames the card in a 1px ink rule on a white mat (homepage Bestsellers). */
+  framed?: boolean;
 };
 
 /**
  * Product card: 2:3 image with hover cross-fade to worn shot,
  * title / category / price row, sliding "Quick add" bar over the image bottom.
  */
-export function ProductCard({ product, className, priority, variant = "grid" }: Props) {
+export function ProductCard({ product, className, priority, variant = "grid", framed }: Props) {
   const { add } = useCart();
   const href = `/shop/${product.slug}`;
 
   return (
-    <article className={cn(styles.card, className)} data-variant={variant}>
+    <article
+      className={cn(styles.card, className)}
+      data-variant={variant}
+      data-framed={framed ? "true" : undefined}
+    >
       {/* the quick-add button cannot live inside the card link, so both sit in
           a positioned wrapper that clips the slide */}
       <div className={styles.mediaWrap}>
