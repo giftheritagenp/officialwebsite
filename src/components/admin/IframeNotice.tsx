@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 
 /**
  * Shown above the login form when the admin is inside an iframe — which is how
@@ -10,18 +10,25 @@ import React, { useEffect, useState } from "react";
  * The button is a real anchor (popups can be blocked by the embedding sandbox)
  * and the URL is printed so it can be copied even when nothing can be opened.
  */
-export function IframeNotice() {
-  const [url, setUrl] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+/** Framing can only be read in the browser; the server snapshot stays null so
+ *  the notice simply does not render during SSR or hydration. */
+function subscribe() {
+  return () => {};
+}
 
-  useEffect(() => {
-    try {
-      if (window.self !== window.top) setUrl(window.location.origin + "/admin");
-    } catch {
-      // cross-origin access to window.top throws — that also means we're framed
-      setUrl(window.location.origin + "/admin");
-    }
-  }, []);
+function framedAdminUrl(): string | null {
+  try {
+    if (window.self !== window.top) return window.location.origin + "/admin";
+    return null;
+  } catch {
+    // cross-origin access to window.top throws — that also means we're framed
+    return window.location.origin + "/admin";
+  }
+}
+
+export function IframeNotice() {
+  const url = useSyncExternalStore(subscribe, framedAdminUrl, () => null);
+  const [copied, setCopied] = useState(false);
 
   if (!url) return null;
 

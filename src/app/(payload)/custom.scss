@@ -1,72 +1,529 @@
-/* Admin theme: the storefront's palette, tightened for a working tool. */
+/* ============================================================
+   Admin theme — storefront palette only.
+
+   bone #f1efea · ink #0e0e0e · muted #6b6862 · surface #e4e1da
+   white #ffffff · rust #c8431c   (plus ink at 8/14/24% for hairlines)
+
+   These rules are deliberately unlayered: Payload ships its defaults inside
+   @layer payload-default, so anything written here wins without !important.
+   ============================================================ */
+
+/* Archivo, self-hosted, admin only. The storefront keeps Mona Sans/Switzer. */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo/archivo-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @font-face {
-  font-family: "Mona Sans";
-  src: url("/fonts/MonaSans-wdth75.woff2") format("woff2");
-  font-weight: 200 900;
+  font-family: "Archivo";
+  src: url("/fonts/archivo/archivo-latin-ext-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
-  --font-sans: "Switzer", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mona: "Mona Sans", system-ui, sans-serif;
+  /* palette — copied from src/app/globals.css, nothing invented */
+  --ghn-bone: #f1efea;
+  --ghn-ink: #0e0e0e;
+  --ghn-muted: #6b6862;
+  --ghn-surface: #e4e1da;
+  --ghn-white: #ffffff;
+  --ghn-rust: #c8431c;
 
-  /* brand accent used for primary actions and focus */
-  --theme-success-500: #1f7a4d;
-  --color-blue-500: #c8431c;
+  --ghn-ink-8: rgba(14, 14, 14, 0.08);
+  --ghn-ink-14: rgba(14, 14, 14, 0.14);
+  --ghn-ink-24: rgba(14, 14, 14, 0.24);
+  --ghn-rust-wash: rgba(200, 67, 28, 0.1);
+  --ghn-rust-line: rgba(200, 67, 28, 0.32);
+
+  /* type */
+  --font-archivo: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-helvetica: Helvetica, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  --font-sans: var(--font-archivo);
+  --font-body: var(--font-archivo);
+
+  /* geometry */
+  --style-radius-s: 6px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+
+  /* brand accent for primary actions, links and focus */
+  --color-blue-500: var(--ghn-rust);
+  --theme-success-500: var(--ghn-ink);
 }
 
 html[data-theme="light"] {
   --theme-bg: #f6f4ef;
-  --theme-input-bg: #ffffff;
-  --theme-elevation-0: #ffffff;
+  --theme-input-bg: var(--ghn-white);
+  --theme-elevation-0: var(--ghn-white);
   --theme-elevation-50: #faf9f6;
-  --theme-elevation-100: #f2efe9;
-  --theme-elevation-150: #e6e1d8;
-  --theme-elevation-200: #d9d2c6;
-  --theme-elevation-500: #6b6862;
+  --theme-elevation-100: var(--ghn-bone);
+  --theme-elevation-150: var(--ghn-surface);
+  --theme-elevation-200: #d5cfc3;
+  --theme-elevation-250: #c9c2b4;
+  --theme-elevation-500: var(--ghn-muted);
   --theme-elevation-600: #55524d;
   --theme-elevation-700: #33312d;
   --theme-text: #12110f;
 }
 
-/* the admin chrome: quieter borders, tighter radii, calmer type */
+/* ============================================================
+   Type — Archivo everywhere, Helvetica for headings
+   ============================================================ */
+
+body,
+input,
+textarea,
+select,
+button,
+.table,
+.nav,
+.field-type,
+.doc-controls {
+  font-family: var(--font-archivo);
+}
+
+body {
+  font-family: var(--font-archivo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.doc-header__title,
+.collection-list__title,
+.panel__title,
+.nav-group__label {
+  font-family: var(--font-helvetica);
+  letter-spacing: -0.02em;
+}
+
+h1,
+.h1,
+.doc-header__title {
+  font-weight: 700;
+}
+
+/* ============================================================
+   Left sidebar
+   ============================================================ */
+
+.nav {
+  background: var(--ghn-bone);
+  border-right: 1px solid var(--ghn-ink-14);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+.nav__scroll {
+  padding: 6px 0 16px;
+}
+
+.nav__wrap {
+  padding: 0 12px;
+}
+
+/* a quiet wordmark where a Shopify-style admin puts its store name */
+.nav__wrap::before {
+  content: "Gift Heritage" / "";
+  display: block;
+  padding: 18px 10px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--ghn-ink-14);
+  font-family: var(--font-helvetica);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ghn-ink);
+}
+
+/* groups read as sections, not a run-on list */
+.nav-group {
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--ghn-ink-8);
+}
+
+.nav-group:last-of-type {
+  border-bottom: 0;
+}
+
+.nav-group__toggle {
+  padding: 14px 10px 8px;
+}
+
+.nav-group__label {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ghn-muted);
+}
+
+.nav-group__indicator .icon,
+.nav-group__indicator svg {
+  stroke: var(--ghn-muted);
+  width: 14px;
+  height: 14px;
+}
+
+.nav-group__content {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+}
+
+/* 14px menu type, up from Payload's 12px */
+.nav__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: #3a3733;
+  transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.nav__link-label {
+  letter-spacing: inherit;
+  font-size: inherit;
+}
+
+.nav__link:hover,
+.nav__link:focus-visible {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ghn-ink);
+}
+
+/* the current page is rendered without an href */
+.nav__link:not([href]),
+.nav__link[aria-current="page"] {
+  background: var(--ghn-white);
+  color: var(--ghn-ink);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--ghn-rust), 0 1px 2px rgba(14, 14, 14, 0.06);
+}
+
+.nav__link:not([href]) .nav__link-label,
+.nav__link[aria-current="page"] .nav__link-label {
+  color: var(--ghn-ink);
+}
+
+.nav__controls {
+  margin-top: 12px;
+  padding: 12px 12px 0;
+  border-top: 1px solid var(--ghn-ink-14);
+}
+
+.nav__log-out {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ghn-muted);
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.nav__log-out:hover,
+.nav__log-out:focus-visible {
+  background: var(--ghn-rust-wash);
+  color: var(--ghn-rust);
+}
+
+/* ============================================================
+   App header + page chrome
+   ============================================================ */
+
+.app-header {
+  background: var(--ghn-bone);
+  border-bottom: 1px solid var(--ghn-ink-14);
+}
+
+.app-header__bg {
+  background: var(--ghn-bone);
+}
+
+.app-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ghn-rust) 0 56px, transparent 56px);
+  pointer-events: none;
+}
+
 .template-default__wrap {
   background: var(--theme-bg);
 }
 
-.nav {
-  border-right: 1px solid var(--theme-elevation-150);
+/* headings on document pages get a rust rule, matching the storefront */
+.doc-header__title,
+.collection-list__title {
+  border-left: 4px solid var(--ghn-rust);
+  padding-left: 12px;
+  margin-left: 2px;
 }
 
-.nav-group__label,
-.nav__link-label {
-  letter-spacing: 0.01em;
+.doc-controls {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ghn-ink-8);
+  border-bottom: 1px solid var(--ghn-ink-8);
+  background: var(--ghn-bone);
 }
 
-.btn--style-primary {
-  border-radius: 8px;
+.doc-header {
+  border-bottom: 1px solid var(--ghn-ink-8);
+  padding-bottom: 18px;
 }
+
+.doc-controls__meta {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.doc-controls__list-item {
+  min-width: 0;
+}
+
+/* ============================================================
+   Tables
+   ============================================================ */
+
+.table {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ghn-ink-14);
+  background: var(--ghn-white);
+}
+
+.table thead th {
+  background: var(--ghn-surface);
+  color: #3a3733;
+  font-family: var(--font-archivo);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--ghn-ink-14);
+}
+
+.table tbody tr {
+  transition: background 120ms ease;
+}
+
+.table tbody tr:hover td {
+  background: var(--ghn-bone);
+}
+
+.table tbody tr + tr td {
+  border-top: 1px solid var(--ghn-ink-8);
+}
+
+.cell-id,
+.cell-id a,
+.table a {
+  color: var(--ghn-ink);
+}
+
+.table a:hover {
+  color: var(--ghn-rust);
+}
+
+/* ============================================================
+   Buttons, links, focus
+   ============================================================ */
 
 .btn {
   border-radius: 8px;
+  font-family: var(--font-archivo);
+}
+
+.btn--style-primary {
+  background: var(--ghn-ink);
+  border-color: var(--ghn-ink);
+  color: var(--ghn-bone);
+}
+
+.btn--style-primary .btn__label,
+.btn--style-primary .btn__content {
+  color: inherit;
+}
+
+.btn--style-primary:hover,
+.btn--style-primary:focus-visible {
+  background: var(--ghn-rust);
+  border-color: var(--ghn-rust);
+  color: var(--ghn-white);
+}
+
+.btn--style-secondary {
+  background: var(--ghn-white);
+  border-color: var(--ghn-ink-24);
+  color: var(--ghn-ink);
+}
+
+.btn--style-secondary:hover,
+.btn--style-secondary:focus-visible {
+  background: var(--ghn-bone);
+  border-color: var(--ghn-ink);
+}
+
+/* Edit / API tabs and field tabs */
+.doc-tab--active {
+  color: var(--ghn-ink);
+  box-shadow: inset 0 -2px 0 var(--ghn-rust);
+}
+
+.doc-tab:hover {
+  color: var(--ghn-rust);
+}
+
+.tabs-field__tabs {
+  border-bottom: 1px solid var(--ghn-ink-14);
+}
+
+.tabs-field__tab-button,
+.tabs-field__tab {
+  font-family: var(--font-archivo);
+}
+
+.tabs-field__tab-button--active,
+.tabs-field__tab-button[aria-selected="true"],
+.tabs-field__tab[aria-selected="true"] {
+  color: var(--ghn-ink);
+  box-shadow: inset 0 -2px 0 var(--ghn-rust);
+}
+
+/* status pills */
+.pill {
+  font-family: var(--font-archivo);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  background: var(--ghn-surface);
+  color: #3a3733;
+  border-radius: 999px;
+}
+
+.pill--style-success {
+  background: var(--ghn-ink);
+  color: var(--ghn-bone);
+}
+
+.pill--style-warning {
+  background: var(--ghn-rust);
+  color: var(--ghn-white);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--ghn-rust);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible,
+button:focus-visible,
+.rs__control--is-focused {
+  outline: 2px solid var(--ghn-rust);
+  outline-offset: 1px;
 }
 
 .field-type textarea,
 .field-type input,
 .field-type .rs__control {
   border-radius: 6px;
+  font-family: var(--font-archivo);
 }
 
-/* headings in the admin use the display face, sparingly */
-h1,
-.h1 {
-  font-family: var(--font-mona);
-  font-variation-settings: "wdth" 75, "wght" 800;
-  letter-spacing: -0.01em;
+.field-type .field-label,
+.field-label {
+  font-family: var(--font-archivo);
+  letter-spacing: 0.01em;
 }
 
-/* ---------- small screens ---------- */
+.field-description,
+.field-type .field-description {
+  color: var(--ghn-muted);
+}
+
+/* ============================================================
+   Login
+   ============================================================ */
+
+.login {
+  background: var(--ghn-bone);
+}
+
+/* Payload's card has no padding of its own; give it a white sheet, a rust
+   hairline along the top and room for the fields. */
+.login .template-minimal__wrap {
+  background: var(--ghn-white);
+  border: 1px solid var(--ghn-ink-14);
+  border-top: 3px solid var(--ghn-rust);
+  border-radius: 12px;
+  padding: 32px 32px 28px;
+  box-shadow: 0 22px 44px -32px rgba(14, 14, 14, 0.5);
+}
+
+.login .login__form {
+  background: transparent;
+  border: 0;
+}
+
+.login a {
+  color: var(--ghn-rust);
+}
+
+.login a:hover {
+  color: var(--ghn-ink);
+}
+
+.login .form-submit .btn {
+  background: var(--ghn-ink);
+  color: var(--ghn-bone);
+  border-color: var(--ghn-ink);
+}
+
+.login .form-submit .btn:hover {
+  background: var(--ghn-rust);
+  border-color: var(--ghn-rust);
+  color: var(--ghn-white);
+}
+
+/* ============================================================
+   Small screens
+   ============================================================ */
+
 /* Payload's edit form uses two-column "row" fields; below 640px they have to
    stack or they push the document wider than the viewport. */
 @media (max-width: 640px) {
@@ -89,6 +546,12 @@ h1,
   .collection-list .table {
     font-size: 12px;
   }
+
+  .doc-header__title,
+  .collection-list__title {
+    border-left-width: 3px;
+    padding-left: 10px;
+  }
 }
 
 .field-type,
@@ -110,20 +573,6 @@ h1,
    the closed off-canvas nav from adding phantom scroll width. */
 body {
   overflow-x: hidden;
-}
-
-.doc-controls {
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.doc-controls__meta {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
-
-.doc-controls__list-item {
-  min-width: 0;
 }
 
 .step-nav {
