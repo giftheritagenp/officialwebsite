@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import styles from "./TextLink.module.css";
 import { motion } from "framer-motion";
+import { MotionLink } from "@/lib/motionLink";
 import { hoverSpring } from "@/lib/motion";
 
 type Props = {
@@ -13,8 +14,11 @@ type Props = {
 
 /** Small uppercase link with a 1px rule that grows from left on hover. */
 export function TextLink({ href = "#", className, children }: Props) {
+  // internal links keep the hover spring but navigate client-side
+  const Link_ = (href.startsWith("/") ? MotionLink : motion.a) as typeof motion.a;
+
   return (
-    <motion.a
+    <Link_
       href={href}
       className={cn(styles.link, className)}
       initial={false}
@@ -28,6 +32,6 @@ export function TextLink({ href = "#", className, children }: Props) {
         style={{ originX: 0 }}
         transition={hoverSpring}
       />
-    </motion.a>
+    </Link_>
   );
 }

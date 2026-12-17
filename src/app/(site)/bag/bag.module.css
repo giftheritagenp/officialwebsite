@@ -1,0 +1,152 @@
+.wrap {
+  padding-inline: var(--pad-x);
+  max-width: 1440px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 64px;
+  align-items: start;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--ink-16);
+  align-items: start;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.info {
+  display: grid;
+  gap: 6px;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.meta {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qtyRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ink-16);
+}
+
+.qty button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.qty button:hover {
+  background: var(--surface);
+}
+
+.qty span {
+  min-width: 28px;
+  text-align: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+}
+
+.remove {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--ink);
+}
+
+.price {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+}
+
+.summary {
+  position: sticky;
+  top: calc(var(--header-h) + 32px);
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--ink);
+  padding: 24px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-family: var(--font-mono), monospace;
+}
+
+.total {
+  border-top: 1px solid var(--ink-16);
+  padding-top: 12px;
+  font-size: 15px;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+@media (max-width: 809.98px) {
+  .wrap {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .summary {
+    position: static;
+  }
+  .line {
+    grid-template-columns: 72px 1fr auto;
+    gap: 14px;
+  }
+}

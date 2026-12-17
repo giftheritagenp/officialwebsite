@@ -12,7 +12,7 @@ export function NewArrivals() {
   return (
     <section id="shop" className={styles.section} aria-label="New arrivals">
       <div className="wrap">
-        <SectionHead label="( Just landed )" title="New arrivals" cta="View all" />
+        <SectionHead label="( Just landed )" title="New arrivals" cta="View all" ctaHref="/shop?filter=new" />
 
         <motion.div
           className={styles.grid}

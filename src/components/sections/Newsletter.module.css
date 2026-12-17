@@ -110,3 +110,16 @@
     width: 100%;
   }
 }
+
+
+.error {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--rust);
+  grid-column: 1 / -1;
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}

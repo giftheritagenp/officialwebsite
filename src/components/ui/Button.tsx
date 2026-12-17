@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import styles from "./Button.module.css";
 import { hoverSpring } from "@/lib/motion";
 import { motion } from "framer-motion";
+import { MotionLink } from "@/lib/motionLink";
 
 type Props = {
   variant?: "primary" | "secondary";
@@ -23,8 +24,11 @@ export function Button({ variant = "primary", href = "#", className, children }:
     className
   );
 
+  // external/hash targets stay plain anchors; internal paths navigate client-side
+  const As = (href.startsWith("/") ? MotionLink : motion.a) as typeof motion.a;
+
   return (
-    <motion.a
+    <As
       href={href}
       className={cls}
       initial={false}
@@ -49,6 +53,6 @@ export function Button({ variant = "primary", href = "#", className, children }:
           {children}
         </motion.span>
       </span>
-    </motion.a>
+    </As>
   );
 }

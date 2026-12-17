@@ -12,7 +12,7 @@ export function Instagram() {
   return (
     <section className={styles.section} aria-label="Instagram">
       <div className="wrap">
-        <SectionHead label={instagram.label} title={instagram.title} cta={instagram.cta} />
+        <SectionHead label={instagram.label} title={instagram.title} cta={instagram.cta} ctaHref="https://instagram.com" />
         <p className={styles.copy}>{instagram.copy}</p>
       </div>
 
@@ -24,7 +24,7 @@ export function Instagram() {
         viewport={{ once: true, margin: "-40px" }}
       >
         {instagram.tiles.map((tile) => (
-          <motion.a key={tile.handle} href="#" className={styles.tile} variants={enterItem}>
+          <motion.a key={tile.handle} href="https://instagram.com" target="_blank" rel="noopener noreferrer" className={styles.tile} variants={enterItem}>
             <Image
               className={styles.img}
               src={tile.img}

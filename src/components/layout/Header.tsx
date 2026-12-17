@@ -5,8 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import styles from "./Header.module.css";
-import { brand, nav } from "@/data/home";
+import { brand } from "@/data/home";
+import { navLinks, navLinksRight } from "@/data/site";
 import { hoverSpring } from "@/lib/motion";
+import { MotionLink } from "@/lib/motionLink";
+import { useCart } from "@/lib/cart";
 
 /**
  * Fixed chrome: 32px announcement marquee + 56px nav (z-10, bone bg),
@@ -16,6 +19,7 @@ import { hoverSpring } from "@/lib/motion";
 export function Header() {
   const [open, setOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const { count } = useCart();
 
   // Escape closes the menu, page scroll is locked while it is open, and focus
   // returns to the trigger rather than being lost off the removed panel.
@@ -64,23 +68,23 @@ export function Header() {
 
       <nav className={styles.nav} aria-label="Primary">
         <ul className={styles.linksLeft}>
-          {nav.left.map((item) => (
-            <li key={item}>
-              <motion.a
-                href="#"
+          {navLinks.map((item) => (
+            <li key={item.label}>
+              <MotionLink
+                href={item.href}
                 className={styles.navLink}
                 initial={false}
                 whileHover="hover"
                 transition={hoverSpring}
               >
-                {item}
+                {item.label}
                 <motion.span
                   className={styles.underline}
                   variants={{ hover: { scaleX: 1 } }}
                   style={{ originX: 0 }}
                   transition={hoverSpring}
                 />
-              </motion.a>
+              </MotionLink>
             </li>
           ))}
         </ul>
@@ -90,29 +94,29 @@ export function Header() {
         </Link>
 
         <ul className={styles.linksRight}>
-          {nav.right.map((item) => (
-            <li key={item}>
-              <motion.a
-                href="#"
+          {navLinksRight.map((item) => (
+            <li key={item.label}>
+              <MotionLink
+                href={item.href}
                 className={styles.navLink}
                 initial={false}
                 whileHover="hover"
                 transition={hoverSpring}
               >
-                {item}
+                {item.label}
                 <motion.span
                   className={styles.underline}
                   variants={{ hover: { scaleX: 1 } }}
                   style={{ originX: 0 }}
                   transition={hoverSpring}
                 />
-              </motion.a>
+              </MotionLink>
             </li>
           ))}
           <li>
-            <a href="#" className={cn(styles.navLink, styles.bag)}>
-              Bag <span className={styles.bagCount}>(0)</span>
-            </a>
+            <Link href="/bag" className={cn(styles.navLink, styles.bag)}>
+              Bag <span className={styles.bagCount}>({count})</span>
+            </Link>
           </li>
         </ul>
 
@@ -142,16 +146,21 @@ export function Header() {
             transition={{ duration: 0.25, ease: [0, 0, 0.58, 1] }}
           >
             <ul className={styles.menuList}>
-              {[...nav.left, ...nav.right].map((item, i) => (
+              {[...navLinks, ...navLinksRight, { label: "Bag", href: "/bag" }].map((item, i) => (
                 <motion.li
-                  key={item}
+                  key={item.label}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 + i * 0.04, duration: 0.3 }}
                 >
-                  <a href="#" className={`mona ${styles.menuLink}`} onClick={() => setOpen(false)}>
-                    {item}
-                  </a>
+                  <Link
+                    href={item.href}
+                    className={`mona ${styles.menuLink}`}
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                    {item.href === "/bag" && count > 0 ? ` (${count})` : ""}
+                  </Link>
                 </motion.li>
               ))}
             </ul>
