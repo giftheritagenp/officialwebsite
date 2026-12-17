@@ -43,6 +43,25 @@ discount codes. It is idempotent: running it again only tops up what is missing.
 Default admin account: `hello@giftheritagenepal.com` / `Heritage@2026` — change
 the password after the first login.
 
+## Seeing the admin (previews and local)
+
+The admin cannot be signed into inside an embedded preview: browsers refuse
+third-party cookies in framed pages, so the session never sticks and the form
+re-renders. Run through **First run** above, then open
+<http://localhost:3000/admin> in a normal browser tab and sign in with the
+default account. Nothing about the login is broken there — framing is the only
+difference.
+
+If the admin has to run inside a frame (a hosted preview pane), start the server
+with `PAYLOAD_COOKIE_CROSS_SITE=true` so the session cookie is issued
+`SameSite=None; Secure`. That only helps where the browser still allows
+third-party cookies, and it needs HTTPS — leave it off locally.
+
+Two helpers when something looks wrong:
+
+- `/diag` — framing, protocol, cookie availability and a live login test.
+- `/admin-preview` — a captioned walkthrough of the admin screens.
+
 ## Ten-minute tour
 
 Open `/admin` and sign in with `hello@giftheritagenepal.com` / `Heritage@2026`.
