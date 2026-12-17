@@ -4,6 +4,8 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import styles from "./ProductCard.module.css";
 import type { Product } from "@/data/home";
+import { MotionLink } from "@/lib/motionLink";
+import { useCart } from "@/lib/cart";
 
 type Props = {
   product: Product;
@@ -22,9 +24,15 @@ type Props = {
  * title / category / price row, sliding "Quick add" bar over the image bottom.
  */
 export function ProductCard({ product, className, priority, variant = "grid" }: Props) {
+  const { add } = useCart();
+  const href = `/shop/${product.slug}`;
+
   return (
     <article className={cn(styles.card, className)} data-variant={variant}>
-      <a href="#" className={styles.media} aria-label={product.name}>
+      {/* the quick-add button cannot live inside the card link, so both sit in
+          a positioned wrapper that clips the slide */}
+      <div className={styles.mediaWrap}>
+        <MotionLink href={href} className={styles.media} aria-label={product.name}>
         <Image
           className={styles.img}
           src={product.img}
@@ -41,15 +49,21 @@ export function ProductCard({ product, className, priority, variant = "grid" }: 
           fill
           sizes="(max-width: 809px) 80vw, 33vw"
         />
-        <span className={styles.bar} aria-hidden="true">
+        </MotionLink>
+        <button
+          type="button"
+          className={styles.bar}
+          onClick={() => add(product.slug, "M")}
+          aria-label={`Quick add ${product.name} in size M`}
+        >
           <span className={styles.barLabel}>Quick add +</span>
-        </span>
-      </a>
+        </button>
+      </div>
       {product.featured && <span className={styles.badge}>Featured</span>}
       <div className={styles.info}>
-        <a href="#" className={styles.name}>
+        <MotionLink href={href} className={styles.name}>
           {product.name}
-        </a>
+        </MotionLink>
         <span className={styles.infoMeta}>
           <span className={styles.meta}>{product.category}</span>
           <span className={styles.price}>{product.price}</span>

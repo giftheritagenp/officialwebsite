@@ -2,6 +2,12 @@
   position: relative;
 }
 
+.mediaWrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
 .media {
   position: relative;
   display: block;
@@ -47,6 +53,23 @@
   transform: translateY(100%);
   transition: transform var(--dur-base) var(--ease-out);
   padding: 14px 16px;
+}
+
+.bar {
+  border: 0;
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.bar:hover {
+  background: var(--rust);
+}
+
+.bar:focus-visible {
+  transform: translateY(0);
+  outline-offset: -3px;
 }
 
 .card:hover .bar {

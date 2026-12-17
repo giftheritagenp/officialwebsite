@@ -39,7 +39,7 @@ export function Lookbook() {
           {lookbook.copy}
         </motion.p>
         <motion.div variants={enterItem} className={styles.cta}>
-          <Button variant="secondary" href="#">
+          <Button variant="secondary" href="/lookbook">
             {lookbook.cta}
           </Button>
         </motion.div>

@@ -249,3 +249,58 @@ build instead uses a bone-backed typographic hero with a faint decorative wash.
 approved with this composition, and the owner chose to treat that approval as
 authoritative rather than switch to the audit's structure. This is the one
 structural difference from the reference that is intentional, not an oversight.
+
+
+## 8. From one page to a site
+
+The homepage shipped as a single route. An audit of its own links found **78 of
+82 anchors were `href="#"`** — every nav item, footer link, product card and
+CTA jumped to the top of the page. Screenshots cannot catch that, which is why
+it survived four visual passes.
+
+### Routes
+
+| route | contents |
+|---|---|
+| `/` | the homepage, unchanged |
+| `/shop` | 14 products, category + "new in" filters — `?category=`, `?filter=new`, `?drop=core-batch` |
+| `/shop/[slug]` | 14 prerendered product pages: gallery, size picker, specs, related |
+| `/lookbook` | 5-shot editorial spread |
+| `/journal`, `/journal/[slug]` | index + 3 prerendered articles |
+| `/about` | brand story, stats, stockists table |
+| `/help` | size guide (table), shipping, contact — deep-linked by the footer |
+| `/legal/privacy`, `/legal/terms` | prerendered legal pages |
+| `/bag` | cart contents, quantity controls, subtotal, shipping threshold |
+| `404` | branded, with routes back into the catalogue |
+
+`/api/newsletter` validates and acknowledges a signup, and says plainly that no
+list exists.
+
+### Behaviour
+
+- **Chrome moved into `app/(site)/layout.tsx`**, so a new page cannot forget the
+  header, footer or cart.
+- **The bag is real**: a module-level store read through `useSyncExternalStore`,
+  persisted to `localStorage`. `add / setQty / remove / clear`, live header
+  count, free-shipping threshold. Server snapshot is empty, so nothing mismatches
+  on hydration — the first attempt used context + an effect and tripped
+  `react-hooks/set-state-in-effect`.
+- **Product cards link to their product**, and the quick-add bar is now a real
+  button. It could not stay inside the card link (button inside anchor is
+  invalid), so card and button share a positioned wrapper that clips the slide.
+- **Internal links navigate client-side** via `motion.create(Link)`; the hover
+  springs were built on `motion.a`, which forced a full page load.
+- Newsletter form has pending, success and error states with `aria-live`.
+
+### Verification
+
+| check | result |
+|---|---|
+| dead anchors, every route (prod build) | **0** (was 78 of 82) |
+| routes responding | 13/13 · 200, unknown path 404 |
+| console errors, prod | none |
+| axe, `/shop` `/shop/[slug]` `/about` `/bag` | 0 violations |
+| homepage layout at six widths | unchanged, 0 offenders |
+| add-to-bag → header badge → `/bag` | header shows (1), bag renders 1 line |
+
+`scripts/page-shots.mjs` captures the inner routes at any width for visual review.

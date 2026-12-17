@@ -1,5 +1,3 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { NewArrivals } from "@/components/sections/NewArrivals";
 import { Categories } from "@/components/sections/Categories";
@@ -17,23 +15,19 @@ import { Newsletter } from "@/components/sections/Newsletter";
 export default function Home() {
   return (
     <>
-      <Header />
-      <main>
-        <Hero />
-        <NewArrivals />
-        <Categories />
-        <StripMarquee />
-        <Editorial />
-        <Bestsellers />
-        <Process />
-        <Reviews />
-        <Lookbook />
-        <Journal />
-        <Instagram />
-        <NextDrop />
-        <Newsletter />
-      </main>
-      <Footer />
+      <Hero />
+      <NewArrivals />
+      <Categories />
+      <StripMarquee />
+      <Editorial />
+      <Bestsellers />
+      <Process />
+      <Reviews />
+      <Lookbook />
+      <Journal />
+      <Instagram />
+      <NextDrop />
+      <Newsletter />
     </>
   );
 }

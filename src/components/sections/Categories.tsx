@@ -12,7 +12,7 @@ export function Categories() {
   return (
     <section className={styles.section} aria-label="Find your fit">
       <div className="wrap">
-        <SectionHead label="( Shop by category )" title="Find your fit" cta="All categories" />
+        <SectionHead label="( Shop by category )" title="Find your fit" cta="All categories" ctaHref="/shop" />
 
         <motion.div
           className={styles.grid}
@@ -24,7 +24,7 @@ export function Categories() {
           {categories.map((cat) => (
             <motion.a
               key={cat.slug}
-              href="#"
+              href={`/shop?category=${cat.slug}`}
               className={styles.card}
               variants={enterItem}
             >

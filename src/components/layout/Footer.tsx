@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import styles from "./Footer.module.css";
-import { brand, footer } from "@/data/home";
+import { brand } from "@/data/home";
+import { footerColumns } from "@/data/site";
 import { motion } from "framer-motion";
 import { hoverSpring } from "@/lib/motion";
 
@@ -15,27 +16,39 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className="wrap">
         <div className={styles.grid}>
-          {footer.columns.map((col) => (
+          {footerColumns.map((col) => (
             <nav key={col.title} aria-label={col.title} className={styles.col}>
               <p className={styles.colTitle}>{col.title}</p>
               <ul className={styles.colList}>
                 {col.links.map((link) => (
-                  <li key={link}>
-                    <motion.a
-                      href="#"
-                      className={styles.colLink}
-                      initial={false}
-                      whileHover="hover"
-                      transition={hoverSpring}
-                    >
-                      {link}
-                      <motion.span
-                        className={styles.underline}
-                        variants={{ hover: { scaleX: 1 } }}
-                        style={{ originX: 0 }}
+                  <li key={link.label}>
+                    {link.external ? (
+                      <a
+                        href={link.href}
+                        className={styles.colLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {link.label}
+                        <span className={styles.external}>↗</span>
+                      </a>
+                    ) : (
+                      <motion.a
+                        href={link.href}
+                        className={styles.colLink}
+                        initial={false}
+                        whileHover="hover"
                         transition={hoverSpring}
-                      />
-                    </motion.a>
+                      >
+                        {link.label}
+                        <motion.span
+                          className={styles.underline}
+                          variants={{ hover: { scaleX: 1 } }}
+                          style={{ originX: 0 }}
+                          transition={hoverSpring}
+                        />
+                      </motion.a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -48,11 +61,14 @@ export function Footer() {
             {brand.name} © 2026 {brand.legal}
           </p>
           <ul className={styles.legal}>
-            {footer.legal.map((l) => (
-              <li key={l}>
-                <a href="#" className={styles.legalLink}>
-                  {l}
-                </a>
+            {[
+              { label: "Privacy", href: "/legal/privacy" },
+              { label: "Terms", href: "/legal/terms" },
+            ].map((l) => (
+              <li key={l.label}>
+                <Link href={l.href} className={styles.legalLink}>
+                  {l.label}
+                </Link>
               </li>
             ))}
           </ul>

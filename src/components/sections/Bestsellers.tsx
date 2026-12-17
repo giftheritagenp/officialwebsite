@@ -15,7 +15,7 @@ export function Bestsellers() {
   return (
     <section className={styles.section} aria-label="Bestsellers">
       <div className="wrap">
-        <SectionHead label="( Most worn )" title="Bestsellers" cta="Shop all" />
+        <SectionHead label="( Most worn )" title="Bestsellers" cta="Shop all" ctaHref="/shop" />
 
         <motion.div
           ref={ref}

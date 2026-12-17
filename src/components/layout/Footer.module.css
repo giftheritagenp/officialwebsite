@@ -43,6 +43,13 @@
   color: var(--bone);
 }
 
+.external {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--ink-35);
+}
+
 .underline {
   display: block;
   height: 1px;

@@ -28,7 +28,7 @@ export function NextDrop() {
             {nextDrop.copy}
           </motion.p>
           <motion.div variants={enterItem}>
-            <Button variant="secondary" href="#">
+            <Button variant="secondary" href="/shop?drop=core-batch">
               {nextDrop.cta}
             </Button>
           </motion.div>

@@ -4,6 +4,8 @@ import Image from "next/image";
 import styles from "./Journal.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { journal } from "@/data/home";
+import { articles } from "@/data/site";
+import { MotionLink } from "@/lib/motionLink";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
@@ -12,7 +14,7 @@ export function Journal() {
   return (
     <section className={styles.section} aria-label="Journal">
       <div className="wrap">
-        <SectionHead label={journal.label} title={journal.title} cta={journal.cta} />
+        <SectionHead label={journal.label} title={journal.title} cta={journal.cta} ctaHref="/journal" />
 
         <motion.div
           className={styles.grid}
@@ -21,8 +23,13 @@ export function Journal() {
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {journal.items.map((item) => (
-            <motion.a key={item.title} href="#" className={styles.card} variants={enterItem}>
+          {journal.items.map((item, i) => (
+            <MotionLink
+              key={item.title}
+              href={`/journal/${articles[i]?.slug ?? ""}`}
+              className={styles.card}
+              variants={enterItem}
+            >
               <span className={styles.media}>
                 <Image
                   className={styles.img}
@@ -39,7 +46,7 @@ export function Journal() {
                 <span className={styles.cardTitle}>{item.title}</span>
                 <span className={styles.excerpt}>{item.excerpt}</span>
               </span>
-            </motion.a>
+            </MotionLink>
           ))}
         </motion.div>
       </div>

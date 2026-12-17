@@ -37,10 +37,10 @@ export function Hero() {
         </h1>
 
         <div className={styles.actions}>
-          <Button variant="primary" href="#shop">
+          <Button variant="primary" href="/shop">
             {hero.ctaPrimary}
           </Button>
-          <Button variant="secondary" href="#drops">
+          <Button variant="secondary" href="/shop?drop=core-batch">
             {hero.ctaSecondary}
           </Button>
         </div>
