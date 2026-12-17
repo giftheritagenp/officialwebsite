@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import {
   FREE_SHIPPING_THRESHOLD,
-  SHIPPING_FEE,
+  deliveryChargeFor,
   formatPrice,
   getProduct,
 } from "@/data/site";
@@ -15,6 +15,7 @@ import bag from "./bag.module.css";
 
 export function BagView() {
   const { lines, subtotal, setQty, remove, ready } = useCart();
+  const delivery = deliveryChargeFor(subtotal);
 
   return (
     <div className={styles.page}>
@@ -96,20 +97,18 @@ export function BagView() {
             <div className={bag.row}>
               <span>Shipping</span>
               <span>
-                {subtotal >= FREE_SHIPPING_THRESHOLD ? "Free" : formatPrice(SHIPPING_FEE)}
+                {delivery === 0 ? "Free" : formatPrice(delivery)}
               </span>
             </div>
             <div className={`${bag.row} ${bag.total}`}>
               <span>Total</span>
               <span>
-                {formatPrice(
-                  subtotal >= FREE_SHIPPING_THRESHOLD ? subtotal : subtotal + SHIPPING_FEE
-                )}
+                {formatPrice(subtotal + delivery)}
               </span>
             </div>
-            {subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD && (
+            {subtotal > 0 && delivery > 0 && (
               <p className={bag.hint}>
-                {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} away from free delivery.
+                {formatPrice(FREE_SHIPPING_THRESHOLD + 1 - subtotal)} more for free delivery.
               </p>
             )}
             <Link href="/checkout" className={styles.add}>

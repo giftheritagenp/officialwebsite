@@ -51,3 +51,6 @@ next-env.d.ts
 /payload.db
 /payload.db-*
 /public/media
+
+# private uploads (customer payment receipts)
+/private

@@ -34,6 +34,44 @@ export const StoreSettings: GlobalConfig = {
     },
     { name: "shippingFee", type: "number", label: "Delivery fee (Rs)", defaultValue: 150 },
     { name: "supportEmail", type: "email", defaultValue: "hello@giftheritagenepal.com" },
+    {
+      type: "collapsible",
+      label: "Payment — bank transfer",
+      admin: { description: "Shown at checkout when a customer chooses online payment." },
+      fields: [
+        {
+          name: "paymentQr",
+          type: "upload",
+          relationTo: "media",
+          label: "Bank QR code",
+          admin: {
+            description:
+              "Upload the QR from your bank. Leave empty to use the default at /images/payment-qr.png.",
+          },
+        },
+        {
+          type: "row",
+          fields: [
+            { name: "bankName", type: "text", label: "Bank", defaultValue: "Nabil Bank" },
+            { name: "bankBranch", type: "text", label: "Branch", defaultValue: "Jhamsikhel, Lalitpur" },
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            { name: "accountName", type: "text", label: "Account name", defaultValue: "Gift Heritage Nepal Pvt. Ltd." },
+            { name: "accountNumber", type: "text", label: "Account number", defaultValue: "0123456789012" },
+          ],
+        },
+        {
+          name: "paymentNote",
+          type: "textarea",
+          label: "Note under the QR",
+          defaultValue:
+            "Add your order number as the reference, then upload the receipt below. We confirm the transfer before dispatch.",
+        },
+      ],
+    },
   ],
   hooks: {
     afterChange: [() => revalidateStorefront()],

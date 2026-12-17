@@ -33,6 +33,15 @@ export function formatPrice(value: number) {
 export const FREE_SHIPPING_THRESHOLD = 5000;
 export const SHIPPING_FEE = 150;
 
+/**
+ * Delivery is charged on the product value (before any discount), and waived
+ * once the order is *over* Rs 5,000 — Rs 5,000 exactly still pays Rs 150, the
+ * same way the announcement bar reads.
+ */
+export function deliveryChargeFor(productValue: number) {
+  return productValue > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+}
+
 /** De-duplicated catalogue: new arrivals first, then bestsellers. */
 export const allProducts: Product[] = (() => {
   const seen = new Set<string>();

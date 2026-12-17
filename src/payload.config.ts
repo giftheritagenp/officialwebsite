@@ -11,6 +11,7 @@ import { Discounts } from "./collections/Discounts";
 import { Media } from "./collections/Media";
 import { Occasions } from "./collections/Occasions";
 import { Orders } from "./collections/Orders";
+import { PaymentProofs } from "./collections/PaymentProofs";
 import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
 import { Users } from "./collections/Users";
@@ -52,6 +53,7 @@ export default buildConfig({
     ProductCollections,
     Occasions,
     Orders,
+    PaymentProofs,
     Discounts,
     Announcements,
     Media,

@@ -6,7 +6,7 @@ export const Orders: CollectionConfig = {
   admin: {
     useAsTitle: "orderNumber",
     group: "Sales",
-    defaultColumns: ["orderNumber", "customerName", "total", "status", "createdAt"],
+    defaultColumns: ["orderNumber", "customerName", "total", "paymentMethod", "status", "createdAt"],
     description: "Every order placed from the storefront, newest first.",
   },
   access: {
@@ -59,8 +59,36 @@ export const Orders: CollectionConfig = {
         { name: "discountAmount", type: "number", defaultValue: 0 },
       ],
     },
-    { name: "shipping", type: "number", defaultValue: 0 },
+    { name: "shipping", type: "number", defaultValue: 0, label: "Delivery charge" },
     { name: "total", type: "number", required: true },
+    {
+      name: "paymentMethod",
+      type: "select",
+      label: "Payment method",
+      defaultValue: "cod",
+      options: [
+        { label: "Cash on delivery", value: "cod" },
+        { label: "Online payment (bank transfer)", value: "online" },
+      ],
+      admin: { position: "sidebar" },
+    },
+    {
+      name: "paymentProof",
+      type: "relationship",
+      relationTo: "payment-proofs",
+      label: "Proof of payment",
+      admin: {
+        position: "sidebar",
+        description: "Uploaded by the customer at checkout. Open it, match the amount, then tick the box below.",
+      },
+    },
+    {
+      name: "paymentVerified",
+      type: "checkbox",
+      label: "Payment verified",
+      defaultValue: false,
+      admin: { position: "sidebar", condition: (data) => data?.paymentMethod === "online" },
+    },
     {
       name: "status",
       type: "select",

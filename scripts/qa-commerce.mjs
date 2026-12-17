@@ -53,6 +53,21 @@ await page.type('input[name="phone"]', "9812345678");
 await page.type('input[name="city"]', "Kathmandu");
 await page.type('textarea[name="address"]', "Baluwatar, Ward 4");
 
+// price breakdown + payment choice
+const breakdown = await page.evaluate(() => document.body.innerText);
+ok("summary lists product price", /Product price/.test(breakdown));
+ok("summary lists delivery charge", /Delivery charge/.test(breakdown));
+ok("summary lists total amount", /Total amount/.test(breakdown));
+
+const proof = await page.$('input[name="proof"]');
+ok("online payment asks for a receipt", Boolean(proof));
+await page.click('input[value="online"]');
+await new Promise((r) => setTimeout(r, 400));
+await proof.uploadFile("public/images/payment-qr.png");
+await new Promise((r) => setTimeout(r, 400));
+const attached = await page.evaluate(() => document.body.innerText.includes("payment-qr"));
+ok("receipt attachment is shown", attached);
+
 await page.type('input[name="code"]', "WELCOME10");
 await page.click("xpath/.//button[contains(., 'Apply')]");
 await new Promise((r) => setTimeout(r, 900));
@@ -80,7 +95,33 @@ if (order) {
   ok("discount code stored on the order", order.discountCode === "WELCOME10", order.discountCode);
   ok("checkout total matches summary", beforeTotal.includes(order.total.toLocaleString("en-IN")), `${beforeTotal} vs Rs ${order.total}`);
   ok("order starts as pending", order.status === "pending", order.status);
+  ok("payment method stored", order.paymentMethod === "online", String(order.paymentMethod));
+  ok("receipt linked to the order", Boolean(order.paymentProof), String(order.paymentProof));
+  ok("payment starts unverified", order.paymentVerified === false, String(order.paymentVerified));
 }
+
+// 4. delivery charge rules and cash on delivery, straight against the API
+const api = (body) =>
+  fetch(`${base}/api/checkout`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }).then((r) => r.json());
+
+const customer = { name: "QA Buyer", email: "qa@example.com", city: "Kathmandu", address: "Baluwatar" };
+const under = await api({ customer, items: [{ slug: "himalayan-cedar-candle", qty: 2 }], paymentMethod: "cod" });
+ok("delivery charged under Rs 5,000", under.shipping === 150, `subtotal ${under.subtotal} → ${under.shipping}`);
+ok("COD message quotes the total", under.message === `Keep Rs ${under.total.toLocaleString("en-IN")} ready at your pickup location.`, under.message);
+
+const over = await api({ customer, items: [{ slug: "himalayan-cedar-candle", qty: 3 }], paymentMethod: "cod" });
+ok("delivery waived over Rs 5,000", over.shipping === 0 && over.total === over.subtotal, `subtotal ${over.subtotal} → ${over.shipping}`);
+
+const noProof = await fetch(`${base}/api/checkout`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ customer, items: [{ slug: "neem-turmeric-soap", qty: 1 }], paymentMethod: "online" }),
+}).then((r) => r.json());
+ok("online payment blocked without a receipt", noProof.ok === false, noProof.message);
 
 ok("no console errors during the flow", errors.length === 0, errors.slice(0, 2).join(" | "));
 
