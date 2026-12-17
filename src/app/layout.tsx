@@ -4,32 +4,39 @@ import "./globals.css";
 
 const geistMono = GeistMono;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://batch.example";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "BATCH® — Garment-dyed streetwear",
+    default: "Gift Heritage Nepal — Handmade gifts from Kathmandu",
     template: "%s",
   },
   description:
-    "Heavyweight tees and longsleeves, garment-dyed in small batches. Built to wear.",
-  applicationName: "BATCH®",
-  keywords: ["streetwear", "heavyweight tee", "garment-dyed", "London", "BATCH"],
+    "Hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel. Made in Kathmandu, gift-wrapped by hand.",
+  applicationName: "Gift Heritage Nepal",
+  keywords: [
+    "gifts Nepal",
+    "handmade candles Kathmandu",
+    "soap bars",
+    "tableware",
+    "apparel",
+    "Gift Heritage Nepal",
+  ],
   openGraph: {
     type: "website",
-    siteName: "BATCH®",
+    siteName: "Gift Heritage Nepal",
     url: SITE_URL,
-    title: "BATCH® — Garment-dyed streetwear",
+    title: "Gift Heritage Nepal — Handmade gifts from Kathmandu",
     description:
-      "Heavyweight tees and longsleeves, garment-dyed in small batches. Built to wear.",
+      "Hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel. Made in Kathmandu.",
     locale: "en_GB",
   },
   twitter: {
     card: "summary_large_image",
-    title: "BATCH® — Garment-dyed streetwear",
+    title: "Gift Heritage Nepal — Handmade gifts from Kathmandu",
     description:
-      "Heavyweight tees and longsleeves, garment-dyed in small batches. Built to wear.",
+      "Hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel. Made in Kathmandu.",
   },
   robots: { index: true, follow: true },
 };

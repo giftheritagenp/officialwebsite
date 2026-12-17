@@ -6,16 +6,16 @@ import { brand, process, reviews } from "@/data/home";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
-  title: "About — BATCH®",
+  title: `About — ${brand.name}`,
   description:
-    "Batch Supply Co. is a London studio making heavyweight jersey, garment-dyed in small batches.",
+    "Gift Heritage Nepal is a Kathmandu studio making hand-poured candles, hand-thrown ceramics, cold-process soaps, warm lighting and heavyweight apparel.",
 };
 
 const stats = [
-  { num: "280", label: "gsm jersey" },
-  { num: "2×", label: "dye passes" },
-  { num: "1,200", label: "pieces per batch" },
-  { num: "30", label: "day returns" },
+  { num: "12", label: "makers in the workshop" },
+  { num: "6", label: "weeks curing the soap" },
+  { num: "1,200", label: "gift boxes a season" },
+  { num: "7", label: "day returns" },
 ];
 
 export default function AboutPage() {
@@ -23,27 +23,36 @@ export default function AboutPage() {
     <div className={styles.page}>
       <PageHead
         label="( About )"
-        title="Built to wear"
-        lead={`${brand.legal} is a small London studio making heavyweight jersey the slow way: cut and sewn first, then dyed as a finished garment.`}
+        title="Made to be given"
+        lead={`${brand.legal} is a Kathmandu studio making hand-poured candles, hand-thrown ceramics, cold-process soaps, warm lighting and heavyweight apparel — gift-wrapped by hand.`}
       />
 
       <div className={styles.articleBody}>
         <div className={styles.prose}>
           <p>{process.statement}</p>
-          <h2>Why garment-dyed</h2>
+
+          <h2>Why small batches</h2>
           <p>
-            Dyeing a finished piece means the seams take more colour than the
-            panels, so the stitching reads a shade darker and the whole garment
-            looks worn-in from the first wear. It also means the fabric has
-            already been through its shrink, so the tee you buy is the tee you
-            keep.
+            A batch of 1,200 gift boxes is about what twelve people can make
+            properly in a season. When a scent or a glaze sells through we do not
+            rush a restock: the next batch is made the same way, by the same
+            hands, and it takes as long as it takes.
           </p>
-          <h2>Small batches, honestly</h2>
+
+          <h2>From Thamel to your door</h2>
           <p>
-            Every drop is 1,200 pieces or fewer. When a colour sells through we
-            do not restock it — the next batch gets a different one. That keeps
-            the studio small, the colours interesting, and the waste low enough
-            to be proud of.
+            Orders are packed in the studio and sent by courier across Nepal.
+            Inside Kathmandu Valley that usually means two days; elsewhere, three
+            to five. Everything is wrapped in kraft paper and tied with jute, so
+            it arrives ready to hand over — no gift bag required.
+          </p>
+
+          <h2>What we make</h2>
+          <p>
+            Candles and soaps are made in-house, ceramics are thrown and glazed by
+            two potters we have worked with since 2019, lighting is hammered by a
+            metalsmith in Patan, and the apparel is cut from heavyweight cotton and
+            garment-dyed in small runs. Five categories, one standard.
           </p>
         </div>
 
@@ -58,8 +67,8 @@ export default function AboutPage() {
 
         <div className={styles.wideImage}>
           <Image
-            src="/images/editorial-1.jpg"
-            alt="The Core Batch laid out in the studio"
+            src="/images/candle-trio.jpg"
+            alt="Three handmade candles boxed in the Kathmandu workshop"
             fill
             sizes="100vw"
           />
@@ -69,8 +78,8 @@ export default function AboutPage() {
           <h2 className={styles.sectionTitle}>Stockists</h2>
           <div className={styles.prose}>
             <p>
-              The full range is carried by our own studio and a short list of
-              shops that will let you try a piece on before you buy it.
+              The full range is carried at our own studio in Thamel and a short
+              list of shops that will let you hold a piece before you buy it.
             </p>
           </div>
           <table className={styles.table} style={{ marginTop: 24 }}>
@@ -82,14 +91,14 @@ export default function AboutPage() {
               </tr>
             </thead>
             <tbody>
-              <tr><td>London</td><td>Batch Studio, Unit 4, 62 Wharf Road</td><td>2024</td></tr>
-              <tr><td>Berlin</td><td>Neukölln Supply</td><td>2025</td></tr>
-              <tr><td>Copenhagen</td><td>Nørre Cloth</td><td>2025</td></tr>
-              <tr><td>Tokyo</td><td>Shimokitazawa Batch</td><td>2026</td></tr>
+              <tr><td>Kathmandu</td><td>Gift Heritage Studio, Thamel</td><td>2019</td></tr>
+              <tr><td>Lalitpur</td><td>Patan House</td><td>2022</td></tr>
+              <tr><td>Pokhara</td><td>Lakeside Curio</td><td>2024</td></tr>
+              <tr><td>Kathmandu</td><td>Durbarmarg Gifts</td><td>2026</td></tr>
             </tbody>
           </table>
           <p className={styles.note} style={{ marginTop: 20 }}>
-            Want to stock BATCH®? Email{" "}
+            Want to stock the range? Email{" "}
             <a href={`mailto:${brand.email}`} style={{ textDecoration: "underline" }}>
               {brand.email}
             </a>
@@ -98,14 +107,14 @@ export default function AboutPage() {
         </section>
 
         <section className={styles.section} style={{ paddingInline: 0 }}>
-          <h2 className={styles.sectionTitle}>Worn by</h2>
+          <h2 className={styles.sectionTitle}>Given by</h2>
           <div className={styles.prose}>
             <p>
               “{reviews.items[0]?.quote}” — {reviews.items[0]?.name}, {reviews.items[0]?.city}
             </p>
             <p>
               <Link href="/shop" style={{ textDecoration: "underline" }}>
-                Shop the Core Batch
+                Shop the collection
               </Link>
             </p>
           </div>

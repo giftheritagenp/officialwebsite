@@ -2,11 +2,24 @@
   padding-block: 120px;
 }
 
+/* Five categories: three across, then the final two widen to fill the row
+   instead of leaving an empty sixth cell. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(50px, 1fr));
+  grid-template-columns: repeat(6, minmax(50px, 1fr));
   gap: 16px;
   margin-top: 48px;
+}
+
+.card:nth-child(1),
+.card:nth-child(2),
+.card:nth-child(3) {
+  grid-column: span 2;
+}
+
+.card:nth-child(4),
+.card:nth-child(5) {
+  grid-column: span 3;
 }
 
 .card {
@@ -111,6 +124,10 @@
     grid-template-columns: 1fr;
     gap: 12px;
     margin-top: 32px;
+  }
+  /* the desktop spans must not leak into the stacked layout */
+  .card:nth-child(n) {
+    grid-column: auto;
   }
   .card {
     height: 440px;

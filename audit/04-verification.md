@@ -349,3 +349,70 @@ excluded anywhere.
 | interaction checks | **14/14** |
 | internal links | 31/31 resolve |
 | perf, inner routes | FCP 124–152 ms, LCP 124–160 ms, **CLS 0.0000** |
+
+
+## 10. Rebrand: Gift Heritage Nepal
+
+The design system and page structure were built for a placeholder streetwear
+brand; the client's actual business is **Gift Heritage Nepal** — handmade
+candles, tableware, soaps, lighting and apparel, made and gift-wrapped in
+Kathmandu. Everything user-facing was rewritten around that.
+
+### Content
+
+- **Brand**: name, legal entity (Gift Heritage Nepal Pvt. Ltd.), email,
+  Instagram handle, hashtag (`#GiftHeritageNepal`), city and studio address.
+- **Categories**: five — Candles, Tableware, Soaps, Lights, Apparel — replacing
+  Tees / Longsleeves / Multipacks.
+- **Catalogue**: 16 products with slugs, per-category copy, specs and prices in
+  **NPR** (`Rs 1,850`), replacing £ pricing.
+- **Copy**: hero ("Made to be given."), announcements, marquee, editorial duo,
+  process ("Made by hand"), reviews (Nepali names and cities), lookbook, journal
+  (3 new articles), Instagram, next drop, newsletter, footer, about, help,
+  legal and 404.
+- **Help**: delivery and returns rewritten for Kathmandu Valley (free over
+  Rs 5,000, Rs 150 otherwise; Rs 350 elsewhere in Nepal), size guide reframed
+  as apparel-only since candles and ceramics are one size.
+
+### Structure this forced
+
+- **Sizes are conditional.** `BuyPanel` now skips the picker for one-size
+  products; previously every product demanded a size.
+- **Currency is parsed, not assumed.** `parsePrice` / `formatPrice` and
+  `FREE_SHIPPING_THRESHOLD` / `SHIPPING_FEE` live in `data/site.ts`; the bag no
+  longer hard-codes `£`.
+- **Five category cards in a three-column grid** left an empty cell, so the grid
+  became 6 columns with spans: three across, then the final two widen. Spans are
+  reset below 810px where the cards stack.
+- **The footer wordmark is measured, not guessed.** Its `cqw` factor is derived
+  from the rendered width of the string, so it still spans exactly 102% after
+  changing from "BATCH" to "GIFT HERITAGE" (51.3cqw → 24.15cqw). It also needed
+  `white-space: nowrap`, or the two-word mark wrapped onto two lines.
+
+### Imagery
+
+10 new product photographs were generated for candles, ceramics and soaps (a
+t-shirt on a candle listing would have been an instant failure). Apparel
+products keep the existing garment photography, which already matched the brief.
+Unused images were deleted.
+
+**Known gap:** the per-turn image budget stopped at 10, so **string lights, a
+salt lamp and photography for retro shirts, trousers, joggers and shorts are not
+yet shot**. Lighting currently has one product and apparel is tees/longsleeve;
+those pieces need images before they can be listed.
+
+### QA after the rebrand
+
+| check | result |
+|---|---|
+| `npm run qa` | **29/29 routes** clean at 360/768/1440/1920, axe 0 violations |
+| `npm run qa:flows` | 14/14 — cart, newsletter, menu, 36 links |
+| `npm run conformance` | pass (wordmark re-measured) |
+
+Two accessibility defects surfaced from the rename and were fixed:
+
+- the nav logo's `aria-label` said "Gift Heritage Nepal home" while the visible
+  text was "GHN" — a WCAG 2.5.3 label-in-name failure; the label now contains
+  the visible words.
+- the 404's `<title>` rendered **empty** because it was given mixed children
+  (`Page not found — {brand.name}`); a single template string fixes it.

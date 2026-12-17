@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/PageHead";
 import { helpSections } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
-  title: "Help — BATCH®",
-  description: "Sizing, shipping, returns and contact details for Batch Supply Co.",
+  title: `Help — ${brand.name}`,
+  description: "Sizing, delivery, returns and contact details for Gift Heritage Nepal.",
 };
 
 export default function HelpPage() {

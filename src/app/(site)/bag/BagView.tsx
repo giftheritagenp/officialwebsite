@@ -3,12 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { getProduct } from "@/data/site";
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  formatPrice,
+  getProduct,
+} from "@/data/site";
 import { useCart } from "@/lib/cart";
 import styles from "../inner.module.css";
 import bag from "./bag.module.css";
-
-const FREE_SHIPPING = 150;
 
 export function BagView() {
   const { lines, subtotal, setQty, remove, ready } = useCart();
@@ -88,19 +91,25 @@ export function BagView() {
           <aside className={bag.summary}>
             <div className={bag.row}>
               <span>Subtotal</span>
-              <span>£{subtotal}</span>
+              <span>{formatPrice(subtotal)}</span>
             </div>
             <div className={bag.row}>
               <span>Shipping</span>
-              <span>{subtotal >= FREE_SHIPPING ? "Free" : "£4.95"}</span>
+              <span>
+                {subtotal >= FREE_SHIPPING_THRESHOLD ? "Free" : formatPrice(SHIPPING_FEE)}
+              </span>
             </div>
             <div className={`${bag.row} ${bag.total}`}>
               <span>Total</span>
-              <span>£{subtotal >= FREE_SHIPPING ? subtotal : subtotal + 4.95}</span>
+              <span>
+                {formatPrice(
+                  subtotal >= FREE_SHIPPING_THRESHOLD ? subtotal : subtotal + SHIPPING_FEE
+                )}
+              </span>
             </div>
-            {subtotal > 0 && subtotal < FREE_SHIPPING && (
+            {subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD && (
               <p className={bag.hint}>
-                £{(FREE_SHIPPING - subtotal).toFixed(2)} away from free shipping.
+                {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} away from free delivery.
               </p>
             )}
             <button type="button" className={styles.add} disabled>

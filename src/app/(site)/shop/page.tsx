@@ -4,12 +4,13 @@ import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
-  title: "Shop — BATCH®",
+  title: `Shop — ${brand.name}`,
   description:
-    "The full catalogue: heavyweight tees, longsleeves and multipacks, garment-dyed in small batches.",
+    "The full catalogue: hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel.",
 };
 
 type Search = { category?: string; filter?: string; drop?: string };
@@ -24,16 +25,17 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
   let products = allProducts;
   if (category) products = products.filter((p) => productCategorySlug(p) === category);
   if (filter === "new") products = products.filter((p) => p.featured);
+  if (filter === "gift") products = products.filter((p) => p.gift);
 
   return (
     <>
       <PageHead
-        label={drop ? "( Drop 01 — Core batch )" : "( Catalogue )"}
-        title={drop ? "Drop 01" : "Shop"}
+        label={drop ? "( Gift boxes )" : "( Catalogue )"}
+        title={drop ? "Gift edit" : "Shop"}
         lead={
           drop
-            ? "Six pieces, pigment-dyed twice and released in one batch. When it is gone, it does not come back."
-            : "Everything currently in production: heavyweight tees, longsleeves and multipacks, cut and sewn before they are dyed."
+            ? "The Dashain and Tihar gift edit: candles, ceramics and soaps boxed and tied by hand in the studio."
+            : "Everything currently in production: hand-poured candles, thrown ceramics, cold-process soaps, warm lighting and heavyweight apparel."
         }
         aside={<span className={styles.count}>{products.length} pieces</span>}
       />
@@ -61,8 +63,15 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
           >
             New in
           </Link>
+          <Link
+            href="/shop?filter=gift"
+            className={`${styles.chip} ${filter === "gift" ? styles.chipOn : ""}`}
+            aria-current={filter === "gift" ? "page" : undefined}
+          >
+            Gift edit
+          </Link>
         </div>
-        <span className={styles.count}>Free UK shipping over £150</span>
+        <span className={styles.count}>Free delivery over Rs 5,000</span>
       </div>
 
       <div className={styles.grid}>

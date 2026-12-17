@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHead } from "@/components/layout/PageHead";
 import { legalPages } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -15,7 +16,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const page = legalPages[slug];
-  return page ? { title: `${page.title} — BATCH®` } : { title: "Not found — BATCH®" };
+  return page
+    ? { title: `${page.title} — ${brand.name}` }
+    : { title: `Not found — ${brand.name}` };
 }
 
 export default async function LegalPage({

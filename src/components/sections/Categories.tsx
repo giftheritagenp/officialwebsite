@@ -12,7 +12,7 @@ export function Categories() {
   return (
     <section className={styles.section} aria-label="Find your fit">
       <div className="wrap">
-        <SectionHead label="( Shop by category )" title="Find your fit" cta="All categories" ctaHref="/shop" />
+        <SectionHead label="( Shop by category )" title="Find your gift" cta="All categories" ctaHref="/shop" />
 
         <motion.div
           className={styles.grid}

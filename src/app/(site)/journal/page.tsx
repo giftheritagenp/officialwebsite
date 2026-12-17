@@ -3,20 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { articles } from "@/data/site";
+import { brand } from "@/data/home";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
-  title: "Journal — BATCH®",
-  description: "Style notes from the studio: what the street is wearing, and how to wear it.",
+  title: `Journal — ${brand.name}`,
+  description: "Notes from the Kathmandu studio: gifting well, caring for what you keep, and wearing heritage pieces three ways.",
 };
 
 export default function JournalPage() {
   return (
     <div className={styles.page}>
       <PageHead
-        label="( Style notes )"
+        label="( The journal )"
         title="Journal"
-        lead="Occasional notes on fit, colour and care — written in the studio, not by a marketing department."
+        lead="Occasional notes on gifting, care and how to wear what we make — written in the studio, not by a marketing department."
         aside={<span className={styles.count}>{articles.length} entries</span>}
       />
 
