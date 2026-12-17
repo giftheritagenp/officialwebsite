@@ -49,39 +49,44 @@
   flex-wrap: wrap;
 }
 
+/* square, roomy, solid fill with contrasting text — matches the admin buttons */
 .primaryButton,
 .ghostButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 8px;
+  min-height: 42px;
+  padding: 8px 20px;
+  border-radius: 0;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .primaryButton {
-  background: var(--theme-text);
-  color: var(--theme-bg);
-  border: 1px solid var(--theme-text);
+  background: var(--ghn-ink, #0e0e0e);
+  color: var(--ghn-bone, #f1efea);
+  border: 1px solid var(--ghn-ink, #0e0e0e);
 }
 
 .primaryButton:hover {
-  background: #c8431c;
-  border-color: #c8431c;
+  background: var(--ghn-rust, #c8431c);
+  border-color: var(--ghn-rust, #c8431c);
+  color: var(--ghn-white, #ffffff);
 }
 
 .ghostButton {
-  border: 1px solid var(--theme-elevation-150);
-  color: var(--theme-text);
-  background: var(--theme-elevation-0);
+  border: 1px solid var(--ghn-surface, #e4e1da);
+  background: var(--ghn-surface, #e4e1da);
+  color: var(--ghn-ink, #0e0e0e);
 }
 
 .ghostButton:hover {
-  border-color: var(--theme-text);
+  background: var(--ghn-ink, #0e0e0e);
+  border-color: var(--ghn-ink, #0e0e0e);
+  color: var(--ghn-bone, #f1efea);
 }
 
 /* ---------- KPI cards ---------- */
