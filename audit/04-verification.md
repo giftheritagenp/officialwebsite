@@ -1,0 +1,179 @@
+# Phase 4 — Verification report
+
+Date: 2026-12-17
+Branch: `arena/c198252b-officialwebsite` (PR #1)
+Scope: homepage only (16 blocks), per the approved Phase 2 mapping.
+
+---
+
+## 1. Method
+
+No browser existed in the sandbox, and Playwright/Puppeteer binary downloads
+are blocked. Headless Chromium (`@sparticuz/chromium`) additionally needs NSPR
+and NSS, so both were compiled from source, after which the audit runs against
+a real Chrome:
+
+| command | what it checks |
+|---|---|
+| `npm run verify` | six breakpoints: page-level overflow, elements escaping the viewport, console/page errors, failed requests, font availability, full-page screenshot |
+| `npm run shots [width]` | per-section screenshots for visual review |
+| `npm run a11y` | axe-core (WCAG 2.0/2.1 A + AA, best-practice) at 1440 and 360, plus the interaction contract |
+| `npm run perf` | payload by type (CDP), FCP/LCP/CLS, layout-shift source nodes |
+| `npm run pixdiff a.png b.png` | pixel diff, used to prove refactors are visually inert |
+
+Dev server: `localhost:3000`. Production measurement: `next start -p 3100`.
+
+---
+
+## 2. Layout results — all six audit widths
+
+| width | page height | horizontal overflow | escaping elements | console errors | failed requests | fonts |
+|---|---|---|---|---|---|---|
+| 360 | 10,305 px | none | 0 | 0 | 0 | Mona Sans / Switzer / Geist Mono |
+| 768 | 12,432 px | none | 0 | 0 | 0 | all loaded |
+| 1024 | 12,812 px | none | 0 | 0 | 0 | all loaded |
+| 1440 | 13,381 px | none | 0 | 0 | 0 | all loaded |
+| 1920 | 13,463 px | none | 0 | 0 | 0 | all loaded |
+| 2560 | 13,569 px | none | 0 | 0 | 0 | all loaded |
+
+`scrollWidth === clientWidth` at every width, so there is no hidden sideways
+scroll. Elements inside marquees and snap scrollers are excluded from the
+"escaping" count because they are intentionally outside a clipping ancestor.
+
+---
+
+## 3. Defects found and fixed in this phase
+
+These were all visible in the screenshots and are now fixed; each root cause is
+recorded because several were *not* what the symptom suggested.
+
+1. **Every CTA rendered its label twice.** The hover "ghost" label was
+   absolutely positioned against the button's padding box instead of the label
+   row, so it painted inside the button's own padding. Fixed by making the
+   label row the positioning context (12 px clipping window) with a real
+   hover/focus slide.
+2. **Editorial panel 1 was solid black.** The reveal animated `clip-path` on
+   the container holding a lazy `next/image`, which removed the image from the
+   intersection area — the image never loaded, and panel 1's animation never
+   completed. Replaced with a cover that wipes upward: same motion, image loads.
+3. **"Bag (0)" wrapped onto two lines.** The link inherited the stacked
+   label/underline flex direction used by the other nav items.
+4. **Product captions broke alignment** on long names, splitting category and
+   price across lines. They are now grouped and right-aligned.
+5. **New Arrivals left an empty grid cell** (5 products in a 2-column grid).
+   Trimmed to a balanced 4; the Rust tee still appears in Bestsellers.
+6. **Mobile hero CTAs had ragged widths** — now full-width rows.
+7. **Newsletter note fell after the form on mobile** — regrouped with the
+   heading so the order is heading → note → form.
+8. **Review cards carried a hollow band** — content-sized, quote centred.
+9. **Editorial portraits cropped heads** — subject-favouring `object-position`.
+
+### Accessibility (axe-core)
+
+`npm run a11y` reported 3 rule types / 100 nodes before; it now reports
+**0 violations at 1440 and 360** (48 rule groups passing).
+
+- **Contrast**, all measured, all now above their floor:
+  - muted text on `--surface`: 4.25 → 4.87:1 (Bestsellers and Journal remap
+    `--muted` to `--muted-on-surface`)
+  - primary button label: bone on rust 4.27 → white on rust 4.91:1
+  - Next Drop translucent copy: 3.03 → solid white 4.91:1
+  - footer column headings: bone @45% 4.08 → @52% 5.09:1
+  - Process statement unfilled state: ink @35% 2.27 → @48% 3.3:1
+- **Keyboard**: the four horizontal scrollers are focusable regions *only while
+  they actually overflow* (`useScrollRegion`), so desktop gains no dead tab stops.
+- **Mobile menu**: Escape now closes it and returns focus to the trigger, page
+  scroll locks while open, and the panel carries dialog semantics. Previously
+  Escape did nothing.
+- **Naming**: the Featured badge moved outside the media link so the link's
+  `aria-label` matches its visible text.
+- **Focus ring**: global 2 px rust ring — the UA default was invisible on the
+  ink panels.
+- Decorative text (the oversized Next Drop numeral, `aria-hidden`) is a WCAG
+  1.4.3 "incidental" case and is counted separately rather than passed silently.
+
+---
+
+## 4. Performance (production build, 1440×900)
+
+| metric | before | after |
+|---|---|---|
+| total transfer | 1,096 KB | **886 KB** |
+| images | 492 KB | 492 KB |
+| javascript | 213 KB | 213 KB |
+| fonts | 371 KB | **161 KB** |
+| FCP | 212 ms | **204 ms** |
+| LCP | 1,576 ms\* | **208 ms** |
+| CLS | 0.0948 | **0.0000** |
+
+\* the earlier figure counted a below-the-fold image because the harness
+scrolled before sampling; vitals are now read before the scroll pass.
+
+- Removed every unused dependency (MUI, Emotion, Radix, react-spring, GSAP,
+  Lenis, lucide, CVA) plus the dead `SmoothScroll`/`providers`/`theme` modules.
+  Verified inert: **0 differing pixels** at 1440 and 360.
+- Mona Sans instanced to the single width the design uses (wdth 75) and subset
+  to Latin plus the punctuation in the copy: 300 KB → 90 KB. The weight and
+  optical-size axes are kept on purpose — pinning `opsz` changed line metrics
+  and moved the page by 179 px.
+- Metric-matched fallback (`size-adjust: 60.4%`, measured against the real
+  face) plus a font preload. The font swap was moving the hero headline and
+  producing the 0.0948 CLS; it is now zero, including across a full scroll pass.
+
+Remaining font payload is mostly Switzer, served by the Fontshare CDN (no npm
+package exists, and no MIT-licensed mirror ships the woff2).
+
+---
+
+## 5. What is verified vs. what is not
+
+**Verified:** responsive layout integrity at all six widths, no overflow or
+clipping, no runtime errors, all fonts and images loading, WCAG AA via axe at
+both DOM variants, keyboard access, reduced-motion behaviour, interaction
+states, payload and Core Web Vitals, and that the structural refactors above
+are pixel-inert.
+
+**Not verified — blocked:** *pixel comparison against OVERDYE itself.* No
+reference screenshots exist in the workspace or in Drive, and the live site
+cannot be captured from this sandbox (only github/npm/pypi hosts are reachable,
+and third-party screenshot APIs failed). Everything reproduced so far comes
+from the Phase 1 audit of the reference's own CSS — token values, type presets,
+breakpoints and component geometry — not from a visual diff.
+
+Consequently these remain assumptions rather than measurements:
+
+1. Exact hero composition at each width (the decorative wash image is an
+   invented element flagged for review back in Phase 2).
+2. Section vertical rhythm (120/96/64 px) and the gaps inside blocks.
+3. Type scale as rendered — sizes are from the reference CSS, but line breaks
+   depend on the substituted copy.
+4. Hover/scroll easing curves and durations (spring values are estimates).
+5. Marquee speeds (40 s announcement, 28 s strip).
+6. Item counts per section and the review count (428 is a placeholder).
+7. Image crops and treatments.
+
+**Deliberate deviations from the reference, all forced by accessibility or
+licensing, none of them silent:**
+
+- Brand replaced with BATCH®; prose rewritten (approved).
+- All imagery is generated placeholder work at the reference's dimensions
+  (approved; stock photography was rejected as it arrives at 350–800 px with
+  library licensing attached).
+- Five color values adjusted, only where WCAG AA demanded it (listed in §3).
+- Announcement items, prices, addresses, review quotes are invented filler.
+
+---
+
+## 6. Reproducing this report
+
+```bash
+npm run dev            # or npm start after npm run build
+npm run verify         # six breakpoints -> audit/screens/*.png + report.json
+npm run shots 1440     # per-section screenshots -> audit/screens/1440/
+npm run a11y           # axe + interaction contract
+BASE_URL=http://localhost:3100/ npm run perf
+```
+
+The Chromium these scripts drive needs `LD_LIBRARY_PATH` pointing at the
+locally built NSPR/NSS (`/tmp/nssbuild/dist/.../lib`) in this sandbox; on a
+normal machine with system NSS it runs as-is. Screenshots are gitignored.
