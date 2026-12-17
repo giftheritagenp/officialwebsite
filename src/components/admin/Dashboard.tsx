@@ -4,7 +4,6 @@ import { getPayload } from "payload";
 import React from "react";
 
 import styles from "./Dashboard.module.css";
-import { ClientDate } from "./ClientDate";
 
 const money = (value: number) => `Rs ${Math.round(value).toLocaleString("en-IN")}`;
 
@@ -56,6 +55,44 @@ export async function Dashboard() {
     .sort((a, b) => (a.pricing?.stock ?? 0) - (b.pricing?.stock ?? 0))
     .slice(0, 5);
 
+  // ---- analytics: last 14 days of revenue, and what actually sold ----------
+  const now = new Date();
+  const DAYS = 14;
+  const buckets = Array.from({ length: DAYS }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (DAYS - 1 - index));
+    return { date, total: 0, orders: 0 };
+  });
+  for (const order of orders.docs) {
+    const created = new Date(order.createdAt);
+    created.setHours(0, 0, 0, 0);
+    const bucket = buckets.find((b) => b.date.getTime() === created.getTime());
+    if (bucket) {
+      bucket.total += order.total ?? 0;
+      bucket.orders += 1;
+    }
+  }
+  const peak = Math.max(1, ...buckets.map((b) => b.total));
+  const windowRevenue = buckets.reduce((sum, b) => sum + b.total, 0);
+
+  const sold = new Map<string, { title: string; units: number; revenue: number }>();
+  for (const order of orders.docs) {
+    for (const item of order.items ?? []) {
+      const entry = sold.get(item.title) ?? { title: item.title, units: 0, revenue: 0 };
+      entry.units += item.quantity ?? 0;
+      entry.revenue += (item.price ?? 0) * (item.quantity ?? 0);
+      sold.set(item.title, entry);
+    }
+  }
+  const topProducts = [...sold.values()].sort((a, b) => b.units - a.units).slice(0, 4);
+
+  const today = now.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
   const stats = [
     { label: "Revenue", value: money(allRevenue), sub: "across all orders" },
     { label: "Orders", value: String(orders.totalDocs), sub: `${unpaid.totalDocs} awaiting action` },
@@ -68,7 +105,7 @@ export async function Dashboard() {
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>
-            <ClientDate />
+            {today}
           </p>
           <h1 className={styles.title}>Good to see you</h1>
           <p className={styles.subtitle}>
@@ -94,6 +131,55 @@ export async function Dashboard() {
             <p className={styles.statSub}>{stat.sub}</p>
           </article>
         ))}
+      </section>
+
+      <section className={styles.analytics} aria-label="Performance">
+        <div className={styles.panel}>
+          <div className={styles.panelHead}>
+            <h2 className={styles.panelTitle}>Performance — last 14 days</h2>
+            <span className={styles.panelMeta}>{money(windowRevenue)}</span>
+          </div>
+          <div className={styles.chart} role="img" aria-label={`Revenue for the last 14 days, totalling ${money(windowRevenue)}`}>
+            {buckets.map((bucket) => (
+              <div key={bucket.date.toISOString()} className={styles.barCol}>
+                <div className={styles.barTrack}>
+                  <div
+                    className={styles.bar}
+                    data-empty={bucket.total === 0 ? "true" : undefined}
+                    style={{
+                      height:
+                        bucket.total === 0
+                          ? "3px"
+                          : `${Math.max(6, Math.round((bucket.total / peak) * 100))}%`,
+                    }}
+                    title={`${bucket.date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} — ${money(bucket.total)} across ${bucket.orders} ${bucket.orders === 1 ? "order" : "orders"}`}
+                  />
+                </div>
+                <span className={styles.barLabel}>
+                  {bucket.date.toLocaleDateString("en-GB", { day: "numeric" })}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.panel}>
+          <h2 className={styles.panelTitle}>Top products</h2>
+          {topProducts.length === 0 ? (
+            <p className={styles.empty}>Sales will rank here once orders arrive.</p>
+          ) : (
+            <ul className={styles.topList}>
+              {topProducts.map((product) => (
+                <li key={product.title} className={styles.topItem}>
+                  <span className={styles.itemTitle}>{product.title}</span>
+                  <span className={styles.itemMeta}>
+                    {product.units} sold · {money(product.revenue)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <div className={styles.columns}>

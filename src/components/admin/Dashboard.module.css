@@ -314,3 +314,94 @@
     padding: 16px;
   }
 }
+
+/* ---------- analytics ---------- */
+
+.analytics {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panelMeta {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-elevation-600);
+}
+
+.chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 160px;
+  margin-top: 8px;
+}
+
+.barCol {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  height: 100%;
+  min-width: 0;
+}
+
+.barTrack {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  background: var(--theme-elevation-50);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar {
+  width: 100%;
+  background: var(--theme-text);
+  border-radius: 3px 3px 0 0;
+  transition: height 200ms ease;
+}
+
+.bar:hover {
+  background: #c8431c;
+}
+
+.barLabel {
+  font-size: 10px;
+  text-align: center;
+  color: var(--theme-elevation-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.topList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.topItem {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--theme-elevation-100);
+  font-size: 13px;
+}
+
+.topItem:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1024px) {
+  .analytics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A day without sales is a hairline, not a stubby black block. */
+.bar[data-empty="true"] {
+  background: var(--theme-elevation-200);
+}
