@@ -1,0 +1,44 @@
+.section {
+  padding-block: 120px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 56px 24px;
+  margin-top: 48px;
+}
+
+@media (max-width: 1199.98px) {
+  .section {
+    padding-block: 96px;
+  }
+  .grid {
+    gap: 44px 20px;
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .section {
+    padding-block: 64px;
+  }
+  .grid {
+    /* horizontal snap scroller on mobile */
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--pad-x) * -1);
+    padding-inline: var(--pad-x);
+  }
+  .grid::-webkit-scrollbar {
+    display: none;
+  }
+  .grid > * {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+}

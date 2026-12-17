@@ -1,0 +1,65 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px 26px;
+  border-radius: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.primary {
+  background: var(--rust);
+  color: var(--bone);
+}
+
+.primary:hover {
+  background: var(--ink);
+}
+
+.secondary {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.secondary:hover {
+  background: var(--ink);
+  color: var(--bone);
+}
+
+/* label-swap: row holds normal label + ghost copy stacked; both shift on hover */
+.labelRow {
+  display: block;
+  overflow: hidden;
+  height: 12px; /* 12px label at line-height 1 */
+}
+
+.label {
+  display: block;
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.labelGhost {
+  position: absolute;
+  left: 26px;
+  top: 17px;
+  transform: translateY(100%);
+}
+
+@media (max-width: 809.98px) {
+  .button {
+    padding: 14px 20px;
+  }
+  .labelGhost {
+    left: 20px;
+    top: 14px;
+  }
+}

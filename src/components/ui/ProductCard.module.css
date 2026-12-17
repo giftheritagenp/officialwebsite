@@ -1,0 +1,114 @@
+.card {
+  position: relative;
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.img {
+  object-fit: cover;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.imgHover {
+  opacity: 0;
+}
+
+.card:hover .imgHover {
+  opacity: 1;
+}
+
+.card:hover .img:not(.imgHover) {
+  opacity: 0;
+}
+
+/* quick-add bar slides up from the image bottom on hover */
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--ink);
+  color: var(--bone);
+  transform: translateY(100%);
+  transition: transform var(--dur-base) var(--ease-out);
+  padding: 14px 16px;
+}
+
+.card:hover .bar {
+  transform: translateY(0);
+}
+
+.barLabel {
+  font-family: var(--font-switzer);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  text-align: center;
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--bone);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding-top: 12px;
+}
+
+.name {
+  font-family: var(--font-switzer);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  flex: 1 1 auto;
+}
+
+.name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.price {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin-left: auto;
+}
+
+@media (max-width: 809.98px) {
+  .bar {
+    display: none; /* touch: no hover state — keep card static */
+  }
+  .name {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,128 @@
+.footer {
+  background: var(--ink);
+  color: var(--bone);
+  padding-top: 96px;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 32px;
+  padding-bottom: 72px;
+}
+
+.colTitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 45%, transparent);
+  margin-bottom: 18px;
+}
+
+.colList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.colLink {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-switzer);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--bone);
+}
+
+.underline {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.legalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--bone) 16%, transparent);
+}
+
+.copy {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+
+.legal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 20px;
+}
+
+.legalLink {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone) 55%, transparent);
+}
+
+.legalLink:hover {
+  color: var(--bone);
+}
+
+/* giant wordmark — sized so it fills the container width */
+.wordmark {
+  display: block;
+  width: 100%;
+  font-size: clamp(90px, 24vw, 348px);
+  line-height: 0.78;
+  text-align: center;
+  color: var(--bone);
+  letter-spacing: -0.02em;
+  padding-bottom: 0.06em;
+  user-select: none;
+}
+
+@media (max-width: 1199.98px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 24px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .footer {
+    padding-top: 64px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 20px;
+    padding-bottom: 48px;
+  }
+  .legalRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .wordmark {
+    font-size: clamp(64px, 26vw, 160px);
+  }
+}
