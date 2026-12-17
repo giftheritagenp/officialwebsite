@@ -39,12 +39,12 @@ const SHOTS = [
   {
     src: "/admin-preview/05-orders.jpg",
     title: "Orders",
-    copy: "Every order placed at checkout, newest first, with customer, total and status.",
+    copy: "Every order placed at checkout, newest first, with customer, total, payment method and status.",
   },
   {
     src: "/admin-preview/06-order-detail.jpg",
     title: "Order detail",
-    copy: "Customer and delivery address, line items with variant and price, subtotal, discount code and amount, delivery and total.",
+    copy: "Customer and address, line items, subtotal, discount and delivery charge. The sidebar carries the payment method, the uploaded receipt and the “Payment verified” tick.",
   },
   {
     src: "/admin-preview/07-snippets.jpg",
@@ -56,6 +56,11 @@ const SHOTS = [
     title: "Announcements",
     copy: "Messages for the sliding bar above the storefront header; active ones only, ordered by the number you set.",
   },
+  {
+    src: "/admin-preview/09-payment-proofs.jpg",
+    title: "Payment proofs",
+    copy: "Receipts customers upload with a bank transfer. Stored outside the public folder and readable only by staff — open one to check the amount, then verify the order.",
+  },
 ];
 
 export default function AdminPreviewPage() {
@@ -65,7 +70,7 @@ export default function AdminPreviewPage() {
         <p className={styles.label}>( Back office )</p>
         <h1 className={styles.title}>Inside the admin</h1>
         <p className={styles.lead}>
-          Nine snapshots of the Payload CMS that ships with this site — real data, not mockups,
+          Ten snapshots of the Payload CMS that ships with this site — real data, not mockups,
           in the storefront palette with Archivo body text and Helvetica headings. The live
           admin is at <code className={styles.code}>/admin</code>; sign in there from its own browser
           tab, because embedded previews cannot keep the session cookie.

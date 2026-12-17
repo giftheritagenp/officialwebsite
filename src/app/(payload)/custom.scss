@@ -557,6 +557,20 @@ h1,
   flex-wrap: wrap;
 }
 
+/* Create New is the primary; anything beside it is a secondary action */
+.list-header__title-actions .btn + .btn {
+  background: var(--ghn-surface);
+  border-color: var(--ghn-surface);
+  color: var(--ghn-ink);
+}
+
+.list-header__title-actions .btn + .btn:hover,
+.list-header__title-actions .btn + .btn:focus-visible {
+  background: var(--ghn-ink);
+  border-color: var(--ghn-ink);
+  color: var(--ghn-bone);
+}
+
 .doc-controls__controls {
   display: flex;
   align-items: center;
