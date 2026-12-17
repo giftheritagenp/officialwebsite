@@ -1,0 +1,155 @@
+import type { CollectionConfig } from "payload";
+
+import { revalidateStorefront } from "@/lib/revalidate";
+
+/**
+ * The product record the admin works in, split into the seven sections the
+ * brief asks for plus the bestseller flag that drives the homepage grid.
+ */
+export const Products: CollectionConfig = {
+  slug: "products",
+  admin: {
+    useAsTitle: "title",
+    group: "Catalogue",
+    defaultColumns: ["title", "sku", "featuredBestSeller", "updatedAt"],
+    description: "Everything sold in the storefront, with pricing, stock and gifting metadata.",
+  },
+  access: { read: () => true },
+  fields: [
+    // ---------- 1. meta ----------
+    {
+      type: "tabs",
+      tabs: [
+        {
+          label: "Overview",
+          fields: [
+            {
+              type: "row",
+              fields: [
+                { name: "title", type: "text", required: true, label: "Product name" },
+                { name: "sku", type: "text", required: true, unique: true, index: true, label: "SKU" },
+              ],
+            },
+            {
+              name: "meta",
+              type: "group",
+              label: "1 · Meta & slug",
+              fields: [
+                { name: "metaTitle", type: "text", label: "Meta title" },
+                { name: "slug", type: "text", required: true, unique: true, index: true },
+                { name: "metaDescription", type: "textarea", label: "Meta description", maxLength: 160 },
+                { name: "excerpt", type: "textarea", label: "Excerpt", admin: { description: "Short summary used on cards and listings." } },
+              ],
+            },
+            {
+              name: "story",
+              type: "group",
+              label: "2 · Story & media",
+              fields: [
+                { name: "description", type: "richText", label: "Product story" },
+                {
+                  name: "gallery",
+                  type: "array",
+                  label: "Photos & video",
+                  fields: [
+                    { name: "image", type: "upload", relationTo: "media" },
+                    { name: "videoUrl", type: "text", label: "Video URL (optional)" },
+                  ],
+                },
+              ],
+            },
+            {
+              name: "pricing",
+              type: "group",
+              label: "3 · Pricing & stock",
+              fields: [
+                { name: "price", type: "number", required: true, min: 0 },
+                { name: "compareAtPrice", type: "number", min: 0, label: "Compare-at price" },
+                { name: "stock", type: "number", defaultValue: 0, min: 0 },
+                { name: "lowStockThreshold", type: "number", defaultValue: 5, min: 0 },
+              ],
+            },
+            {
+              name: "variants",
+              type: "array",
+              label: "4 · Variants",
+              fields: [
+                { name: "name", type: "text", required: true },
+                { name: "sku", type: "text" },
+                { name: "price", type: "number", min: 0 },
+                { name: "stock", type: "number", defaultValue: 0, min: 0 },
+              ],
+            },
+            {
+              name: "dimensions",
+              type: "group",
+              label: "5 · Size & weight",
+              fields: [
+                { name: "length", type: "number" },
+                { name: "width", type: "number" },
+                { name: "height", type: "number" },
+                { name: "weight", type: "number" },
+                {
+                  name: "unit",
+                  type: "select",
+                  defaultValue: "cm",
+                  options: [
+                    { label: "Centimetres", value: "cm" },
+                    { label: "Inches", value: "in" },
+                  ],
+                },
+              ],
+            },
+            {
+              name: "manufacturer",
+              type: "group",
+              label: "6 · Manufacturer",
+              fields: [
+                { name: "name", type: "text" },
+                { name: "country", type: "text" },
+                { name: "contact", type: "text" },
+                { name: "address", type: "textarea" },
+              ],
+            },
+          ],
+        },
+        {
+          label: "Gifting",
+          fields: [
+            // ---------- 7. occasion & collection ----------
+            {
+              name: "occasion",
+              type: "relationship",
+              relationTo: "occasions",
+              label: "7 · Occasion",
+              admin: { description: "When this piece is given." },
+            },
+            {
+              name: "collections",
+              type: "relationship",
+              relationTo: "product-collections",
+              hasMany: true,
+              label: "7 · Collections",
+              admin: { description: "Categories this product appears under in the storefront." },
+            },
+            // ---------- 8. bestseller flag ----------
+            {
+              name: "featuredBestSeller",
+              type: "checkbox",
+              label: "8 · Show in “Bestsellers”",
+              defaultValue: false,
+              admin: {
+                description:
+                  "Bestsellers on the homepage reads only from products with this checked.",
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  hooks: {
+    afterChange: [() => revalidateStorefront()],
+    afterDelete: [() => revalidateStorefront()],
+  },
+};

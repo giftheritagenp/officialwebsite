@@ -200,3 +200,31 @@
     padding: 4px 16px 24px;
   }
 }
+
+/* CMS "slide" announcement mode: one message at a time, clipped so the
+   incoming line travels in from below rather than jumping. */
+.announceSlide {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-inline: 16px;
+}
+
+.announceSlideItem {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: min(90vw, 900px);
+}
+
+.announceSlideItem a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

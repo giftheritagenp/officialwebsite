@@ -112,12 +112,12 @@ export function BagView() {
                 {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} away from free delivery.
               </p>
             )}
-            <button type="button" className={styles.add} disabled>
-              Checkout — demo only
-            </button>
+            <Link href="/checkout" className={styles.add}>
+              Checkout
+            </Link>
             <p className={bag.hint}>
-              This is a demonstration storefront: no payment is taken and no
-              order is placed.
+              Cash on delivery inside Kathmandu Valley. Discount codes are
+              applied at checkout.
             </p>
           </aside>
         </div>

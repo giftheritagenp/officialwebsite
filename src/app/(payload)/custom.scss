@@ -1,0 +1,158 @@
+/* Admin theme: the storefront's palette, tightened for a working tool. */
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/fonts/MonaSans-wdth75.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Switzer", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mona: "Mona Sans", system-ui, sans-serif;
+
+  /* brand accent used for primary actions and focus */
+  --theme-success-500: #1f7a4d;
+  --color-blue-500: #c8431c;
+}
+
+html[data-theme="light"] {
+  --theme-bg: #f6f4ef;
+  --theme-input-bg: #ffffff;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #faf9f6;
+  --theme-elevation-100: #f2efe9;
+  --theme-elevation-150: #e6e1d8;
+  --theme-elevation-200: #d9d2c6;
+  --theme-elevation-500: #6b6862;
+  --theme-elevation-600: #55524d;
+  --theme-elevation-700: #33312d;
+  --theme-text: #12110f;
+}
+
+/* the admin chrome: quieter borders, tighter radii, calmer type */
+.template-default__wrap {
+  background: var(--theme-bg);
+}
+
+.nav {
+  border-right: 1px solid var(--theme-elevation-150);
+}
+
+.nav-group__label,
+.nav__link-label {
+  letter-spacing: 0.01em;
+}
+
+.btn--style-primary {
+  border-radius: 8px;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+.field-type textarea,
+.field-type input,
+.field-type .rs__control {
+  border-radius: 6px;
+}
+
+/* headings in the admin use the display face, sparingly */
+h1,
+.h1 {
+  font-family: var(--font-mona);
+  font-variation-settings: "wdth" 75, "wght" 800;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- small screens ---------- */
+/* Payload's edit form uses two-column "row" fields; below 640px they have to
+   stack or they push the document wider than the viewport. */
+@media (max-width: 640px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .row > * {
+    flex: 1 1 100% !important;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .template-default__wrap,
+  .gutter--left,
+  .gutter--right {
+    --gutter-h: 16px;
+  }
+
+  .collection-list .table {
+    font-size: 12px;
+  }
+}
+
+.field-type,
+.field-type input,
+.field-type textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Payload shows a broken image when the account has no avatar; the name alone
+   reads better than a browser placeholder icon. */
+.app-header img,
+.nav__user img {
+  display: none;
+}
+
+/* Payload's document controls ("Last modified / Created") and the view tabs
+   refuse to wrap on narrow screens; wrapping them keeps 320px usable and stops
+   the closed off-canvas nav from adding phantom scroll width. */
+body {
+  overflow-x: hidden;
+}
+
+.doc-controls {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.doc-controls__meta {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.doc-controls__list-item {
+  min-width: 0;
+}
+
+.step-nav {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.step-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Payload collapses the nav below a 1440px window, which is most laptops and
+   leaves the admin looking like a bare page. Above 1025px the sidebar is pinned
+   open (Shopify behaviour) and the hamburger is redundant. */
+@media (min-width: 1025px) {
+  .template-default {
+    grid-template-columns: 275px minmax(0, 1fr) !important;
+  }
+
+  .template-default .nav {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .app-header__nav-toggler,
+  .nav-toggler,
+  .template-default__nav-toggler {
+    display: none !important;
+  }
+}
