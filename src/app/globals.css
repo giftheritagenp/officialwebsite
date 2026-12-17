@@ -1,4 +1,4 @@
-@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap");
 @import "tailwindcss";
 
 /* ============================================================
@@ -162,11 +162,11 @@ main {
   padding-inline: var(--pad-x);
 }
 
-/* type presets — Mona Sans rendered at wdth 75 / wght 800 */
+/* type presets — Mona Sans rendered at wdth 75 / wght 900 */
 .mona {
   font-family: var(--font-mona);
   font-weight: 400;
-  font-variation-settings: "wdth" 75, "wght" 800;
+  font-variation-settings: "wdth" 75, "wght" 900;
   text-transform: uppercase;
 }
 
@@ -211,7 +211,9 @@ main {
 
 @media (max-width: 809.98px) {
   .h1-hero {
-    font-size: 64px;
+    /* 64px at wght 900 runs wider than a 390px phone; step down so the
+       headline keeps its full stop instead of clipping at the viewport edge */
+    font-size: min(64px, 14.4vw);
   }
   .h1-alt {
     font-size: 48px;

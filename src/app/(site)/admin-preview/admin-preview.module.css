@@ -25,7 +25,7 @@
 .title {
   margin: 0;
   font-family: var(--font-mona), var(--font-switzer);
-  font-variation-settings: "wdth" 75, "wght" 800;
+  font-variation-settings: "wdth" 75, "wght" 900;
   font-size: clamp(40px, 7vw, 96px);
   line-height: 0.88;
   letter-spacing: -0.01em;
