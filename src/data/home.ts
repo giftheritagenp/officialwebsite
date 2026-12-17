@@ -207,13 +207,13 @@ export const editorials = [
     eyebrow: "Drop 01 — Core Batch",
     title: "Six pieces, pigment-dyed twice.",
     cta: "Discover the drop",
-    img: "/images/editorial-1.jpg",
+    img: "/images/model-a.jpg",
   },
   {
     eyebrow: "Lookbook — Late Hours",
     title: "Chapter 03, shot after closing time.",
     cta: "View the lookbook",
-    img: "/images/editorial-2.jpg",
+    img: "/images/model-b.jpg",
   },
 ];
 
@@ -287,7 +287,7 @@ export const lookbook = {
   title: "Late hours",
   copy: "Eight looks shot between closing time and the last train home. Everything in the frame is from the new drop.",
   cta: "View the lookbook",
-  img: "/images/lookbook.jpg",
+  img: "/images/model-b.jpg",
 };
 
 export const journal = {
@@ -301,7 +301,7 @@ export const journal = {
       title: "Five streetwear trends for winter 2026",
       excerpt:
         "Washed colour, boxy shapes and earth tones: what the street wears this season, and how to get it.",
-      img: "/images/journal-1.jpg",
+      img: "/images/cat-longsleeves.jpg",
     },
     {
       category: "Pairing",
@@ -309,7 +309,7 @@ export const journal = {
       title: "What to wear with a rust tee",
       excerpt:
         "Rust is the colour of the season. Five pairings that always work and two to skip.",
-      img: "/images/journal-2.jpg",
+      img: "/images/product-rust.jpg",
     },
     {
       category: "How to wear",
@@ -317,7 +317,7 @@ export const journal = {
       title: "How to layer a tee over a longsleeve",
       excerpt:
         "Three rules for the layered look, and three combinations that are ready to wear.",
-      img: "/images/journal-3.jpg",
+      img: "/images/model-a.jpg",
     },
   ],
 };
