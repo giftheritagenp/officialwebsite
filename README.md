@@ -21,6 +21,12 @@ Official website built with **Next.js (App Router) + TypeScript + Tailwind CSS**
 | UIverse | *(copy-paste)* | No npm package — components go in `src/components/uiverse/` (see its README) |
 | Class helpers | `clsx`, `tailwind-merge`, `class-variance-authority` | `cn()` helper in `src/lib/utils.ts` |
 
+## Admin & CMS
+
+The site ships with a **Payload CMS 3** admin at `/admin` (SQLite, run in the same
+Next app). See [docs/cms.md](docs/cms.md) for setup, seeding, the product form,
+code-snippet injection, discounts and the QA scripts.
+
 ## Getting started
 
 ```bash

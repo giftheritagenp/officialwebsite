@@ -3,13 +3,18 @@
 import styles from "./Bestsellers.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { bestsellers } from "@/data/home";
+import { bestsellers, type Product } from "@/data/home";
 import { motion } from "framer-motion";
 import { useScrollRegion } from "@/lib/useScrollRegion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
-/** Bestsellers — 5-column grid of product cards. */
-export function Bestsellers() {
+/**
+ * Bestsellers — 5-column grid of product cards. Products come from the CMS
+ * (admin → Products → "Show in Bestsellers"); the static list is the
+ * build-time fallback when no database is reachable.
+ */
+export function Bestsellers({ products }: { products?: Product[] } = {}) {
+  const list = products && products.length > 0 ? products : bestsellers;
   const { ref, regionProps } = useScrollRegion("Bestsellers — scroll for more products");
 
   return (
@@ -26,7 +31,7 @@ export function Bestsellers() {
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {bestsellers.map((p) => (
+          {list.map((p) => (
             <motion.div key={p.slug} variants={enterItem}>
               <ProductCard product={p} variant="grid" />
             </motion.div>

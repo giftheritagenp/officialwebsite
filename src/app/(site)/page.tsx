@@ -11,8 +11,11 @@ import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { NextDrop } from "@/components/sections/NextDrop";
 import { Newsletter } from "@/components/sections/Newsletter";
+import { getBestsellerProducts } from "@/lib/cms";
 
-export default function Home() {
+export default async function Home() {
+  const bestsellerProducts = await getBestsellerProducts();
+
   return (
     <>
       <Hero />
@@ -20,7 +23,7 @@ export default function Home() {
       <Categories />
       <StripMarquee />
       <Editorial />
-      <Bestsellers />
+      <Bestsellers products={bestsellerProducts} />
       <Process />
       <Reviews />
       <Lookbook />

@@ -1,0 +1,89 @@
+import type { CollectionConfig } from "payload";
+
+/** Orders placed from the storefront checkout. */
+export const Orders: CollectionConfig = {
+  slug: "orders",
+  admin: {
+    useAsTitle: "orderNumber",
+    group: "Sales",
+    defaultColumns: ["orderNumber", "customerName", "total", "status", "createdAt"],
+    description: "Every order placed from the storefront, newest first.",
+  },
+  access: {
+    read: () => true,
+    // the storefront creates orders; only signed-in staff can edit them
+    create: () => true,
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
+  },
+  fields: [
+    {
+      name: "orderNumber",
+      type: "text",
+      required: true,
+      unique: true,
+      admin: { readOnly: true, description: "Generated on creation." },
+    },
+    {
+      type: "row",
+      fields: [
+        { name: "customerName", type: "text", required: true, label: "Customer name" },
+        { name: "customerEmail", type: "email", required: true, label: "Email" },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        { name: "phone", type: "text" },
+        { name: "city", type: "text" },
+      ],
+    },
+    { name: "address", type: "textarea", label: "Delivery address" },
+    {
+      name: "items",
+      type: "array",
+      required: true,
+      fields: [
+        { name: "product", type: "relationship", relationTo: "products" },
+        { name: "title", type: "text", required: true },
+        { name: "variant", type: "text", label: "Variant / size" },
+        { name: "price", type: "number", required: true },
+        { name: "quantity", type: "number", required: true, min: 1, defaultValue: 1 },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        { name: "subtotal", type: "number", required: true },
+        { name: "discountCode", type: "text" },
+        { name: "discountAmount", type: "number", defaultValue: 0 },
+      ],
+    },
+    { name: "shipping", type: "number", defaultValue: 0 },
+    { name: "total", type: "number", required: true },
+    {
+      name: "status",
+      type: "select",
+      defaultValue: "pending",
+      options: [
+        { label: "Pending", value: "pending" },
+        { label: "Paid", value: "paid" },
+        { label: "Packed", value: "packed" },
+        { label: "Shipped", value: "shipped" },
+        { label: "Delivered", value: "delivered" },
+        { label: "Cancelled", value: "cancelled" },
+      ],
+    },
+    { name: "notes", type: "textarea" },
+  ],
+  hooks: {
+    beforeValidate: [
+      async ({ data }) => {
+        if (data && !data.orderNumber) {
+          data.orderNumber = `GHN-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+        }
+        return data;
+      },
+    ],
+  },
+};

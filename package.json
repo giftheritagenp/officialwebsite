@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "NODE_OPTIONS=--max-old-space-size=3072 next build",
     "start": "next start",
     "lint": "eslint",
     "verify": "node scripts/verify.mjs",
@@ -14,13 +14,22 @@
     "pixdiff": "node scripts/pixdiff.mjs",
     "conformance": "node scripts/conformance.mjs",
     "qa": "node scripts/qa.mjs",
-    "qa:flows": "node scripts/qa-flows.mjs"
+    "qa:flows": "node scripts/qa-flows.mjs",
+    "cms:verify": "node scripts/cms-verify.mjs",
+    "qa:commerce": "node scripts/qa-commerce.mjs",
+    "qa:admin": "node scripts/admin-shots.mjs"
   },
   "dependencies": {
+    "@payloadcms/db-sqlite": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/richtext-lexical": "^3.97.0",
+    "@payloadcms/ui": "^3.97.0",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.3",
     "geist": "^1.10.0",
+    "graphql": "^16.11.0",
     "next": "16.5.3",
+    "payload": "^3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3"
@@ -39,5 +48,8 @@
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "undici": "7.16.0"
   }
 }

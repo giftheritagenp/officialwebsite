@@ -1,0 +1,62 @@
+import path from "path";
+import { fileURLToPath } from "url";
+
+import { sqliteAdapter } from "@payloadcms/db-sqlite";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { buildConfig } from "payload";
+import sharp from "sharp";
+
+import { Announcements } from "./collections/Announcements";
+import { Discounts } from "./collections/Discounts";
+import { Media } from "./collections/Media";
+import { Occasions } from "./collections/Occasions";
+import { Orders } from "./collections/Orders";
+import { ProductCollections } from "./collections/ProductCollections";
+import { Products } from "./collections/Products";
+import { Users } from "./collections/Users";
+import { CodeSnippets } from "./globals/CodeSnippets";
+import { StoreSettings } from "./globals/StoreSettings";
+
+const filename = fileURLToPath(import.meta.url);
+const dirname = path.dirname(filename);
+
+export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:3000",
+  secret: process.env.PAYLOAD_SECRET ?? "gift-heritage-dev-secret-change-me",
+  admin: {
+    user: Users.slug,
+    importMap: { baseDir: path.resolve(dirname) },
+    meta: {
+      titleSuffix: "— Gift Heritage Nepal",
+    },
+    components: {
+      // Shopify-style home replaces Payload's default dashboard
+      views: {
+        dashboard: {
+          Component: "/components/admin/Dashboard#Dashboard",
+        },
+      },
+      graphics: {
+        Logo: "/components/admin/Brand#BrandLogo",
+        Icon: "/components/admin/Brand#BrandIcon",
+      },
+    },
+  },
+  collections: [
+    Products,
+    ProductCollections,
+    Occasions,
+    Orders,
+    Discounts,
+    Announcements,
+    Media,
+    Users,
+  ],
+  globals: [CodeSnippets, StoreSettings],
+  editor: lexicalEditor(),
+  db: sqliteAdapter({
+    client: { url: process.env.DATABASE_URI ?? "file:./payload.db" },
+  }),
+  sharp,
+  typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
+});

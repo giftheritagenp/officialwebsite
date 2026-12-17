@@ -42,3 +42,12 @@ next-env.d.ts
 
 # generated verification artifacts
 /audit/screens
+
+# local env
+.env
+!.env.example
+
+# payload
+/payload.db
+/payload.db-*
+/public/media

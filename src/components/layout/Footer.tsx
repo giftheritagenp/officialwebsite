@@ -6,12 +6,13 @@ import { brand } from "@/data/home";
 import { footerColumns } from "@/data/site";
 import { motion } from "framer-motion";
 import { hoverSpring } from "@/lib/motion";
+import { RawSnippet } from "@/components/system/CodeSnippet";
 
 /**
  * Footer — ink background, bone text. 5 link columns + legal row,
  * then the giant Mona wordmark scaled to container width.
  */
-export function Footer() {
+export function Footer({ snippet }: { snippet?: string } = {}) {
   return (
     <footer className={styles.footer}>
       <div className="wrap">
@@ -81,6 +82,9 @@ export function Footer() {
             {brand.wordmarkLong}
           </Link>
         </div>
+
+        {/* admin → Code snippets → Footer. Rendered last inside <footer>. */}
+        <RawSnippet html={snippet ?? ""} id="cms-footer" />
       </div>
     </footer>
   );
