@@ -1,7 +1,6 @@
 /**
  * Interaction QA — the things a screenshot cannot show.
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
- *   newsletter: UI submit, invalid + valid
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
@@ -77,47 +76,6 @@ await wait(350);
 const emptied = await page.evaluate(() => document.body.innerText.includes("Your bag is empty"));
 check("remove empties the bag", emptied, qty);
 
-/* ---------- newsletter ---------- */
-await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
-await page.type("#newsletter-email", "not-an-email");
-await page.evaluate(() => {
-  const btn = [...document.querySelectorAll("button")].find((b) => /join/i.test(b.textContent));
-  btn?.click();
-});
-await wait(500);
-const invalidBlocked = await page.evaluate(() => {
-  const input = document.getElementById("newsletter-email");
-  const form = input.closest("form");
-  // the input is type=email + required, so the browser blocks submission and
-  // reports validity natively; the custom error path is for server rejections
-  return {
-    valid: input.validity.valid,
-    formBlocked: !form.checkValidity(),
-    notSubmitted: !document.body.innerText.includes("You’re in"),
-  };
-});
-check(
-  "newsletter rejects an invalid address",
-  invalidBlocked.valid === false && invalidBlocked.formBlocked && invalidBlocked.notSubmitted,
-  JSON.stringify(invalidBlocked)
-);
-
-await page.evaluate(() => {
-  const input = document.getElementById("newsletter-email");
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-  setter.call(input, "qa@batch.example");
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-});
-await page.evaluate(() => {
-  const btn = [...document.querySelectorAll("button")].find((b) => /join/i.test(b.textContent));
-  btn?.click();
-});
-await wait(700);
-const accepted = await page.evaluate(() =>
-  document.body.innerText.includes("You’re in") || document.body.innerText.includes("Thanks —")
-);
-check("newsletter accepts a valid address", accepted);
-
 /* ---------- mobile menu ---------- */
 await page.setViewport({ width: 360, height: 780 });
 await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
@@ -181,8 +139,35 @@ const desktopLinks = await page.$$eval('nav[aria-label="Primary"] ul a', (links)
 );
 check("desktop navigation links to both catalogue views", desktopLinks.includes("/collection") && desktopLinks.includes("/occasions"));
 
-/* ---------- gifting call to action ---------- */
+/* ---------- removed signup + gifting call to action ---------- */
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const removedSignup = await page.evaluate(() => ({
+  hasForm: Boolean(document.querySelector('section[aria-label="Newsletter"], #newsletter-email')),
+  hasInvite: document.documentElement.innerHTML.includes("Join the list for early access"),
+}));
+check("homepage has no mailing-list form or invitation",
+  !removedSignup.hasForm && !removedSignup.hasInvite);
+const ctaAndFooter = await page.evaluate(() => {
+  const cta = document.getElementById("gifting");
+  const footer = document.querySelector("footer");
+  return { ctaBottom: cta?.getBoundingClientRect().bottom, footerTop: footer?.getBoundingClientRect().top };
+});
+check("footer follows the gifting CTA without an empty signup block",
+  typeof ctaAndFooter.ctaBottom === "number" &&
+  typeof ctaAndFooter.footerTop === "number" &&
+  Math.abs(ctaAndFooter.ctaBottom - ctaAndFooter.footerTop) < 2,
+  JSON.stringify(ctaAndFooter));
+const [removedGet, removedPost] = await Promise.all([
+  fetch(`${BASE}/api/newsletter`),
+  fetch(`${BASE}/api/newsletter`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "qa@example.invalid" }),
+  }),
+]);
+check("removed signup endpoint rejects GET and POST",
+  removedGet.status === 404 && removedPost.status === 404,
+  `GET ${removedGet.status}, POST ${removedPost.status}`);
 const giftingCTA = await page.$eval("section#gifting", (section) => ({
   title: section.querySelector("h2")?.textContent?.trim(),
   description: section.querySelector('p[class*="lede"]')?.textContent?.trim(),
@@ -200,6 +185,22 @@ check("gifting CTA links to the gift edit",
 check("footer's thoughtful gifting link reaches the CTA",
   await page.$eval('footer a[href="/#gifting"]', (link) =>
     Boolean(document.getElementById(link.hash.slice(1)))));
+for (const width of [1440, 360]) {
+  if (width === 360) {
+    await page.setViewport({ width, height: 780 });
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+  }
+  await page.$eval("section#gifting", (section) => section.scrollIntoView({ block: "center" }));
+  await wait(900);
+  const visibleTitle = await page.$eval("section#gifting h2", (heading) => {
+    const rect = heading.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      getComputedStyle(heading).visibility === "visible" &&
+      Number(getComputedStyle(heading).opacity) > 0.9;
+  });
+  check(`gifting CTA heading renders visibly at ${width}px`, visibleTitle);
+}
+await page.setViewport({ width: 1440, height: 900 });
 await page.goto(`${BASE}/shop?filter=gift`, { waitUntil: "networkidle2" });
 const giftDestination = await page.evaluate(() => ({
   heading: document.querySelector("main h1")?.textContent?.trim(),

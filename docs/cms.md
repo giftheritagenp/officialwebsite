@@ -40,6 +40,11 @@ collections, six occasions, all 16 products (with variants and bestseller
 flags), the announcement messages and two demo discount codes. Concept listings
 are seeded without invented dimensions or manufacturer details. The seed is
 idempotent: running it again only tops up or refreshes recognized demo records.
+The retired signup invitation is hidden from the storefront even in older CMS
+databases. If the catalogue seed is run again, it also deletes only that exact
+old announcement, leaving staff-edited announcement messages intact. There is
+no need to rerun the full catalogue seed solely to hide the invitation; you can
+remove the old record manually in the admin instead.
 
 After the bowls-and-candle-jars catalogue refresh, rerun this endpoint to update
 recognizable original demo products and the two affected collections in an
@@ -265,7 +270,7 @@ support email.
 | Command | What it checks |
 |---|---|
 | `npm run qa` | 29 storefront routes × 4 widths: overflow, console, failed requests, titles, OG, axe |
-| `npm run qa:flows` | 14 interaction checks (menu, filters, bag, newsletter…) |
+| `npm run qa:flows` | Menu, filters, bag, gifting CTA, removed signup route and link checks |
 | `npm run qa:commerce` | add to bag → checkout → discount → order visible in CMS |
 | `npm run cms:verify` | head/body/footer snippet placement |
 | `npm run qa:admin` | admin screens/admin overflow at 320–2560px |

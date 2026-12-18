@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 
 import { allProducts, getProductDetail, legacyProducts, parsePrice } from "@/data/site";
 import { announcements, bestsellers, brand, categories } from "@/data/home";
+import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
 
 
 /** Minimal Lexical document for a single paragraph. */
@@ -405,6 +406,20 @@ export async function POST(request: Request) {
   report.productsUpdated = productsUpdated;
 
   // ---- announcements ----------------------------------------------------
+  // Clean up the precise legacy seed item without touching staff-edited copy.
+  const retiredInvites = await payload.find({
+    collection: "announcements",
+    where: { message: { equals: RETIRED_SIGNUP_INVITE } },
+    limit: 100,
+  });
+  let retiredCount = 0;
+  for (const doc of retiredInvites.docs) {
+    if (doc.message !== RETIRED_SIGNUP_INVITE) continue;
+    await payload.delete({ collection: "announcements", id: doc.id });
+    retiredCount += 1;
+  }
+  report.retiredInvites = retiredCount;
+
   const existingAnnouncements = await payload.find({ collection: "announcements", limit: 1 });
   if (existingAnnouncements.totalDocs === 0) {
     for (const [i, message] of announcements.entries()) {

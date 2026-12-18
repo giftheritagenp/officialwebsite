@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { announcements as fallbackAnnouncements, type Product } from "@/data/home";
 import { getProduct, legacyProducts, parsePrice } from "@/data/site";
+import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
 
 /**
  * Read layer between the storefront and Payload. Every getter is wrapped so a
@@ -67,12 +68,16 @@ export const getAnnouncements = cache(async () => {
       enabled: settings.announcementEnabled !== false,
       behaviour: (settings.announcementBehaviour ?? "slide") as "slide" | "marquee",
       speed: settings.announcementSpeed ?? 5,
-      items: list.docs.map((doc) => ({
-        message: doc.message === "Hand-poured in Kathmandu"
-          ? "Candles hand-poured in Bhaktapur"
-          : doc.message,
-        link: doc.link ?? null,
-      })),
+      // Existing CMS databases can still hold the old signup invite; never
+      // advertise a form that is no longer part of the storefront.
+      items: list.docs
+        .filter((doc) => doc.message !== RETIRED_SIGNUP_INVITE)
+        .map((doc) => ({
+          message: doc.message === "Hand-poured in Kathmandu"
+            ? "Candles hand-poured in Bhaktapur"
+            : doc.message,
+          link: doc.link ?? null,
+        })),
     };
   }, {
     enabled: true,
