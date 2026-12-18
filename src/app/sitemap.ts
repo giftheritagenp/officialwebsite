@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { allProducts, articles, legalPages } from "@/data/site";
-import { collectionPages } from "@/data/collection-pages";
+import { collectionPages, comingSoonPages } from "@/data/collection-pages";
 import { SITE_URL } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  const categoryRoutes = collectionPages.map((collection) => ({
+  const categoryRoutes = [...collectionPages, ...comingSoonPages].map((collection) => ({
     url: `${SITE_URL}/collections/${collection.slug}`,
     lastModified: now,
     changeFrequency: "weekly" as const,

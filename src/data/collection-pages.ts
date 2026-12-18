@@ -62,9 +62,15 @@ export const collectionPages = [
   },
 ] as const;
 
-/** Only these three categories have dedicated pages for now. The others keep
- * their working Collection filters until their landings are built. */
+/** These two category URLs share a standalone teaser until their full pages
+ * are ready. Existing Shop and Collection query filters remain available. */
+export const comingSoonPages = [
+  { slug: "lights", categorySlug: "lighting", title: "Lights" },
+  { slug: "apparel", categorySlug: "apparel", title: "Apparel" },
+] as const;
+
 export function collectionHref(categorySlug: string) {
-  const page = collectionPages.find((item) => item.categorySlug === categorySlug);
+  const page = collectionPages.find((item) => item.categorySlug === categorySlug) ??
+    comingSoonPages.find((item) => item.categorySlug === categorySlug);
   return page ? `/collections/${page.slug}` : `/collection?category=${categorySlug}`;
 }

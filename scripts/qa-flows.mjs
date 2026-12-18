@@ -5,6 +5,7 @@
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
  *   product cards: Shop and catalogue frame matches Bestsellers on desktop/phone
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
+ *   coming soon: two category URLs, exact strip imagery, leftward loop, reduced motion
  *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
@@ -132,10 +133,10 @@ for (const [route, expected, active] of [
   check(`${route} selects ${active}`, selected === active, selected);
 }
 
-await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
-await page.click('main nav[aria-label="Filter by collection"] a[href*="category=lighting"]');
+await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
+await page.click('main a[href="/shop?category=lighting"]');
 await page.waitForFunction(() => document.querySelectorAll('main article[data-variant="grid"]').length === 1);
-check("collection filter works on click", (await page.$eval('main nav a[aria-current="page"]',
+check("Shop Lights filter still works on click", (await page.$eval('main a[aria-current="page"]',
   (link) => link.textContent.trim())) === "Lights");
 
 await page.goto(`${BASE}/occasions`, { waitUntil: "networkidle2" });
@@ -239,17 +240,22 @@ const categoryLandings = [
 ];
 const expectedCategoryLinks = [
   "/collections/candles", "/collections/bowls-jars", "/collections/soaps",
-  "/collection?category=lighting", "/collection?category=apparel",
+  "/collections/lights", "/collections/apparel",
 ];
 await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
 const categoryChips = await page.$$eval('main nav[aria-label="Filter by collection"] a', (links) =>
   links.slice(1).map((link) => link.getAttribute("href")));
-check("Collection index links to the three landings and retains Lights/Apparel filters",
+check("Collection index links to all five category routes",
   JSON.stringify(categoryChips) === JSON.stringify(expectedCategoryLinks), categoryChips.join(", "));
 await page.click('main nav[aria-label="Filter by collection"] a[href="/collections/candles"]');
 await page.waitForFunction(() => location.pathname === "/collections/candles");
 check("Collection category chip opens its dedicated landing",
   (await page.$eval("main h1", (heading) => heading.textContent.trim())) === "Candles");
+await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
+await page.click('main nav[aria-label="Filter by collection"] a[href="/collections/lights"]');
+await page.waitForFunction(() => location.pathname === "/collections/lights");
+check("Collection Lights chip opens the shared Coming Soon page",
+  (await page.$eval("main h1", (heading) => heading.textContent.trim())) === "Coming Soon");
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
 const homeCategories = await page.$$eval('section[aria-label="Find your fit"] a[class*="card"]',
   (links) => links.map((link) => link.getAttribute("href")));
@@ -343,10 +349,95 @@ await page.evaluate(() => {
   remove?.click();
 });
 await wait(350);
-for (const slug of ["lights", "apparel"]) {
-  const response = await fetch(`${BASE}/collections/${slug}`);
-  check(`${slug} landing is deferred until it is built`, response.status === 404);
+/* ---------- two shared Coming Soon category pages ---------- */
+for (const [width, height] of [[1568, 828], [1440, 900], [390, 844], [320, 780]]) {
+  await page.setViewport({ width, height });
+  for (const category of ["lights", "apparel"]) {
+    const response = await page.goto(`${BASE}/collections/${category}`, { waitUntil: "networkidle2" });
+    await page.evaluate(async () => document.fonts.ready);
+    const teaser = await page.evaluate(() => {
+      const region = document.querySelector('main [role="region"]');
+      const track = region?.querySelector('[class*="track"]');
+      const groups = [...(region?.querySelectorAll('[class*="group"]') ?? [])];
+      const photos = groups.map((group) => [...group.querySelectorAll("img")].map((img) => {
+        const url = new URL(img.getAttribute("src"), location.href);
+        return url.searchParams.get("url") ?? url.pathname;
+      }));
+      const bounds = (el) => el?.getBoundingClientRect();
+      const heading = document.querySelector("main h1");
+      const brand = document.querySelector("main a[href='/collection']");
+      return {
+        heading: heading?.textContent?.trim(),
+        brand: brand?.textContent?.trim(),
+        brandHref: brand?.getAttribute("href"),
+        firstTop: bounds(groups[0]?.querySelector("img"))?.top,
+        stripBottom: bounds(region)?.bottom,
+        titleTop: bounds(heading)?.top,
+        titleBottom: bounds(heading)?.bottom,
+        titleCenter: (bounds(heading)?.left + bounds(heading)?.right) / 2,
+        photoSets: photos,
+        firstSetLoaded: [...(groups[0]?.querySelectorAll("img") ?? [])]
+          .every((img) => img.complete && img.naturalWidth > 0 && Boolean(img.alt)),
+        duplicateHidden: groups.slice(1).every((group) => group.getAttribute("aria-hidden") === "true"),
+        groupWidths: groups.map((group) => group.getBoundingClientRect().width),
+        animationName: track && getComputedStyle(track).animationName,
+        bodyBackground: getComputedStyle(document.body).backgroundColor,
+        mainPadding: getComputedStyle(document.querySelector("main")).paddingTop,
+        headers: document.querySelectorAll("body > header").length,
+        footers: document.querySelectorAll("body > footer").length,
+        forms: document.querySelectorAll("main form").length,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
+    });
+    const expectedImages = Array.from({ length: 5 }, (_, i) =>
+      `/images/coming-soon/look-${String(i + 1).padStart(2, "0")}.jpg`);
+    check(`${category} matches the reference's chrome-free composition at ${width}px`,
+      [200, 304].includes(response.status()) && teaser.heading === "Coming Soon" &&
+      teaser.brand === "Gift Heritage Nepal" && teaser.brandHref === "/collection" &&
+      teaser.firstTop === 10 && teaser.titleTop > height * 0.6 &&
+      teaser.titleTop > teaser.stripBottom && teaser.titleBottom < height &&
+      Math.abs(teaser.titleCenter - width / 2) < 1 &&
+      teaser.bodyBackground === "rgb(255, 255, 255)" && teaser.mainPadding === "0px" &&
+      teaser.headers === 0 && teaser.footers === 0 && teaser.forms === 0 &&
+      teaser.scrollWidth === width,
+      `strip y=${teaser.firstTop}–${Math.round(teaser.stripBottom)}, heading y=${Math.round(teaser.titleTop)}–${Math.round(teaser.titleBottom)}`);
+    check(`${category} slider repeats the five supplied photos seamlessly at ${width}px`,
+      teaser.photoSets.length === 6 &&
+      teaser.photoSets.every((set) => JSON.stringify(set) === JSON.stringify(expectedImages)) &&
+      teaser.firstSetLoaded && teaser.duplicateHidden &&
+      teaser.groupWidths.every((w) => Math.abs(w - teaser.groupWidths[0]) < 1) &&
+      teaser.groupWidths[0] * 5 >= width && teaser.animationName !== "none",
+      `groups=${teaser.photoSets.length}, loaded=${teaser.firstSetLoaded}, duplicate hidden=${teaser.duplicateHidden}`);
+  }
 }
+await page.setViewport({ width: 1568, height: 828 });
+await page.goto(`${BASE}/collections/lights`, { waitUntil: "networkidle2" });
+await page.mouse.move(700, 400); // outside the image strip, so hover cannot pause it
+const stripLeft = () => page.$eval('[role="region"] [class*="group"]',
+  (group) => group.getBoundingClientRect().left);
+const startX = await stripLeft();
+await wait(450);
+const endX = await stripLeft();
+check("Coming Soon photo strip travels right to left", endX < startX - 5, `${startX}px → ${endX}px`);
+await page.hover('[role="region"] [class*="frame"]');
+await wait(80);
+const pausedX = await stripLeft();
+await wait(250);
+check("hover pauses the photo strip", Math.abs((await stripLeft()) - pausedX) < 1);
+await page.mouse.move(700, 400);
+await page.focus('[role="region"]');
+const keyboardPause = await page.$eval('[role="region"] [class*="track"]',
+  (track) => getComputedStyle(track).animationPlayState);
+check("keyboard focus pauses the photo strip", keyboardPause === "paused", keyboardPause);
+await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+await page.goto(`${BASE}/collections/apparel`, { waitUntil: "networkidle2" });
+const reducedSlider = await page.$eval('[role="region"] [class*="track"]', (track) => ({
+  animation: getComputedStyle(track).animationName,
+  groups: track.querySelectorAll('[class*="group"]').length,
+}));
+check("reduced motion shows a static, repeated image strip",
+  reducedSlider.animation === "none" && reducedSlider.groups === 6, JSON.stringify(reducedSlider));
+await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
 const pluralIndex = await fetch(`${BASE}/collections`);
 check("plural collections index resolves to the established Collection page",
   pluralIndex.status === 200 && new URL(pluralIndex.url).pathname === "/collection");
@@ -553,7 +644,7 @@ check("old release URL now shows the real gift edit",
 
 /* ---------- link integrity ---------- */
 const internal = new Set();
-for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/collections/candles", "/collections/soaps", "/collections/bowls-jars", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {
+for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/collections/candles", "/collections/soaps", "/collections/bowls-jars", "/collections/lights", "/collections/apparel", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {
   await page.goto(BASE + route, { waitUntil: "networkidle2" });
   const hrefs = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/"))

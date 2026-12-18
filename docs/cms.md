@@ -136,9 +136,13 @@ checked-in product catalogue and framed card grid. Collection uses the
 categories in `src/data/home.ts`. Candles, Soaps and Bowls & Jars have editorial
 landing pages at `/collections/candles`, `/collections/soaps` and
 `/collections/bowls-jars` (copy and public slugs in `src/data/collection-pages.ts`).
-Lights and Apparel retain the working `/collection?category=` filters until their
-pages are built. Existing category query URLs continue to work; `/collections`
-redirects to the established `/collection` index. Shop's filters remain separate.
+Lights and Apparel category links now open the shared Coming Soon design at
+`/collections/lights` and `/collections/apparel` (the user-supplied editorial
+photos are cropped into `public/images/coming-soon/`). These two routes have
+no storefront chrome so they match the reference image; the brand label links
+back to Collection. The original `/collection?category=` URLs still work, as do
+Shop's filters and the existing product listings. `/collections` redirects to
+the established `/collection` index.
 Occasions uses the curated product-slug lists in `src/data/occasions.ts`; one
 product can appear under several occasions. Changing an admin relationship
 alone does **not** change these storefront lists: Shop's prices, product pages
