@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { helpSections } from "@/data/site";
 import { brand } from "@/data/home";
@@ -30,6 +31,11 @@ export default function HelpPage() {
             <p className={styles.lead} style={{ marginBottom: 24 }}>
               {section.body}
             </p>
+            {section.id === "contact" && (
+              <Link href="/contact" className={styles.back}>
+                Write to the studio <span aria-hidden="true">↗</span>
+              </Link>
+            )}
           </section>
         ))}
       </div>

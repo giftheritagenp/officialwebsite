@@ -3,7 +3,8 @@
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
- *   product cards: framed Shop/Collection cards; eight Bestsellers with 1px borders at all widths
+ *   product cards: framed catalogue, 35% shorter phone Shop cards, eight bordered Bestsellers
+ *   policies and contact: distinct legal copy, footer route and native FormSubmit fields
  *   category tiles: Candles full width, Bowls/Soaps and Lights/Apparel in mobile pairs
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
  *   coming soon: two category URLs, exact strip imagery, leftward loop, reduced motion
@@ -163,8 +164,8 @@ check("Bag is the only desktop header link on the right",
 const footerHelp = await page.$$eval('footer nav[aria-label="Help"] a', (links) =>
   links.map((link) => link.getAttribute("href"))
 );
-check("Help and About stay in the footer, without a dead Size guide link",
-  JSON.stringify(footerHelp) === JSON.stringify(["/help", "/help#contact", "/help#shipping"]) &&
+check("Help, Contact and About stay in the footer, without a dead Size guide link",
+  JSON.stringify(footerHelp) === JSON.stringify(["/help", "/contact", "/help#shipping"]) &&
   Boolean(await page.$('footer nav[aria-label="Brand"] a[href="/about"]')),
   footerHelp.join(", "));
 const officialEmail = "hello.giftheritagenp@gmail.com";
@@ -190,7 +191,52 @@ check("Help page has Shipping & returns and Contact, no Size guide or table",
   JSON.stringify(helpSections) === JSON.stringify([["shipping", "Shipping & returns"], ["contact", "Contact"]]) &&
   (await page.$$("main table")).length === 0, JSON.stringify(helpSections));
 const helpContact = await page.$eval('main section[id="contact"]', (section) => section.textContent ?? "");
-check("Help contact copy includes the official email", helpContact.includes(officialEmail));
+check("Help contact copy includes the official email and opens the separate contact page",
+  helpContact.includes(officialEmail) &&
+  Boolean(await page.$('main section#contact a[href="/contact"]')));
+
+for (const [slug, heading, required, excluded] of [
+  ["privacy", "Privacy policy", ["FormSubmit", "receipt", "browser"], ["Cash on delivery", "demonstration storefront"]],
+  ["terms", "Terms & conditions", ["cash on delivery", "Rs 5,000", "seven days"], ["FormSubmit", "demonstration storefront"]],
+]) {
+  await page.goto(`${BASE}/legal/${slug}`, { waitUntil: "networkidle2" });
+  const policy = await page.$eval("main", (main) => ({
+    heading: main.querySelector("h1")?.textContent?.trim(),
+    sections: main.querySelectorAll("h2").length,
+    copy: main.textContent ?? "",
+    contact: main.querySelector('a[href^="mailto:"]')?.getAttribute("href"),
+  }));
+  check(`${heading} has its own concise, relevant policy at /legal/${slug}`,
+    policy.heading === heading && policy.sections === 3 && policy.copy.length < 2400 &&
+    required.every((text) => policy.copy.toLowerCase().includes(text.toLowerCase())) &&
+    excluded.every((text) => !policy.copy.toLowerCase().includes(text.toLowerCase())) &&
+    policy.contact === `mailto:${officialEmail}`);
+}
+
+await page.goto(`${BASE}/contact`, { waitUntil: "networkidle2" });
+const contactForm = await page.$eval("main form", (form) => ({
+  action: form.getAttribute("action"),
+  method: form.method,
+  fields: ["name", "email", "subject", "message"].map((name) => {
+    const field = form.elements.namedItem(name);
+    return Boolean(field && field.required && field.labels?.length === 1);
+  }),
+  emailType: form.elements.namedItem("email")?.type,
+  subject: form.querySelector('input[name="_subject"]')?.value,
+  template: form.querySelector('input[name="_template"]')?.value,
+  honey: form.querySelector('input[name="_honey"]')?.value,
+  honeyHidden: form.querySelector('input[name="_honey"]')?.getClientRects().length === 0,
+  captchaOn: form.querySelector('input[name="_captcha"]')?.value !== "false",
+  emptyInvalid: !form.checkValidity(),
+  privacyLink: form.querySelector('a[href="/legal/privacy"]')?.getAttribute("href"),
+}));
+check("Contact uses a valid native FormSubmit POST with required labelled fields and spam safeguards",
+  contactForm.action === `https://formsubmit.co/${officialEmail}` &&
+  contactForm.method === "post" && contactForm.fields.every(Boolean) &&
+  contactForm.emailType === "email" && contactForm.subject?.includes("Gift Heritage Nepal") &&
+  contactForm.template === "table" && contactForm.honey === "" &&
+  contactForm.honeyHidden && contactForm.captchaOn && contactForm.emptyInvalid &&
+  contactForm.privacyLink === "/legal/privacy", JSON.stringify(contactForm));
 await page.goto(`${BASE}/diag`, { waitUntil: "networkidle2" });
 const diagLogin = await page.evaluate(() => ({
   email: document.querySelector('#diag-admin-email')?.value,
@@ -297,6 +343,8 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
       return {
         framed: card.dataset.framed,
         borderColor: getComputedStyle(card).borderColor,
+        height: Math.round(bounds.height),
+        imageHeight: Math.round(card.querySelector('a[class*="media"]').getBoundingClientRect().height),
         priceFits: Boolean(price && price.height < 20 &&
           price.left >= bounds.left && price.right <= bounds.right),
       };
@@ -330,8 +378,14 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
     check(`Shop cards stay framed at ${width}px`,
       shopFrames.length === 16 && shopFrames.every((card) =>
         card.framed === "true" && card.borderColor === "rgb(76, 92, 104)") &&
-      shopCard.padding === "10px" && shopCard.imageHeight === 425 &&
+      shopCard.padding === "10px" && shopCard.imageHeight === (width < 600 ? 225 : 425) &&
       shopCard.infoPadding === "14px 14px 18px", JSON.stringify(shopCard));
+    if (width < 600) {
+      check(`Only phone Shop cards are about 35% shorter at ${width}px`,
+        shopFrames.every((card) => card.imageHeight === 225 &&
+          Math.abs(card.height / (card.height + 200) - 0.65) < 0.012),
+        shopFrames.slice(0, 4).map((card) => card.height).join(", "));
+    }
   }
   check(`Shop prices stay on one line within their cards at ${width}px`,
     shopFrames.every((card) => card.priceFits));
@@ -485,9 +539,12 @@ for (const width of [1440, 810, 390, 320]) {
       details.heroImage === landing.image && details.imageLoaded && details.metaCount === 4 &&
       details.action === "#products" && details.allCollections === "/collection",
       JSON.stringify(details));
-    check(`${landing.name} shows only its three Shop-style products at ${width}px`,
+    const { imageHeight: categoryImageHeight, ...categoryFrame } = categoryStyle;
+    const { imageHeight: shopImageHeight, ...shopFrame } = shopStyle;
+    check(`${landing.name} keeps its three framed products at ${width}px`,
       JSON.stringify(details.slugs) === JSON.stringify(landing.products) &&
-      details.cardCount === 3 && JSON.stringify(categoryStyle) === JSON.stringify(shopStyle),
+      details.cardCount === 3 && JSON.stringify(categoryFrame) === JSON.stringify(shopFrame) &&
+      categoryImageHeight === 425 && shopImageHeight === (width < 600 ? 225 : 425),
       JSON.stringify(details.slugs));
     check(`${landing.name} concept disclosure stays readable at ${width}px`,
       details.badge === landing.concept && details.badgeSeparate &&
@@ -1000,7 +1057,12 @@ check("old release URL now shows the real gift edit",
 
 /* ---------- link integrity ---------- */
 const internal = new Set();
-for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/collections/candles", "/collections/soaps", "/collections/bowls-jars", "/collections/lights", "/collections/apparel", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {
+for (const route of [
+  "/", "/shop", "/collection", "/collection?category=candles", "/collections/candles",
+  "/collections/soaps", "/collections/bowls-jars", "/collections/lights", "/collections/apparel",
+  "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle",
+  "/journal", "/about", "/help", "/contact", "/legal/privacy", "/legal/terms",
+]) {
   await page.goto(BASE + route, { waitUntil: "networkidle2" });
   const hrefs = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/"))

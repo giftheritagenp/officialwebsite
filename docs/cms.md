@@ -204,7 +204,9 @@ checks the admin itself is untouched, then restores the previous values.
   applies delivery, writes the order and increments the code's redemption count.
   Client prices are never trusted.
 - The order appears immediately in `Admin → Orders` and on the dashboard's
-  “Recent orders” table.
+  “Recent orders” table. The Orders REST collection is staff-only for reads and
+  writes (anonymous requests receive 403); guest checkout creates orders only
+  through the validated server route above.
 
 ### Payment
 
@@ -288,9 +290,10 @@ support email.
 
 | Command | What it checks |
 |---|---|
-| `npm run qa` | 29 storefront routes × 4 widths: overflow, console, failed requests, titles, OG, axe |
-| `npm run qa:flows` | Menu, filters, bag, gifting CTA, removed signup route and link checks |
-| `npm run qa:commerce` | add to bag → checkout → discount → order visible in CMS |
+| `npm run qa` | Sitemap routes × 4 widths: overflow, console, failed requests, titles, OG, axe |
+| `npm run qa:flows` | Menu, filters, bag, policies, contact form, catalogue and link checks |
+| `npm run qa:contact` | No-JavaScript form validation and intercepted FormSubmit POST (no email sent) |
+| `npm run qa:commerce` | Bag → checkout → discount, saved-order totals and private CMS access |
 | `npm run cms:verify` | head/body/footer snippet placement |
 | `npm run qa:admin` | admin screens/admin overflow at 320–2560px |
 | `npm run conformance` | layout conformance (grid, wordmark scale) |

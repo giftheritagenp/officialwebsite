@@ -143,8 +143,11 @@ export async function POST(request: Request) {
       proofId = uploaded.id as number;
     }
 
+    // Only this validated server route can create a guest order; the public
+    // Payload REST endpoint is staff-only and never accepts anonymous writes.
     const order = await payload.create({
       collection: "orders",
+      overrideAccess: true,
       data: {
         customerName: name.trim(),
         customerEmail: email.trim().toLowerCase(),

@@ -346,6 +346,31 @@
   color: var(--ink);
 }
 
+.legalSection {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.prose .legalSection h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.legalContact {
+  border-top: 1px solid var(--ink-16);
+  padding-top: 24px;
+}
+
+.legalContact a {
+  display: inline-block;
+  color: var(--ink);
+  font-size: clamp(13px, 3.8vw, 16px);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 .articleHead {
   padding-inline: var(--pad-x);
   max-width: 1000px;

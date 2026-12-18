@@ -6,6 +6,7 @@ import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
 import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
 import { brand, newArrivalShowcase } from "@/data/home";
 import styles from "../inner.module.css";
+import shopStyles from "./shop.module.css";
 
 export const metadata: Metadata = {
   title: `Shop — ${brand.name}`,
@@ -79,7 +80,9 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
         <span className={styles.count}>Free delivery over Rs 5,000</span>
       </div>
 
-      <CatalogueGrid products={products} />
+      <div className={shopStyles.mobileCards}>
+        <CatalogueGrid products={products} />
+      </div>
     </>
   );
 }
