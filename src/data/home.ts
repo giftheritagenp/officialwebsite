@@ -260,12 +260,6 @@ export const process = {
   label: "( Made by hand )",
   statement:
     "Everything starts in our local workshop. Candles are poured by hand, ceramics thrown on the wheel, and apparel cut from heavyweight cotton. Each order is wrapped in kraft paper and tied with jute before it leaves us — nothing arrives needing a gift bag.",
-  stats: [
-    { value: 6, suffix: "", caption: "weeks curing for every soap bar" },
-    { value: 12, suffix: "", caption: "makers and artisans in the workshop" },
-    { value: 1200, suffix: "", caption: "gift boxes made each season", format: true },
-    { value: 7, suffix: "", caption: "days to return, no questions asked" },
-  ] as const,
 };
 
 export const reviews = {

@@ -1,43 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
 import styles from "./Process.module.css";
 import { process } from "@/data/home";
 
-/** Count-up for the stat values — starts when scrolled into view. */
-function CountUp({ value, format }: { value: number; format?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const start = performance.now();
-    const duration = 1400;
-    let raf = 0;
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(value * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value]);
-
-  const text = format ? display.toLocaleString("en-GB") : String(display);
-  return (
-    <span ref={ref} className={styles.statValue}>
-      {text}
-    </span>
-  );
-}
-
 /**
  * The process — scroll-filled statement (GSAP-free approximation:
- * per-word color fills as the section scrolls, via scroll progress),
- * then a 4-column stats row with top rule and count-ups.
+ * per-word color fills as the section scrolls, via scroll progress).
  */
 export function Process() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -86,18 +55,6 @@ export function Process() {
             </span>
           ))}
         </p>
-
-        <dl className={styles.stats}>
-          {process.stats.map((stat) => (
-            <div key={stat.caption} className={styles.stat}>
-              <dd className={styles.statValueRow}>
-                <CountUp value={stat.value} format={"format" in stat ? stat.format : undefined} />
-                {"suffix" in stat && stat.suffix && <span>{stat.suffix}</span>}
-              </dd>
-              <dt className={styles.statCaption}>{stat.caption}</dt>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );
