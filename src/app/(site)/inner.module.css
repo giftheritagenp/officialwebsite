@@ -462,31 +462,6 @@
   margin: 0;
 }
 
-/* ---------- table ---------- */
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  max-width: 560px;
-}
-
-.table th {
-  text-align: left;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 10px 12px 10px 0;
-  border-bottom: 1px solid var(--ink);
-}
-
-.table td {
-  padding: 12px 12px 12px 0;
-  border-bottom: 1px solid var(--ink-16);
-}
-
 /* ---------- about ---------- */
 
 .wideImage {

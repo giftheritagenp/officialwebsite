@@ -273,7 +273,7 @@ it survived four visual passes.
 | `/shop/[slug]` | 16 product pages: gallery, size picker, specs, related |
 | `/journal`, `/journal/[slug]` | index + 3 articles |
 | `/about` | brand story and studio details |
-| `/help` | size guide (table), shipping, contact — deep-linked by the footer |
+| `/help` | shipping & returns and contact — deep-linked by the footer; no size guide |
 | `/legal/privacy`, `/legal/terms` | prerendered legal pages |
 | `/bag` | cart contents, quantity controls, subtotal, shipping threshold |
 | `404` | branded, with routes back into the catalogue |

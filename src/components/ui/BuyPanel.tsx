@@ -21,8 +21,8 @@ export function BuyPanel({ product, sizes }: { product: Product; sizes: string[]
         <>
           <div className={styles.sizesHead}>
             <span id={`size-${product.slug}`}>Size</span>
-            <Link href="/help#sizing" className={styles.back}>
-              Size guide
+            <Link href="/help#contact" className={styles.back}>
+              Ask about sizing
             </Link>
           </div>
 

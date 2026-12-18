@@ -13,7 +13,6 @@ export const navLinks: NavLink[] = [
   { label: "Collection", href: "/collection" },
   { label: "Occasions", href: "/occasions" },
   { label: "Journal", href: "/journal" },
-  { label: "Help", href: "/help" },
 ];
 
 /** Prices are stored as display strings ("Rs 1,850"); this parses them back. */
@@ -300,7 +299,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: "Help",
     links: [
       { label: "Help & FAQ", href: "/help" },
-      { label: "Size guide", href: "/help#sizing" },
       { label: "Contact", href: "/help#contact" },
       { label: "Shipping & returns", href: "/help#shipping" },
     ],
@@ -344,22 +342,6 @@ export const legalPages: Record<string, { title: string; updated: string; body: 
 };
 
 export const helpSections = [
-  {
-    id: "sizing",
-    title: "Size guide",
-    body: "Apparel is cut boxy and true to size. If you are between sizes and want the dropped shoulder to sit as intended, take the larger one. Candles, bowls, candle jars, soaps and lights are offered as one size. For bowl or jar specifications, ask us before ordering.",
-    table: {
-      head: ["Size", "Chest", "Length", "Sleeve"],
-      rows: [
-        ["XS", "52cm", "66cm", "21cm"],
-        ["S", "55cm", "68cm", "22cm"],
-        ["M", "58cm", "70cm", "23cm"],
-        ["L", "61cm", "72cm", "24cm"],
-        ["XL", "64cm", "74cm", "25cm"],
-        ["XXL", "67cm", "76cm", "26cm"],
-      ],
-    },
-  },
   {
     id: "shipping",
     title: "Shipping & returns",

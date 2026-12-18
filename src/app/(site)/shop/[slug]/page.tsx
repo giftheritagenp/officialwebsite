@@ -95,8 +95,8 @@ export default async function ProductPage({
 
           <p className={styles.note}>
             Free Kathmandu Valley delivery over Rs 5,000 · 7-day returns ·{" "}
-            <Link href="/help#sizing" style={{ textDecoration: "underline" }}>
-              Size guide
+            <Link href="/help#shipping" style={{ textDecoration: "underline" }}>
+              Shipping details
             </Link>
           </p>
         </div>

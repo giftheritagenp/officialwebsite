@@ -6,7 +6,7 @@ import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
   title: `Help — ${brand.name}`,
-  description: "Sizing, delivery, returns and contact details for Gift Heritage Nepal.",
+  description: "Delivery, returns and contact details for Gift Heritage Nepal.",
 };
 
 export default function HelpPage() {
@@ -15,7 +15,7 @@ export default function HelpPage() {
       <PageHead
         label="( Help )"
         title="Good to know"
-        lead="Sizing, delivery and returns — the three things people email about, answered without a chatbot."
+        lead="Delivery, returns and getting in touch — the things people email about, answered without a chatbot."
       />
 
       <div className={styles.articleBody}>
@@ -30,28 +30,6 @@ export default function HelpPage() {
             <p className={styles.lead} style={{ marginBottom: 24 }}>
               {section.body}
             </p>
-            {"table" in section && section.table && (
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    {section.table.head.map((h) => (
-                      <th key={h} scope="col">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {section.table.rows.map((row) => (
-                    <tr key={row[0]}>
-                      {row.map((cell, i) => (
-                        <td key={cell + i}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
           </section>
         ))}
       </div>
