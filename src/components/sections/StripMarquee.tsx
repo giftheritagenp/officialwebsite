@@ -1,30 +1,24 @@
 import styles from "./StripMarquee.module.css";
 import { stripMarquee } from "@/data/home";
 
-/**
- * Full-width ink strip with an infinitely scrolling display marquee.
- * Track content is duplicated once; CSS animation loops -50%.
- */
+/** Two equal groups let the right-to-left animation reset without a visible jump. */
 export function StripMarquee() {
-  const group = (
-    <span className={styles.group}>
-      {stripMarquee.map((phrase) => (
-        <span key={phrase} className={styles.item}>
-          {phrase}
-          <span className={styles.star} aria-hidden="true">
-            ✦
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-
   return (
     <section className={styles.strip} aria-label="Brand statement">
-      <div className="marquee">
-        <div className={styles.track} style={{ animationDuration: "28s" }}>
-          {group}
-          <span aria-hidden="true">{group}</span>
+      <div className={styles.viewport}>
+        <div className={styles.track}>
+          {[0, 1].map((copy) => (
+            <span key={copy} className={styles.group} aria-hidden={copy === 1 ? true : undefined}>
+              {stripMarquee.map((phrase) => (
+                <span key={phrase} className={styles.item}>
+                  {phrase}
+                  <span className={styles.star} aria-hidden="true">
+                    ✦
+                  </span>
+                </span>
+              ))}
+            </span>
+          ))}
         </div>
       </div>
     </section>

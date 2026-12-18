@@ -247,9 +247,12 @@ export const categories: { slug: string; title: string; desc: string; img: strin
 ];
 
 export const stripMarquee = [
-  "Gift-wrapped in Bhaktapur",
-  "Gift-wrapped by hand",
-  "Selected and gift-wrapped with care",
+  "Crafted for Giving",
+  "Customized Gift Packages",
+  "Candles & Soaps",
+  "Premium Bowls",
+  "High Quality Tees & Shorts",
+  "Lights",
 ];
 
 export const editorials: { eyebrow: string; title: string; cta: string; href: string; img: string; conceptImage?: boolean }[] = [

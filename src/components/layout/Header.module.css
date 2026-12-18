@@ -16,10 +16,21 @@
   overflow: hidden;
 }
 
+/* The optional CMS announcement-marquee mode needs a locally scoped
+   keyframe too; a CSS module cannot reference the global marquee-x name. */
+@keyframes announcementScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 .announceTrack {
   display: flex;
   width: max-content;
-  animation: marquee-x linear infinite;
+  animation: announcementScroll linear infinite;
   will-change: transform;
 }
 
@@ -228,4 +239,11 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announceTrack {
+    animation: none;
+    will-change: auto;
+  }
 }
