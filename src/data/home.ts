@@ -378,12 +378,12 @@ export const instagram = {
   ],
 };
 
-export const nextDrop = {
-  eyebrow: "( Gift boxes — Next release )",
-  title: "Next gift box. 300 made. No restock.",
+export const giftingCTA = {
+  eyebrow: "( Thoughtful gifting )",
+  title: "A thoughtful gift starts here.",
   copy:
-    "Dashain and Tihar boxes go out first to the list — an hour before they appear here.",
-  cta: "Join the waitlist",
+    "Find hand-poured candles, soaps, and selected aesthetic bowls and premium candle jars for thoughtful gifting. Each order is wrapped by hand in Bhaktapur.",
+  cta: "Explore the gift edit",
 };
 
 export const newsletter = {
@@ -397,7 +397,7 @@ export const footer = {
   columns: [
     {
       title: "Shop",
-      links: ["All products", "Collection", "Occasions", "New arrivals", "Gift boxes", "Next release"],
+      links: ["All products", "Collection", "Occasions", "New arrivals", "Gift edit", "Thoughtful gifting"],
     },
     {
       title: "Brand",

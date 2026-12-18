@@ -290,8 +290,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "Collection", href: "/collection" },
       { label: "Occasions", href: "/occasions" },
       { label: "New arrivals", href: "/shop?filter=new" },
-      { label: "Gift boxes", href: "/shop?filter=gift" },
-      { label: "Next release", href: "/#next-drop" },
+      { label: "Gift edit", href: "/shop?filter=gift" },
+      { label: "Thoughtful gifting", href: "/#gifting" },
     ],
   },
   {

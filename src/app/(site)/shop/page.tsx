@@ -21,20 +21,22 @@ type Search = { category?: string; filter?: string; drop?: string };
  */
 async function Results({ searchParams }: { searchParams: Promise<Search> }) {
   const { category = "", filter, drop } = await searchParams;
+  // Older release links resolve to the real gift edit, not a limited drop.
+  const isGiftEdit = filter === "gift" || Boolean(drop);
 
   let products = allProducts;
   if (category) products = products.filter((p) => productCategorySlug(p) === category);
   if (filter === "new") products = products.filter((p) => p.featured);
-  if (filter === "gift") products = products.filter((p) => p.gift);
+  if (isGiftEdit) products = products.filter((p) => p.gift);
 
   return (
     <>
       <PageHead
-        label={drop ? "( Gift boxes )" : "( Catalogue )"}
-        title={drop ? "Gift edit" : "Shop"}
+        label={isGiftEdit ? "( Gifts, wrapped by hand )" : "( Catalogue )"}
+        title={isGiftEdit ? "Gift edit" : "Shop"}
         lead={
-          drop
-            ? "The Dashain and Tihar gift edit: candles, aesthetic bowls, premium candle jars and soaps boxed and tied by hand in the studio."
+          isGiftEdit
+            ? "Explore hand-poured candles, soaps, and selected aesthetic bowls and premium candle jars — considered for gifting and wrapped by hand in Bhaktapur."
             : "Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel."
         }
         aside={<span className={styles.count}>{products.length} pieces</span>}
@@ -44,7 +46,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
         <div className={styles.chips}>
           {shopFilters.map((f) => {
             const href = f.value ? `/shop?category=${f.value}` : "/shop";
-            const on = (category || "") === f.value;
+            const on = (category || "") === f.value && (f.value !== "" || (!filter && !drop));
             return (
               <Link
                 key={f.label}
@@ -65,8 +67,8 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
           </Link>
           <Link
             href="/shop?filter=gift"
-            className={`${styles.chip} ${filter === "gift" ? styles.chipOn : ""}`}
-            aria-current={filter === "gift" ? "page" : undefined}
+            className={`${styles.chip} ${isGiftEdit ? styles.chipOn : ""}`}
+            aria-current={isGiftEdit ? "page" : undefined}
           >
             Gift edit
           </Link>
