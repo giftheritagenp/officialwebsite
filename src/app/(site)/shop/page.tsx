@@ -10,7 +10,7 @@ import styles from "../inner.module.css";
 export const metadata: Metadata = {
   title: `Shop — ${brand.name}`,
   description:
-    "The full catalogue: hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel.",
+    "The full catalogue: hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel.",
 };
 
 type Search = { category?: string; filter?: string; drop?: string };
@@ -34,8 +34,8 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
         title={drop ? "Gift edit" : "Shop"}
         lead={
           drop
-            ? "The Dashain and Tihar gift edit: candles, ceramics and soaps boxed and tied by hand in the studio."
-            : "Everything currently in production: hand-poured candles, thrown ceramics, cold-process soaps, warm lighting and heavyweight apparel."
+            ? "The Dashain and Tihar gift edit: candles, aesthetic bowls, premium candle jars and soaps boxed and tied by hand in the studio."
+            : "Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel."
         }
         aside={<span className={styles.count}>{products.length} pieces</span>}
       />
@@ -88,7 +88,7 @@ function Fallback() {
     <PageHead
       label="( Catalogue )"
       title="Shop"
-      lead="Everything currently in production: heavyweight tees, longsleeves and multipacks, cut and sewn before they are dyed."
+      lead="Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel."
     />
   );
 }

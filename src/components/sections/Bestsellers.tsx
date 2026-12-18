@@ -20,7 +20,7 @@ export function Bestsellers({ products }: { products?: Product[] } = {}) {
   return (
     <section className={styles.section} aria-label="Bestsellers">
       <div className="wrap">
-        <SectionHead label="( Most worn )" title="Bestsellers" cta="Shop all" ctaHref="/shop" bold />
+        <SectionHead label="( Most loved )" title="Bestsellers" cta="Shop all" ctaHref="/shop" bold />
 
         <motion.div
           ref={ref}

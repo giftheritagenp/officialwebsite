@@ -51,6 +51,20 @@
   );
 }
 
+.conceptBadge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 7px 10px;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
 .cardBody {
   position: absolute;
   left: 0;

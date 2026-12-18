@@ -8,7 +8,7 @@ import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
   title: `Journal — ${brand.name}`,
-  description: "Notes from the Kathmandu studio: gifting well, caring for what you keep, and wearing heritage pieces three ways.",
+  description: "Notes from the Bhaktapur studio: gifting well, caring for what you keep, and wearing heritage pieces three ways.",
 };
 
 export default function JournalPage() {
@@ -25,7 +25,13 @@ export default function JournalPage() {
         {articles.map((a) => (
           <article key={a.slug} className={styles.card}>
             <Link href={`/journal/${a.slug}`} className={styles.cardImg} aria-label={a.title}>
-              <Image src={a.img} alt="" fill sizes="(max-width: 809px) 100vw, 33vw" />
+              <Image
+                src={a.img}
+                alt={a.conceptImage ? `Illustrative concept for ${a.title}` : ""}
+                fill
+                sizes="(max-width: 809px) 100vw, 33vw"
+              />
+              {a.conceptImage && <span className={styles.imageBadge}>Illustrative concept</span>}
             </Link>
             <div className={styles.cardMeta}>
               <span>{a.category}</span>

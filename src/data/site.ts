@@ -51,8 +51,17 @@ export const allProducts: Product[] = (() => {
   });
 })();
 
+// Old product links and saved bags still resolve after the catalogue refresh.
+// These demo entries are not claims about the new bowls or candle jars.
+export const legacyProducts: Record<string, { slug: string; title: string }> = {
+  "terracotta-serving-bowl": { slug: "premium-serving-bowl", title: "Terracotta Serving Bowl" },
+  "brass-rim-plates": { slug: "premium-candle-jar", title: "Brass-Rim Dinner Plates — Set of 2" },
+  "stoneware-gift-bowls": { slug: "aesthetic-gift-bowls", title: "Stoneware Gift Bowls — Pair" },
+};
+
 export function getProduct(slug: string) {
-  return allProducts.find((p) => p.slug === slug);
+  const currentSlug = legacyProducts[slug]?.slug ?? slug;
+  return allProducts.find((p) => p.slug === currentSlug);
 }
 
 export type ProductDetail = {
@@ -65,9 +74,8 @@ export type ProductDetail = {
 const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
 /**
- * Copy is written per category rather than per product: a candle page should
- * talk about wax and burn time, a plate page about food safety. Apparel is the
- * only category with sizes.
+ * Copy is written per category: candles and bowls/jars avoid unverified
+ * material or care claims. Apparel is the only category with sizes.
  */
 export function getProductDetail(product: Product): ProductDetail {
   const index = allProducts.findIndex((p) => p.slug === product.slug);
@@ -79,32 +87,38 @@ export function getProductDetail(product: Product): ProductDetail {
   switch (product.category) {
     case "Candles":
       return {
-        description: `Hand-poured in our Kathmandu workshop in small batches, ${product.name} is 100% soy wax with a wooden wick that crackles as it burns. The vessel is glazed stoneware — once the candle is finished, wash it out and keep it.`,
+        description: `Hand-poured in small batches, ${product.name} is made for gifting. Follow the care instructions supplied with your candle and its jar.`,
         sizes: [],
         gallery,
         details: [
-          { label: "Wax", value: "100% soy, hand-poured" },
-          { label: "Wick", value: "FSC wooden wick" },
-          { label: "Burn time", value: "Approx. 45 hours" },
-          { label: "Vessel", value: "Glazed stoneware, reusable" },
-          { label: "Made", value: "Kathmandu, Nepal" },
+          { label: "Type", value: "Scented candle" },
+          { label: "Jar", value: "Premium candle jar" },
+          { label: "Gift wrap", value: "Wrapped by hand" },
+          { label: "Care", value: "Follow the supplied care instructions" },
           { label: "SKU", value: sku },
         ],
       };
-    case "Tableware":
+    case "Bowls & Jars": {
+      const isJar = product.slug === "premium-candle-jar";
+      const type = isJar
+        ? "Candle jar"
+        : product.slug === "aesthetic-gift-bowls"
+          ? "Pair of bowls"
+          : "Serving bowl";
       return {
-        description: `${product.name} is thrown on the wheel and finished by hand, so each piece varies slightly in glaze and weight. Fired to stoneware temperature, it is food safe, microwave safe and made to be used rather than stored.`,
+        description: isJar
+          ? `${product.name} is a premium candle jar offering selected with gifting in mind. Its image illustrates a possible style only; please confirm the actual item and contents before ordering.`
+          : `${product.name} brings an aesthetic touch to the table or a gift box. Chosen for its considered shape and everyday appeal, it arrives wrapped and ready to give.`,
         sizes: [],
         gallery,
         details: [
-          { label: "Material", value: "Stoneware clay, food safe glaze" },
-          { label: "Made by", value: "Wheel-thrown, hand finished" },
-          { label: "Care", value: "Dishwasher safe, avoid thermal shock" },
-          { label: "Finish", value: "Matte glaze, unglazed foot" },
-          { label: "Made", value: "Kathmandu, Nepal" },
+          { label: "Type", value: type },
+          { label: "Gift wrap", value: "Wrapped by hand" },
+          { label: "Care", value: "Confirm material and suitability before use" },
           { label: "SKU", value: sku },
         ],
       };
+    }
     case "Soaps":
       return {
         description: `Cold-process ${product.name.toLowerCase()}, made with locally sourced oils and cured for six weeks so the bar lasts. Wrapped in kraft paper with a jute tie — nothing plastic, nothing you need to re-wrap before giving it.`,
@@ -115,7 +129,7 @@ export function getProductDetail(product: Product): ProductDetail {
           { label: "Scent", value: "Essential oils only" },
           { label: "Weight", value: "Approx. 110g" },
           { label: "Cure", value: "Six weeks, air dried" },
-          { label: "Made", value: "Kathmandu, Nepal" },
+          { label: "Made", value: "Bhaktapur, Nepal" },
           { label: "SKU", value: sku },
         ],
       };
@@ -129,7 +143,7 @@ export function getProductDetail(product: Product): ProductDetail {
           { label: "Fitting", value: "E27, 220–240V" },
           { label: "Bulb", value: "4W warm LED included" },
           { label: "Cable", value: "1.8m fabric cord, inline switch" },
-          { label: "Made", value: "Kathmandu, Nepal" },
+          { label: "Made", value: "Patan, Nepal" },
           { label: "SKU", value: sku },
         ],
       };
@@ -143,7 +157,6 @@ export function getProductDetail(product: Product): ProductDetail {
           { label: "Dye", value: "Garment-dyed, small batch" },
           { label: "Fit", value: "Boxy, true to size" },
           { label: "Care", value: "Wash cold inside out, dry flat" },
-          { label: "Made", value: "Kathmandu, Nepal" },
           { label: "SKU", value: sku },
         ],
       };
@@ -158,6 +171,7 @@ export type Article = {
   excerpt: string;
   img: string;
   date: string;
+  conceptImage?: boolean;
   body: { heading?: string; paragraphs: string[] }[];
 };
 
@@ -175,8 +189,8 @@ export const articles: Article[] = [
       {
         heading: "Give the thing, not the category",
         paragraphs: [
-          "A candle is a safe gift, which is exactly why a badly chosen one says nothing. The version that lands is specific: cedar rather than 'woodsmoke', one you have burned yourself, in a vessel they will keep on the shelf afterwards.",
-          "The same logic works for ceramics. A single well-thrown bowl says more than a set of six bought to fill a box, and it survives longer than anything wrapped in cellophane.",
+          "A candle is a safe gift, which is exactly why a badly chosen one says nothing. The version that lands is specific: cedar rather than 'woodsmoke', a scent you have tried and can recommend.",
+          "The same logic works for aesthetic bowls and premium candle jars. One carefully chosen piece says more than a set bought just to fill a box, and it is a gift they can keep in sight.",
         ],
       },
       {
@@ -189,7 +203,7 @@ export const articles: Article[] = [
       {
         heading: "If you truly do not know them",
         paragraphs: [
-          "Soap and candles are the two safest categories, and both are in the gift edit. If they have a home they care about, tableware. If they wear the same tee until it gives up, apparel.",
+          "Soap and candles are the two safest categories, and both are in the gift edit. If they have a home they care about, consider an aesthetic bowl or a premium candle jar. If they wear the same tee until it gives up, apparel.",
           "And if it is wrong: seven days, unworn or unburned, no questions asked.",
         ],
       },
@@ -203,26 +217,27 @@ export const articles: Article[] = [
     excerpt: journal.items[1].excerpt,
     img: journal.items[1].img,
     date: "4 December 2026",
+    conceptImage: true,
     body: [
       { paragraphs: [journal.items[1].excerpt] },
       {
         heading: "The first burn decides it",
         paragraphs: [
-          "Soy wax has a memory. Burn it for less than an hour on the first lighting and it will tunnel: a hole down the middle, wax wasted around the edge, forever. Give it two to three hours, until the melt pool reaches the rim, and it will behave for the rest of its life.",
-          "Wooden wicks need a little more patience than cotton. Trim the burnt tip to about 3mm before every burn and it will crackle properly instead of smoking.",
+          "On the first lighting, follow the candle's own care label and allow enough time for the wax to melt evenly across the surface. This can help prevent a tunnel forming down the middle.",
+          "Before each use, trim the wick as directed on the label. Different waxes, wicks and jars need different care, so check the instructions supplied with yours.",
         ],
       },
       {
         heading: "Keep it out of draughts",
         paragraphs: [
           "An open window or a ceiling fan will push the flame sideways, which burns one side faster and leaves a lopsided pool. A still corner is worth more than any accessory.",
-          "Never burn for more than four hours at a time. The vessel gets hotter than the wax can dissipate, and that is when glass jars crack.",
+          "Follow the candle's care guidance and never leave a lit candle unattended. Let the jar cool completely before handling it.",
         ],
       },
       {
         heading: "When the wax runs out",
         paragraphs: [
-          "Our vessels are stoneware, so they are worth keeping. Freeze the candle for an hour, prise the remaining wax out with a blunt knife, then wash with warm soapy water. Brush pots, pen cups, small planters.",
+          "If your candle jar is suitable for reuse, let it cool completely and follow its care guidance before cleaning or repurposing it. Do not assume every jar can be reused in the same way.",
         ],
       },
     ],
@@ -265,7 +280,7 @@ export function getArticle(slug: string) {
   return articles.find((a) => a.slug === slug);
 }
 
-export const lookbookShots: { img: string; caption: string; credit: string }[] = [
+export const lookbookShots: { img: string; caption: string; credit: string; conceptImage?: boolean }[] = [
   {
     img: "/images/model-a.jpg",
     caption: "Chapter 03 — Heritage",
@@ -277,14 +292,16 @@ export const lookbookShots: { img: string; caption: string; credit: string }[] =
     credit: "Heavyweight tees and retro shirting",
   },
   {
-    img: "/images/candle-trio.jpg",
+    img: "/images/glass-candle-trio.jpg",
     caption: "The gift table",
-    credit: "Candles, boxed and tied by hand",
+    credit: "Illustrative concept — candles and gift wrap",
+    conceptImage: true,
   },
   {
-    img: "/images/plates-brass.jpg",
-    caption: "Brass-rim plates",
-    credit: "Thrown and glazed in the workshop",
+    img: "/images/aesthetic-gift-bowls.jpg",
+    caption: "Aesthetic gift bowls",
+    credit: "Illustrative concept — a pair of bowls",
+    conceptImage: true,
   },
   {
     img: "/images/lamp-copper.jpg",
@@ -363,7 +380,7 @@ export const helpSections = [
   {
     id: "sizing",
     title: "Size guide",
-    body: "Apparel is cut boxy and true to size. If you are between sizes and want the dropped shoulder to sit as intended, take the larger one. Candles, ceramics, soaps and lights are one size — measurements are listed on each product page.",
+    body: "Apparel is cut boxy and true to size. If you are between sizes and want the dropped shoulder to sit as intended, take the larger one. Candles, bowls, candle jars, soaps and lights are offered as one size. For bowl or jar specifications, ask us before ordering.",
     table: {
       head: ["Size", "Chest", "Length", "Sleeve"],
       rows: [
@@ -384,7 +401,7 @@ export const helpSections = [
   {
     id: "contact",
     title: "Contact",
-    body: `Questions about a gift, a size or a bulk order: email ${brand.email} and you will get a reply within one working day. The studio is open Sunday to Friday, 10:00–18:00, in ${brand.address}.`,
+    body: `Questions about a gift, a size or a bulk order: email ${brand.email} and you will get a reply within one working day. The studio is open Sunday to Friday, 10:00–18:00, in ${brand.address}. Bowl and candle-jar images are illustrative concepts, not product photos; ask us to confirm availability, materials and care before ordering.`,
   },
 ];
 

@@ -15,17 +15,18 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Gift Heritage Nepal — Handmade gifts from Kathmandu",
+    default: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
     template: "%s",
   },
   description:
-    "Hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel. Made in Kathmandu, gift-wrapped by hand.",
+    "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped by hand.",
   applicationName: "Gift Heritage Nepal",
   keywords: [
     "gifts Nepal",
-    "handmade candles Kathmandu",
+    "handmade candles Bhaktapur",
     "soap bars",
-    "tableware",
+    "aesthetic bowls",
+    "premium candle jars",
     "apparel",
     "Gift Heritage Nepal",
   ],
@@ -33,16 +34,16 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Gift Heritage Nepal",
     url: SITE_URL,
-    title: "Gift Heritage Nepal — Handmade gifts from Kathmandu",
+    title: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
     description:
-      "Hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel. Made in Kathmandu.",
+      "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped in Bhaktapur.",
     locale: "en_GB",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gift Heritage Nepal — Handmade gifts from Kathmandu",
+    title: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
     description:
-      "Hand-poured candles, hand-thrown tableware, cold-process soaps, warm lighting and heavyweight apparel. Made in Kathmandu.",
+      "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped in Bhaktapur.",
   },
   robots: { index: true, follow: true },
 };

@@ -400,6 +400,7 @@ export function CheckoutForm() {
                 <span>
                   {product.name}
                   {line.size && line.size !== "One size" ? ` · ${line.size}` : ""} × {line.qty}
+                  {product.conceptImage && " · Illustrative concept"}
                 </span>
                 <span>
                   {formatPrice(

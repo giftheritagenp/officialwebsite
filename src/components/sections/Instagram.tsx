@@ -24,17 +24,28 @@ export function Instagram() {
         viewport={{ once: true, margin: "-40px" }}
       >
         {instagram.tiles.map((tile) => (
-          <motion.a key={tile.handle} href="https://instagram.com" target="_blank" rel="noopener noreferrer" className={styles.tile} variants={enterItem}>
+          <motion.a
+            key={tile.img}
+            href={tile.conceptImage ? undefined : "https://instagram.com"}
+            target={tile.conceptImage ? undefined : "_blank"}
+            rel={tile.conceptImage ? undefined : "noopener noreferrer"}
+            className={styles.tile}
+            variants={enterItem}
+          >
             <Image
               className={styles.img}
               src={tile.img}
-              alt={`Post by ${tile.handle}`}
+              alt={tile.conceptImage ? "Illustrative candle or candle-jar concept" : `Post by ${tile.handle}`}
               fill
               sizes="(max-width: 809px) 50vw, 17vw"
             />
-            <span className={styles.overlay}>
-              <span className={styles.handle}>{tile.handle}</span>
-            </span>
+            {tile.conceptImage ? (
+              <span className={styles.conceptBadge}>Illustrative concept</span>
+            ) : (
+              <span className={styles.overlay}>
+                <span className={styles.handle}>{tile.handle}</span>
+              </span>
+            )}
           </motion.a>
         ))}
       </motion.div>

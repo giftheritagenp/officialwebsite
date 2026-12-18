@@ -252,6 +252,22 @@
   margin: 0;
 }
 
+/* Always visible on concept images: captions below a tall image can be missed. */
+.imageBadge {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  padding: 7px 10px;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
 .specs {
   display: grid;
   gap: 0;

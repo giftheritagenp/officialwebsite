@@ -31,11 +31,12 @@ export function Categories() {
               <Image
                 className={styles.img}
                 src={cat.img}
-                alt={cat.title}
+                alt={cat.conceptImage ? `Illustrative concept for ${cat.title}` : cat.title}
                 fill
                 sizes="(max-width: 809px) 85vw, 33vw"
               />
               <span className={styles.shade} aria-hidden="true" />
+              {cat.conceptImage && <span className={styles.conceptBadge}>Illustrative concept</span>}
               <span className={styles.cardBody}>
                 <span className={styles.cardTitle}>{cat.title}</span>
                 <span className={styles.cardDesc}>{cat.desc}</span>

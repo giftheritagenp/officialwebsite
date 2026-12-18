@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import { cache } from "react";
 
 import { announcements as fallbackAnnouncements, type Product } from "@/data/home";
+import { getProduct, legacyProducts, parsePrice } from "@/data/site";
 
 /**
  * Read layer between the storefront and Payload. Every getter is wrapped so a
@@ -35,6 +36,10 @@ function relativeMediaUrl(url: string | null | undefined): string | null {
 export type SnippetBlock = { html: string; enabled: boolean };
 
 const EMPTY_SNIPPETS = { head: "", body: "", footer: "" };
+const OLD_CONCEPT_PHOTOS = [
+  "candle-cedar.jpg", "candle-rose.jpg", "candle-trio.jpg",
+  "bowl-terracotta.jpg", "bowl-stoneware.jpg", "plates-brass.jpg",
+];
 
 /** Raw code injection blocks, keyed by where they belong in the document. */
 export const getSnippets = cache(async () => {
@@ -62,7 +67,12 @@ export const getAnnouncements = cache(async () => {
       enabled: settings.announcementEnabled !== false,
       behaviour: (settings.announcementBehaviour ?? "slide") as "slide" | "marquee",
       speed: settings.announcementSpeed ?? 5,
-      items: list.docs.map((doc) => ({ message: doc.message, link: doc.link ?? null })),
+      items: list.docs.map((doc) => ({
+        message: doc.message === "Hand-poured in Kathmandu"
+          ? "Candles hand-poured in Bhaktapur"
+          : doc.message,
+        link: doc.link ?? null,
+      })),
     };
   }, {
     enabled: true,
@@ -110,9 +120,32 @@ export const getBestsellerProducts = cache(async (): Promise<Product[]> => {
           return relativeMediaUrl(image.sizes?.card?.url ?? image.url);
         })
         .filter((url: string | null | undefined): url is string => Boolean(url));
+      const slug = doc.meta?.slug ?? doc.sku;
+      const staticProduct = getProduct(slug);
+      const legacy = legacyProducts[slug];
+      const firstImage = doc.story?.gallery?.[0]?.image;
+      const firstFilename = firstImage && typeof firstImage === "object"
+        ? firstImage.filename
+        : undefined;
+      const usesOldPhoto = doc.story?.gallery?.some((item: { image?: unknown }) => {
+        const image = item.image as { filename?: string } | number | null | undefined;
+        return image && typeof image === "object" && OLD_CONCEPT_PHOTOS.includes(image.filename ?? "");
+      });
+      // Never render retired product media or demo names in the storefront,
+      // even before an older CMS has been re-seeded.
+      if (staticProduct?.conceptImage && (
+        (legacy && doc.title === legacy.title) || usesOldPhoto
+      )) {
+        return {
+          ...staticProduct,
+          price: `Rs ${(doc.pricing?.price ?? parsePrice(staticProduct.price)).toLocaleString("en-IN")}`,
+          featured: true,
+        } satisfies Product;
+      }
+
       const firstCollection = doc.collections?.[0];
       return {
-        slug: doc.meta?.slug ?? doc.sku,
+        slug,
         name: doc.title,
         category:
           firstCollection && typeof firstCollection === "object" ? firstCollection.title : "",
@@ -120,6 +153,10 @@ export const getBestsellerProducts = cache(async (): Promise<Product[]> => {
         img: gallery[0] ?? "/images/hero-still.jpg",
         imgHover: gallery[1] ?? gallery[0] ?? "/images/hero-still.jpg",
         featured: true,
+        conceptImage: Boolean(
+          staticProduct?.conceptImage &&
+          firstFilename === staticProduct.img.split("/").at(-1),
+        ),
       } satisfies Product;
     });
   }, []);

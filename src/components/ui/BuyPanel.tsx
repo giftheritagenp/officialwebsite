@@ -12,7 +12,7 @@ export function BuyPanel({ product, sizes }: { product: Product; sizes: string[]
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const { add } = useCart();
-  // one-size products (candles, ceramics, soaps, lighting) skip the picker
+  // one-size products (candles, bowls, jars, soaps, lighting) skip the picker
   const chosen = sized ? size : "One size";
 
   return (

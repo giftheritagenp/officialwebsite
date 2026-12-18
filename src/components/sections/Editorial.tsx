@@ -28,7 +28,7 @@ export function Editorial() {
               <Image
                 className={styles.img}
                 src={ed.img}
-                alt=""
+                alt={ed.conceptImage ? "Illustrative concept for the gift edit" : ""}
                 fill
                 sizes="(max-width: 809px) 100vw, 50vw"
               />
@@ -44,6 +44,7 @@ export function Editorial() {
                 transition={{ ...enter, duration: 0.8, delay: i * 0.1 }}
               />
             </div>
+            {ed.conceptImage && <span className={styles.conceptBadge}>Illustrative concept</span>}
             <div className={styles.body}>
               <motion.p className={`label-mono ${styles.eyebrow}`} variants={enterItem}>
                 {ed.eyebrow}
