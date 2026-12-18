@@ -54,8 +54,15 @@ candle, bowl and candle-jar images are illustrative concepts, not photographs
 of confirmed inventory or materials. Confirm specifications, dimensions and
 makers, and replace concepts with real product photos before publishing.
 
-Default admin account: `hello@giftheritagenepal.com` / `Heritage@2026` — change
-the password after the first login.
+For a newly seeded database, the default admin account is
+`hello.giftheritagenp@gmail.com` / `Heritage@2026` (or the value of
+`SEED_ADMIN_EMAIL` if set). Change the password after the first login.
+
+Existing CMS databases retain their saved admin login and Store settings when
+code defaults change. If upgrading one, update **Store settings → Support email**
+to `hello.giftheritagenp@gmail.com` in `/admin`. Update the admin user's login
+email separately under **Users** only if you intend to change how they sign in;
+no account is silently renamed by this code change.
 
 ## Seeing the admin (previews and local)
 
@@ -73,12 +80,14 @@ third-party cookies, and it needs HTTPS — leave it off locally.
 
 Two helpers when something looks wrong:
 
-- `/diag` — framing, protocol, cookie availability and a live login test.
+- `/diag` — framing, protocol, cookie availability and a login test using your current admin credentials.
 - `/admin-preview` — a captioned walkthrough of the admin screens.
 
 ## Ten-minute tour
 
-Open `/admin` and sign in with `hello@giftheritagenepal.com` / `Heritage@2026`.
+For a freshly seeded database, open `/admin` and sign in with
+`hello.giftheritagenp@gmail.com` / `Heritage@2026`. For an existing database,
+use its current admin credentials.
 
 1. **Home** — the KPIs, the 14-day revenue chart, Top products, recent orders,
    low stock. Every number is live from the database.

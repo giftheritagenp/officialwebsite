@@ -12,7 +12,7 @@ export const brand = {
   /** long form for the oversized footer wordmark */
   wordmarkLong: "GIFT HERITAGE",
   legal: "Gift Heritage Nepal Pvt. Ltd.",
-  email: "hello@giftheritagenepal.com",
+  email: "hello.giftheritagenp@gmail.com",
   instagramHandle: "@giftheritagenepal",
   instagramUrl: "https://www.instagram.com/giftheritagenepal/",
   hashtag: "#GiftHeritageNepal",

@@ -166,6 +166,12 @@ check("Help and About stay in the footer, without a dead Size guide link",
   JSON.stringify(footerHelp) === JSON.stringify(["/help", "/help#contact", "/help#shipping"]) &&
   Boolean(await page.$('footer nav[aria-label="Brand"] a[href="/about"]')),
   footerHelp.join(", "));
+const officialEmail = "hello.giftheritagenp@gmail.com";
+const footerContact = await page.$eval('footer nav[aria-label="Studio"] a[href^="mailto:"]',
+  (link) => ({ text: link.textContent?.trim(), href: link.getAttribute("href") }));
+check("footer displays the official email and opens a matching mailto link",
+  footerContact.text === officialEmail && footerContact.href === `mailto:${officialEmail}`,
+  JSON.stringify(footerContact));
 const footerInstagram = await page.$eval('footer nav[aria-label="Follow"] a', (link) => ({
   href: link.getAttribute("href"),
   target: link.getAttribute("target"),
@@ -182,6 +188,18 @@ const helpSections = await page.$$eval('main section[id]', (sections) =>
 check("Help page has Shipping & returns and Contact, no Size guide or table",
   JSON.stringify(helpSections) === JSON.stringify([["shipping", "Shipping & returns"], ["contact", "Contact"]]) &&
   (await page.$$("main table")).length === 0, JSON.stringify(helpSections));
+const helpContact = await page.$eval('main section[id="contact"]', (section) => section.textContent ?? "");
+check("Help contact copy includes the official email", helpContact.includes(officialEmail));
+await page.goto(`${BASE}/diag`, { waitUntil: "networkidle2" });
+const diagLogin = await page.evaluate(() => ({
+  email: document.querySelector('#diag-admin-email')?.value,
+  emailEditable: !document.querySelector('#diag-admin-email')?.readOnly,
+  passwordBlank: document.querySelector('#diag-admin-password')?.value === "",
+  submitDisabled: document.querySelector('form button[type="submit"]')?.disabled,
+}));
+check("diagnostics accepts existing admin credentials and defaults to the official address",
+  diagLogin.email === officialEmail && diagLogin.emailEditable &&
+  diagLogin.passwordBlank && diagLogin.submitDisabled);
 await page.goto(`${BASE}/shop/heritage-heavyweight-tee`, { waitUntil: "networkidle2" });
 const apparelHelp = await page.evaluate(() => ({
   sizeChoices: document.querySelectorAll('main [role="group"] button').length,
