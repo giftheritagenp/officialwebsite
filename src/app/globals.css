@@ -1,32 +1,6 @@
-@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap");
 @import "tailwindcss";
 
-/* ============================================================
-   Fonts — Mona Sans self-hosted (variable wdth/wght),
-   Switzer via Fontshare CDN, Geist Mono via next/font (layout).
-   ============================================================ */
-/* Mona Sans, instanced to the one width the design uses (wdth 75) with the
-   weight axis intact: 300 KB -> 90 KB after subsetting to the Latin set plus
-   the punctuation the copy actually needs. */
-@font-face {
-  font-family: "Mona Sans";
-  src: url("/fonts/MonaSans-wdth75.woff2") format("woff2");
-  font-weight: 200 900;
-  font-display: swap;
-}
-
-/* Metric-matched stand-in for the pre-swap frame. Mona Sans at wdth 75
-   renders the hero line 803px wide where Helvetica/Arial renders 1330px, so
-   the swap moved the headline and produced a 0.095 CLS. Scaling the fallback
-   by 60.4% keeps line lengths stable until the variable font arrives. */
-@font-face {
-  font-family: "Mona Sans Fallback";
-  src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans");
-  size-adjust: 60.4%;
-  ascent-override: 88%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
+/* Geist Mono is self-hosted by next/font in both root layouts. */
 
 /* ============================================================
    Design tokens (extracted from reference source CSS)
@@ -48,10 +22,11 @@
   --ink-statement: #0e0e0e7a;
   --ink-16: #0e0e0e29; /* ink @ 0.16 */
 
-  /* type families */
-  --font-mona: "Mona Sans", "Mona Sans Fallback", "Helvetica Neue", Arial, sans-serif;
-  --font-switzer: "Switzer", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), "SFMono-Regular", Menlo, monospace;
+  /* One self-hosted family for all storefront typography. Keep the legacy
+     display/body tokens as aliases so every component resolves to Geist Mono. */
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mona: var(--font-mono);
+  --font-switzer: var(--font-mono);
 
   /* motion tokens */
   --dur-fast: 150ms;
@@ -121,7 +96,7 @@ figure {
 body {
   background: var(--bone);
   color: var(--ink);
-  font-family: var(--font-switzer);
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: normal;
 }
@@ -162,11 +137,10 @@ main {
   padding-inline: var(--pad-x);
 }
 
-/* type presets — Mona Sans rendered at wdth 75 / wght 800 */
+/* Existing display preset, now rendered in Geist Mono throughout. */
 .mona {
-  font-family: var(--font-mona);
-  font-weight: 400;
-  font-variation-settings: "wdth" 75, "wght" 800;
+  font-family: var(--font-mono);
+  font-weight: 800;
   text-transform: uppercase;
 }
 
@@ -239,7 +213,7 @@ main {
   }
 }
 
-/* small uppercase switzer label (buttons / eyebrows) */
+/* small uppercase label (buttons / eyebrows) */
 .label-btn {
   font-family: var(--font-switzer);
   font-weight: 500;

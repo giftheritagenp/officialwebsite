@@ -238,9 +238,9 @@ support email.
 - Where it shows: an ink revenue card beside a rust-wash orders card, rust chart
   bars, rust/ink/surface/green status pills, a rust rule under the wordmark and
   under table headers, rust focus rings and tab underlines.
-- Type is admin-only: **Archivo** for body, labels, tables and the sidebar
-  (self-hosted from `public/fonts/archivo`, loaded only by the admin layout);
-  **Helvetica** for every heading. The storefront keeps Mona Sans and Switzer.
+- **Geist Mono** is self-hosted by `geist/font/mono` in both storefront and admin
+  root layouts. All body content, headings, labels, forms, navigation and
+  dashboard typography use this one family; no external font request is needed.
 - The sidebar is one flat column of twelve pill rows on a white rail: a 20px
   icon per row (CSS mask, so it takes the row's colour), 15px labels, 10px
   between rows and no group headers. The current page gets a pale success-green

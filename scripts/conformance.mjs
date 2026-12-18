@@ -3,7 +3,8 @@
  * audit/01-tokens.md, which were extracted from the reference site's own CSS.
  *
  * This is not a substitute for comparing screenshots: it only proves that the
- * numbers we did measure from the reference survived into the implementation.
+ * geometry we did measure from the reference survived. Typography intentionally
+ * uses the current site-wide Geist Mono rather than the reference's fonts.
  *
  * Usage: npm run conformance   (dev server on :3000)
  */
@@ -143,7 +144,7 @@ row("h1 font-size", (r) => r.h1, (w) => EXPECTED_H1(w));
 row("h2 font-size", (r) => r.h2, (w) => (w >= 1200 ? 64 : w >= 810 ? 48 : 36));
 row("h3 font-size", (r) => r.h3, (w) => (w >= 1200 ? 36 : w >= 810 ? 30 : 26));
 row("h1 line-height", (r) => r.h1LineHeight, () => 0.86, 0.01);
-row("h1 tracking (em)", (r) => (r.h1 && r.h1Tracking ? (parseFloat(r.h1Tracking) / r.h1).toFixed(3) : null),
+row("h1 tracking (em)", (r) => (r.h1 && r.h1Tracking ? Number((parseFloat(r.h1Tracking) / r.h1).toFixed(3)) : null),
     () => -0.01, 0.002);
 console.log("");
 row("wrap max-width", (r) => r.wrapMax, () => 1440);
@@ -178,8 +179,8 @@ const m1440 = results.find((r) => r.width === 1440);
 for (const [k, expected] of [
   ["bodyBg", "rgb(241, 239, 234)"],
   ["bodyColor", "rgb(14, 14, 14)"],
-  ["h1Family", "Mona Sans"],
-  ["h1Variation", '"wdth" 75, "wght" 800'],
+  ["h1Family", "GeistMono"],
+  ["h1Variation", "normal"],
 ]) {
   const actual = m1440[k];
   console.log(`${k.padEnd(16)} ${pad(actual, 28)} ${actual === expected ? "ok" : "MISMATCH ← " + expected}`);

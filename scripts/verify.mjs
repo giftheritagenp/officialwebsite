@@ -81,11 +81,15 @@ async function diagnose(page) {
       }
     }
 
-    const fonts = [
-      '800 100px "Mona Sans"',
-      '500 12px "Switzer"',
-      '400 12px "Geist Mono"',
-    ].map((f) => ({ font: f, loaded: document.fonts.check(f) }));
+    const geistFace = [...document.fonts].find((face) => face.family === "GeistMono");
+    const fonts = [{
+      font: "Geist Mono (body, headings, links)",
+      loaded: geistFace?.status === "loaded" &&
+        ["body", "main h1", "nav a", "footer a"].every((selector) => {
+          const el = document.querySelector(selector);
+          return el && getComputedStyle(el).fontFamily.startsWith("GeistMono");
+        }),
+    }];
 
     const h1 = document.querySelector("h1");
     const h1Box = h1 ? h1.getBoundingClientRect() : null;

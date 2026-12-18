@@ -108,7 +108,7 @@ export function Diag() {
   };
 
   return (
-    <main style={{ maxWidth: 860, margin: "0 auto", padding: "140px 24px 120px", fontFamily: "system-ui, sans-serif" }}>
+    <main style={{ maxWidth: 860, margin: "0 auto", padding: "140px 24px 120px", fontFamily: "var(--font-mono)" }}>
       <h1 style={{ fontSize: 34, margin: "0 0 8px", letterSpacing: "-0.02em" }}>Sign-in diagnostics</h1>
       <p style={{ margin: "0 0 28px", color: "#6b6862", lineHeight: 1.6 }}>
         This page reports what the browser is doing with cookies and the session. Open it in the same
