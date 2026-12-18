@@ -87,7 +87,9 @@ check("mobile menu opens on an inner page", !!menuOpen);
 const mobileLinks = await page.$$eval('[role="dialog"] a', (links) =>
   links.map((link) => link.getAttribute("href"))
 );
-check("mobile menu links to both catalogue views", mobileLinks.includes("/collection") && mobileLinks.includes("/occasions"));
+check("mobile menu has only the requested links", JSON.stringify(mobileLinks) ===
+  JSON.stringify(["/shop", "/collection", "/occasions", "/journal", "/help", "/bag"]),
+  mobileLinks.join(", "));
 
 const locked = await page.evaluate(() => getComputedStyle(document.body).overflow);
 check("background scroll locks", locked === "hidden", locked);
@@ -135,10 +137,26 @@ check("occasion filter works on click", (await page.$eval('main nav a[aria-curre
 
 await page.setViewport({ width: 1440, height: 900 });
 await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
-const desktopLinks = await page.$$eval('nav[aria-label="Primary"] ul a', (links) =>
-  links.filter((link) => getComputedStyle(link).display !== "none").map((link) => link.getAttribute("href"))
+const desktopLeft = await page.$$eval('nav[aria-label="Primary"] > ul:first-of-type a', (links) =>
+  links.map((link) => link.getAttribute("href"))
 );
-check("desktop navigation links to both catalogue views", desktopLinks.includes("/collection") && desktopLinks.includes("/occasions"));
+const desktopRight = await page.$$eval('nav[aria-label="Primary"] > ul:last-of-type a', (links) =>
+  links.map((link) => link.getAttribute("href"))
+);
+check("desktop header shows Shop, Collection, Occasions, Journal and Help on the left",
+  JSON.stringify(desktopLeft) === JSON.stringify(["/shop", "/collection", "/occasions", "/journal", "/help"]),
+  desktopLeft.join(", "));
+check("Bag is the only desktop header link on the right",
+  JSON.stringify(desktopRight) === JSON.stringify(["/bag"]), desktopRight.join(", "));
+const footerHelp = await page.$$eval('footer nav[aria-label="Help"] a', (links) =>
+  links.map((link) => link.getAttribute("href"))
+);
+check("Help and About remain in the footer",
+  footerHelp.includes("/help") &&
+  Boolean(await page.$('footer nav[aria-label="Brand"] a[href="/about"]')));
+await page.click('nav[aria-label="Primary"] > ul:first-of-type a[href="/help"]');
+await page.waitForFunction(() => location.pathname === "/help");
+check("moved Help link navigates to the Help page", new URL(page.url()).pathname === "/help");
 
 /* ---------- new arrivals editorial layout ---------- */
 for (const width of [1440, 360]) {

@@ -26,11 +26,6 @@ export const announcements = [
   "7-day returns, no questions",
 ];
 
-export const nav = {
-  left: ["Shop", "Collection", "Occasions", "Gifts", "Journal", "About"],
-  right: ["Help"],
-};
-
 export const hero = {
   eyebrow: "( Gift-wrapped in Bhaktapur )",
   title: "Crafted for Giving",

@@ -6,14 +6,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import styles from "./Header.module.css";
 import { announcements as fallbackAnnouncements, brand } from "@/data/home";
-import { navLinks, navLinksRight } from "@/data/site";
+import { navLinks } from "@/data/site";
 import { hoverSpring } from "@/lib/motion";
 import { MotionLink } from "@/lib/motionLink";
 import { useCart } from "@/lib/cart";
 
 /**
  * Fixed chrome: 32px announcement marquee + 56px nav (z-10, bone bg),
- * split nav — left links, centered wordmark, right links + bag.
+ * split nav — primary links left, centered wordmark, bag right.
  * Below 1024px: hamburger opens a full-screen menu panel.
  */
 export type HeaderAnnouncement = { message: string; link?: string | null };
@@ -148,25 +148,6 @@ export function Header({
         </Link>
 
         <ul className={styles.linksRight}>
-          {navLinksRight.map((item) => (
-            <li key={item.label}>
-              <MotionLink
-                href={item.href}
-                className={styles.navLink}
-                initial={false}
-                whileHover="hover"
-                transition={hoverSpring}
-              >
-                {item.label}
-                <motion.span
-                  className={styles.underline}
-                  variants={{ hover: { scaleX: 1 } }}
-                  style={{ originX: 0 }}
-                  transition={hoverSpring}
-                />
-              </MotionLink>
-            </li>
-          ))}
           <li>
             <Link href="/bag" className={cn(styles.navLink, styles.bag)}>
               Bag <span className={styles.bagCount}>({count})</span>
@@ -200,7 +181,7 @@ export function Header({
             transition={{ duration: 0.25, ease: [0, 0, 0.58, 1] }}
           >
             <ul className={styles.menuList}>
-              {[...navLinks, ...navLinksRight, { label: "Bag", href: "/bag" }].map((item, i) => (
+              {[...navLinks, { label: "Bag", href: "/bag" }].map((item, i) => (
                 <motion.li
                   key={item.label}
                   initial={{ opacity: 0, y: 16 }}
@@ -218,7 +199,7 @@ export function Header({
                 </motion.li>
               ))}
             </ul>
-            <p className={styles.menuFoot}>{brand.name} — garment-dyed streetwear</p>
+            <p className={styles.menuFoot}>{brand.name} — thoughtful gifts from Bhaktapur</p>
           </motion.div>
         )}
       </AnimatePresence>
