@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Image from "next/image";
 import styles from "./Hero.module.css";
 import { Button } from "@/components/ui/Button";
@@ -9,11 +10,14 @@ import { enter } from "@/lib/motion";
 
 /**
  * Hero — bone, min-height 620/600, full-viewport on desktop.
- * Mono eyebrow, full-width Mona headline (chars stagger in),
- * CTAs left, 4-column mono meta row at the bottom.
+ * Mono eyebrow, word-wrapped Mona headline (chars stagger in),
+ * supporting copy, CTAs left, 4-column mono meta row at the bottom.
  */
 export function Hero() {
-  const chars = hero.title.split("");
+  const words = hero.title.split(" ");
+  const offsets = words.map((_, index) =>
+    words.slice(0, index).reduce((count, word) => count + word.length + 1, 0),
+  );
 
   return (
     <section className={styles.hero} aria-label="Hero">
@@ -22,19 +26,28 @@ export function Hero() {
 
         <h1 className={`mona h1-hero ${styles.title}`} aria-label={hero.title}>
           <span className={styles.charRow} aria-hidden="true">
-            {chars.map((c, i) => (
-              <motion.span
-                key={i}
-                className={styles.char}
-                initial={{ opacity: 0, y: "0.35em" }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...enter, delay: 0.15 + i * 0.035 }}
-              >
-                {c === " " ? "\u00A0" : c}
-              </motion.span>
+            {words.map((word, wordIndex) => (
+              <Fragment key={wordIndex}>
+                {wordIndex > 0 && " "}
+                <span className={styles.word}>
+                  {Array.from(word).map((char, i) => (
+                    <motion.span
+                      key={i}
+                      className={styles.char}
+                      initial={{ opacity: 0, y: "0.35em" }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ ...enter, delay: 0.15 + (offsets[wordIndex] + i) * 0.035 }}
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                </span>
+              </Fragment>
             ))}
           </span>
         </h1>
+
+        <p className={styles.description}>{hero.description}</p>
 
         <div className={styles.actions}>
           <Button variant="primary" href="/shop">
