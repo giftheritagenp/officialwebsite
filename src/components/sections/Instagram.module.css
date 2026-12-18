@@ -46,20 +46,6 @@
   transform: scale(1.05);
 }
 
-.conceptBadge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 7px 10px;
-  background: var(--bone);
-  color: var(--ink);
-  font-family: var(--font-mono), monospace;
-  font-size: 10px;
-  line-height: 1.2;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
 .overlay {
   position: absolute;
   inset: 0;
@@ -145,10 +131,6 @@
   }
   .overlay {
     display: none; /* Links still open Instagram; the moving images stay clear. */
-  }
-  .conceptBadge {
-    padding: 6px 8px;
-    font-size: 9px;
   }
   .viewport:hover .track,
   .viewport:focus-within .track {

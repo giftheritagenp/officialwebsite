@@ -166,6 +166,14 @@ check("Help and About stay in the footer, without a dead Size guide link",
   JSON.stringify(footerHelp) === JSON.stringify(["/help", "/help#contact", "/help#shipping"]) &&
   Boolean(await page.$('footer nav[aria-label="Brand"] a[href="/about"]')),
   footerHelp.join(", "));
+const footerInstagram = await page.$eval('footer nav[aria-label="Follow"] a', (link) => ({
+  href: link.getAttribute("href"),
+  target: link.getAttribute("target"),
+  rel: link.getAttribute("rel"),
+}));
+check("footer Instagram link opens the brand profile",
+  footerInstagram.href === "https://www.instagram.com/giftheritagenepal/" &&
+  footerInstagram.target === "_blank" && footerInstagram.rel?.includes("noopener"));
 await page.click('footer nav[aria-label="Help"] a[href="/help"]');
 await page.waitForFunction(() => location.pathname === "/help");
 check("footer Help link still opens the Help page", new URL(page.url()).pathname === "/help");
@@ -582,10 +590,21 @@ for (const width of [1440, 360]) {
 }
 
 /* ---------- Instagram gallery: desktop grid, mobile image-only slider ---------- */
+const instagramUrl = "https://www.instagram.com/giftheritagenepal/";
 const instagramImages = [
-  "/images/rose-glass-candle.jpg", "/images/model-a.jpg", "/images/soap-rose.jpg",
-  "/images/premium-candle-jar.jpg", "/images/lamp-copper.jpg", "/images/product-chalk.jpg",
+  "/images/instagram/clean-gypsum-jar-candle.webp",
+  "/images/instagram/tulip-bouquet.webp",
+  "/images/instagram/fluted-stone-candle.webp",
+  "/images/instagram/cute-bowl-candle.webp",
+  "/images/instagram/concrete-rugged-jar-candle.webp",
+  "/images/instagram/concrete-gypsum-jar-candle.webp",
 ];
+const instagramAssets = await Promise.all(instagramImages.map(async (src) => {
+  const response = await fetch(`${BASE}${src}`);
+  await response.arrayBuffer();
+  return response.status === 200 && response.headers.get("content-type")?.includes("image/webp");
+}));
+check("all six uploaded Instagram WebP images are served", instagramAssets.every(Boolean));
 for (const width of [1440, 810, 809, 768, 390, 320]) {
   await page.setViewport({ width, height: 900 });
   await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
@@ -606,7 +625,7 @@ for (const width of [1440, 810, 809, 768, 390, 320]) {
     const tile = first.querySelector('[class*="tile"]');
     const tileRect = tile.getBoundingClientRect();
     const originalTiles = [...first.querySelectorAll('[class*="tile"]')];
-    const concepts = [...first.querySelectorAll('[class*="conceptBadge"]')];
+    const repeatedLinks = [...repeated.querySelectorAll('a[href]')];
     return {
       heading: section.querySelector("h2")?.textContent?.trim(),
       followHref: section.querySelector("header a")?.getAttribute("href"),
@@ -614,12 +633,13 @@ for (const width of [1440, 810, 809, 768, 390, 320]) {
       hashtag: section.querySelector('[class*="hashtag"]')?.textContent?.trim(),
       photos: photos(first),
       repeatedPhotos: photos(repeated),
-      originalAlts: [...first.querySelectorAll("img")].every((img) => Boolean(img.alt)),
+      originalAlts: [...first.querySelectorAll("img")]
+        .every((img) => img.alt.length > 20 && !img.alt.startsWith("Post by")),
       repeatedAltsEmpty: [...repeated.querySelectorAll("img")].every((img) => img.alt === ""),
       firstTwoLoaded: [...first.querySelectorAll("img")].slice(0, 2)
         .every((img) => img.complete && img.naturalWidth > 0),
       repeatedHiddenFromAT: repeated.getAttribute("aria-hidden") === "true" &&
-        [...repeated.querySelectorAll('a[href]')].every((link) => link.tabIndex === -1),
+        repeatedLinks.length === 6 && repeatedLinks.every((link) => link.tabIndex === -1),
       firstGroupDisplay: getComputedStyle(first).display,
       repeatedDisplay: getComputedStyle(repeated).display,
       viewportDisplay: getComputedStyle(viewport).display,
@@ -636,37 +656,27 @@ for (const width of [1440, 810, 809, 768, 390, 320]) {
       tileHeight: tileRect.height,
       tileTop: tileRect.top,
       secondTileTop: tile.nextElementSibling?.getBoundingClientRect().top,
-      conceptCount: concepts.length,
-      instagramLinksIntact: originalTiles.filter((tile) => !tile.querySelector('[class*="conceptBadge"]'))
-        .length === 4 && originalTiles.every((tile) => {
-          if (tile.querySelector('[class*="conceptBadge"]')) return !tile.hasAttribute("href");
-          return tile.getAttribute("href") === "https://instagram.com" &&
-            tile.getAttribute("target") === "_blank" &&
-            tile.getAttribute("rel")?.includes("noopener") &&
-            tile.getAttribute("rel")?.includes("noreferrer");
-        }),
-      conceptsLabeled: concepts.every((badge) => badge.textContent?.trim() === "Illustrative concept"),
-      conceptsFit: concepts.every((badge) => {
-        const image = badge.closest('[class*="tile"]').getBoundingClientRect();
-        const label = badge.getBoundingClientRect();
-        return label.left >= image.left && label.right <= image.right &&
-          label.top >= image.top && label.bottom <= image.bottom;
-      }),
+      instagramLinksIntact: originalTiles.length === 6 && originalTiles.every((tile) =>
+        tile.getAttribute("href") === "https://www.instagram.com/giftheritagenepal/" &&
+        tile.getAttribute("target") === "_blank" &&
+        tile.getAttribute("rel")?.includes("noopener") &&
+        tile.getAttribute("rel")?.includes("noreferrer") &&
+        tile.querySelector('[class*="handle"]')?.textContent?.trim() === "@giftheritagenepal"),
+      oldConceptBadgesGone: !first.querySelector('[class*="conceptBadge"]'),
       overlayDisplay: getComputedStyle(first.querySelector('[class*="overlay"]')).display,
       pageWidth: document.documentElement.scrollWidth,
     };
   });
-  check(`Instagram copy and six unique images stay intact at ${width}px`,
+  check(`Instagram shows six uploaded images linked to the profile at ${width}px`,
     gallery.heading === "Crafted, Gifted, Cherished." &&
-    gallery.followHref === "https://instagram.com" &&
+    gallery.followHref === instagramUrl &&
     gallery.copy === "Tag #GiftHeritageNepal to be featured." &&
     gallery.hashtag === "#GiftHeritageNepal" &&
     JSON.stringify(gallery.photos) === JSON.stringify(instagramImages) &&
     JSON.stringify(gallery.repeatedPhotos) === JSON.stringify(instagramImages) &&
     gallery.originalAlts && gallery.repeatedAltsEmpty && gallery.firstTwoLoaded &&
-    gallery.repeatedHiddenFromAT && gallery.conceptCount === 2 &&
-    gallery.conceptsLabeled && gallery.conceptsFit && gallery.instagramLinksIntact &&
-    gallery.pageWidth === width);
+    gallery.repeatedHiddenFromAT && gallery.oldConceptBadgesGone &&
+    gallery.instagramLinksIntact && gallery.pageWidth === width);
   if (width >= 810) {
     check(`Instagram stays a static, zero-gap desktop grid at ${width}px`,
       gallery.viewportDisplay === "grid" && gallery.desktopColumns === (width >= 1200 ? 6 : 3) &&
