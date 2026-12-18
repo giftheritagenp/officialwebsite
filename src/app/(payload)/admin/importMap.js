@@ -23,8 +23,10 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BrandIcon as BrandIcon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { BrandLogo as BrandLogo_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
+import { NavBadges as NavBadges_8bbe284b343d29b5a1f306213379dce6 } from '../../../components/admin/NavBadges'
+import { IframeNotice as IframeNotice_c73e7da4bb179c7e7d7b05a3ba0a5ed9 } from '../../../components/admin/IframeNotice'
+import { NavHome as NavHome_87b591596d21f57e5a57f95f7f1d62c4 } from '../../../components/admin/NavHome'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
-import { IframeNotice as IframeNotice_notice0001 } from '../../../components/admin/IframeNotice'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -54,7 +56,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/Brand#BrandIcon": BrandIcon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#BrandLogo": BrandLogo_81fda60f3e3709e861f40982a767707d,
+  "/components/admin/NavBadges#NavBadges": NavBadges_8bbe284b343d29b5a1f306213379dce6,
+  "/components/admin/IframeNotice#IframeNotice": IframeNotice_c73e7da4bb179c7e7d7b05a3ba0a5ed9,
+  "/components/admin/NavHome#NavHome": NavHome_87b591596d21f57e5a57f95f7f1d62c4,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
-  "/components/admin/IframeNotice#IframeNotice": IframeNotice_notice0001,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

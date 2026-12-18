@@ -212,14 +212,25 @@ support email.
   ink at 8/14/24% for hairlines.
 - Where it shows: an ink revenue card beside a rust-wash orders card, rust chart
   bars, rust/ink/surface/green status pills, a rust rule under the wordmark and
-  under table headers, surface sidebar against the bone page, rust focus rings
-  and tab underlines.
+  under table headers, a white sidebar rail against the bone page, rust focus
+  rings and tab underlines.
 - Type is admin-only: **Archivo** for body, labels, tables and the sidebar
   (self-hosted from `public/fonts/archivo`, loaded only by the admin layout);
   **Helvetica** for every heading. The storefront keeps Mona Sans and Switzer.
-- The sidebar carries the wordmark, uppercase group labels, 14px links and a
-  rust rule plus white pill on the current page. Stat cards, chart bars, status
-  pills, tabs, buttons and focus rings all draw from the same five colours.
+- The sidebar is one flat column of twelve pill rows on a white rail: a 20px
+  icon per row (CSS mask, so it takes the row's colour), 15px labels, 10px
+  between rows and no group headers. The current page gets a pale success-green
+  fill, a matching hairline and a 26px ink tab at its left edge. Counts ride on
+  the right of a row: `NavBadges` (`admin.components.afterNavLinks`) puts the
+  pending-order count on Orders and the out-of-stock count on Products, and
+  removes the badge when the count is zero. `NavHome`
+  (`admin.components.beforeNavLinks`) adds the Home row above the groups and
+  sets `aria-current` so the dashboard lights up like any other page.
+- Page rhythm: every list and every document opens 28px below the app header
+  and closes 28px under its last block (`--ghn-page-pad`), with the same left
+  gutter (`--gutter-h`) — Home, lists, documents and globals share one frame.
+  Stat cards, chart bars, status pills, tabs, buttons and focus rings all draw
+  from the same five colours.
 - Verified with `npm run qa:admin` — no horizontal overflow from 320px to 2560px
   across dashboard, product list, product edit, orders and code snippets.
 
