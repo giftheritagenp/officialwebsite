@@ -17,7 +17,7 @@ type Props = {
    * "grid" — the catalogue and Bestsellers cards (425px image).
    */
   variant?: "feature" | "arrival" | "grid";
-  /** Frames the card in a 1px ink rule on a white mat (homepage Bestsellers). */
+  /** Uses the shared slate border and white image mat on Bestsellers/catalogue cards. */
   framed?: boolean;
 };
 
