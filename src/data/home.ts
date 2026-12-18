@@ -15,8 +15,8 @@ export const brand = {
   email: "hello@giftheritagenepal.com",
   instagramHandle: "@giftheritagenepal",
   hashtag: "#GiftHeritageNepal",
-  city: "Kathmandu",
-  address: "Thamel, Kathmandu 44600, Nepal",
+  city: "Bhaktapur",
+  address: "Bhaktapur, Nepal",
 };
 
 export const announcements = [
@@ -29,7 +29,7 @@ export const announcements = [
 
 export const nav = {
   left: ["Shop", "Gifts", "Lookbook", "Journal", "About"],
-  right: ["Help", "Stockists"],
+  right: ["Help"],
 };
 
 export const hero = {
@@ -394,7 +394,7 @@ export const footer = {
     },
     {
       title: "Brand",
-      links: ["About", "Lookbook", "Journal", "Stockists"],
+      links: ["About", "Lookbook", "Journal"],
     },
     {
       title: "Help",
@@ -406,7 +406,7 @@ export const footer = {
     },
     {
       title: "Studio",
-      links: ["Thamel, Kathmandu 44600", "Nepal", "hello@giftheritagenepal.com"],
+      links: [brand.address, brand.email],
     },
   ],
   legal: ["Privacy", "Terms"],
