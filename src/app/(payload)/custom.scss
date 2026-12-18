@@ -135,30 +135,35 @@ h1,
 }
 
 /* ============================================================
-   Left sidebar
+   Left sidebar — pill rows, icon column, count badges
+   ------------------------------------------------------------
+   Each row is its own block on a white rail: the current page gets a tinted
+   fill, a hairline and a dark tab at the left edge. Group headers are hidden so
+   the column reads as one flat list of twelve targets, and every icon is a
+   mask-image so it inherits the row's colour.
    ============================================================ */
 
 .nav {
-  background: var(--ghn-surface);
-  border-right: 1px solid var(--ghn-ink-14);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.55);
+  background: var(--ghn-white);
+  border-right: 1px solid var(--ghn-ink-8);
+  box-shadow: none;
 }
 
 .nav__scroll {
-  padding: 6px 0 16px;
+  padding: 10px 0 18px;
 }
 
 .nav__wrap {
-  padding: 0 12px;
+  padding: 0 14px;
 }
 
 /* a quiet wordmark where a Shopify-style admin puts its store name */
 .nav__wrap::before {
   content: "Gift Heritage" / "";
   display: block;
-  padding: 18px 10px 12px;
-  margin-bottom: 8px;
-  border-bottom: 2px solid var(--ghn-rust);
+  padding: 12px 8px 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--ghn-ink-8);
   font-family: var(--font-helvetica);
   font-size: 16px;
   font-weight: 700;
@@ -167,73 +172,61 @@ h1,
   color: var(--ghn-ink);
 }
 
-/* groups read as sections, not a run-on list */
+/* one flat list: no section headers, no rules between groups */
 .nav-group {
-  padding-bottom: 12px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--ghn-ink-8);
-}
-
-.nav-group:last-of-type {
+  padding-bottom: 0;
+  margin-bottom: 0;
   border-bottom: 0;
 }
 
 .nav-group__toggle {
-  padding: 16px 10px 10px;
-}
-
-.nav-group__indicator .icon,
-.nav-group__indicator svg {
-  stroke: var(--ghn-rust);
-}
-
-.nav-group__label {
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  /* the storefront's AA-safe grey for muted text on surface (~4.8:1) */
-  color: var(--ghn-muted-on-surface);
-}
-
-.nav-group__indicator .icon,
-.nav-group__indicator svg {
-  stroke: var(--ghn-muted);
-  width: 14px;
-  height: 14px;
+  display: none;
 }
 
 .nav-group__content {
   display: grid;
-  gap: 6px;
-  padding-bottom: 4px;
+  gap: 10px;
+  padding-bottom: 0;
 }
 
-/* 14px menu type, up from Payload's 12px */
+/* 15px menu type, up from Payload's 12px */
 .nav__link {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 14px;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 15px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.005em;
-  color: #3a3733;
+  color: var(--ghn-ink-soft);
   transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
+/* the icon column: 20px masks, so a row's colour drives its icon */
+.nav__link::before {
+  content: "";
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--ghn-nav-icon) center / 20px 20px no-repeat;
+  mask: var(--ghn-nav-icon) center / 20px 20px no-repeat;
+  opacity: 0.9;
+}
+
 .nav__link-label {
+  flex: 1 1 auto;
   letter-spacing: inherit;
   font-size: inherit;
 }
 
 .nav__link:hover,
 .nav__link:focus-visible {
-  background: var(--ghn-white);
+  background: var(--ghn-surface);
   color: var(--ghn-ink);
 }
 
@@ -241,13 +234,26 @@ h1,
   color: var(--ghn-rust);
 }
 
-/* the current page is rendered without an href */
+/* the current page: tinted pill, hairline, dark tab at the left edge */
 .nav__link:not([href]),
 .nav__link[aria-current="page"] {
-  background: var(--ghn-white);
+  background: color-mix(in srgb, var(--ghn-success) 12%, var(--ghn-white));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ghn-success) 28%, var(--ghn-white));
   color: var(--ghn-ink);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--ghn-rust), 0 1px 2px rgba(14, 14, 14, 0.06);
+}
+
+.nav__link:not([href])::after,
+.nav__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 26px;
+  transform: translateY(-50%);
+  border-radius: 0 4px 4px 0;
+  background: var(--ghn-ink);
 }
 
 .nav__link:not([href]) .nav__link-label,
@@ -255,10 +261,89 @@ h1,
   color: var(--ghn-ink);
 }
 
+/* count badge, filled by NavBadges after the counts come back */
+.nav__link-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--ghn-white);
+  box-shadow: inset 0 0 0 1px var(--ghn-line-strong);
+  font-family: var(--font-archivo);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ghn-ink);
+}
+
+.nav__link[aria-current="page"] .nav__link-badge,
+.nav__link:not([href]) .nav__link-badge {
+  background: color-mix(in srgb, var(--ghn-success) 16%, var(--ghn-white));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ghn-success) 34%, var(--ghn-white));
+}
+
+/* Home sits above the groups but in the same rhythm */
+.ghn-nav-home {
+  margin-bottom: 10px;
+}
+
+/* ---- icons, one per row ------------------------------------- */
+.nav__link#nav-orders {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M6 8h12l1 12H5z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></svg>");
+}
+
+.nav__link#nav-products {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 4.4v9.2L12 21l-8-4.4V7.4z'/><path d='M4 7.4l8 4.4 8-4.4M12 11.8V21'/></svg>");
+}
+
+.nav__link#nav-product-collections {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3L3.5 7.6 12 12.2l8.5-4.6z'/><path d='M3.5 12.6L12 17.2l8.5-4.6'/></svg>");
+}
+
+.nav__link#nav-occasions {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='5.5' width='17' height='15' rx='2'/><path d='M8 3v5M16 3v5M3.5 10.5h17'/></svg>");
+}
+
+.nav__link#nav-payment-proofs {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6'/></svg>");
+}
+
+.nav__link#nav-discounts {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M20.5 4.5v6L10.5 20.5 3.5 13.5 13.5 3.5h7z'/><circle cx='16.5' cy='7.5' r='1.2'/></svg>");
+}
+
+.nav__link#nav-announcements {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 10v4l11 4.5V5.5z'/><path d='M8 14.5V19'/></svg>");
+}
+
+.nav__link[id="nav-global-code-snippets"] {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M9.5 8L5.5 12l4 4M14.5 8l4 4-4 4'/></svg>");
+}
+
+.nav__link[id="nav-global-store-settings"] {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 8h17M3.5 16h17'/><path d='M9 5.5v5M15 13.5v5'/></svg>");
+}
+
+.nav__link#nav-media {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='5' width='17' height='14' rx='2'/><path d='M3.5 16l5-4.5 4 3.5 3-2.5 5 4'/><circle cx='9' cy='9.5' r='1.3'/></svg>");
+}
+
+.nav__link#nav-users {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M15.5 20v-1.2a3.8 3.8 0 0 0-3.8-3.8H7.3a3.8 3.8 0 0 0-3.8 3.8V20'/><circle cx='9.5' cy='7.6' r='3.4'/><path d='M20.5 20v-1.2a3.8 3.8 0 0 0-2.9-3.7'/></svg>");
+}
+
+.nav__link.ghn-nav-home {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z'/></svg>");
+}
+
 .nav__controls {
   margin-top: 12px;
   padding: 12px 12px 0;
-  border-top: 1px solid var(--ghn-ink-14);
+  border-top: 1px solid var(--ghn-ink-8);
 }
 
 .nav__log-out {
@@ -266,9 +351,9 @@ h1,
   align-items: center;
   justify-content: flex-start;
   width: 100%;
-  min-height: 38px;
+  min-height: 42px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--ghn-muted);
   transition: background 140ms ease, color 140ms ease;
 }
@@ -277,6 +362,51 @@ h1,
 .nav__log-out:focus-visible {
   background: var(--ghn-rust-wash);
   color: var(--ghn-rust);
+}
+
+/* ============================================================
+   Page rhythm — one frame for every list and every document
+   ------------------------------------------------------------
+   Payload leaves list screens flush against the app header and documents 8px
+   down, then tails documents with 60 + 40 + 40px of stacked padding. Every
+   screen behind every menu row now opens and closes on the same measurement:
+   28px above the page head, 28px under the last block.
+   ============================================================ */
+
+:root {
+  --ghn-page-pad: 28px;
+}
+
+/* list screens */
+.list-header {
+  /* 23px, not 28: the h1 inside carries a 5px line-box offset, so this lands
+     the visible title on the same 28px line as a document's title */
+  padding-top: calc(var(--ghn-page-pad) - 5px);
+}
+
+.collection-list__wrap {
+  padding-bottom: var(--ghn-page-pad);
+}
+
+/* documents and globals: 28px below the app header, same as the lists */
+.doc-header {
+  margin-top: calc(var(--ghn-page-pad) - 2px);
+}
+
+/* and a single 28px tail, not three stacked ones */
+.document-fields .gutter,
+.document-fields,
+.document-fields__main {
+  padding-bottom: 0;
+}
+
+.collection-edit__main {
+  padding-bottom: var(--ghn-page-pad);
+}
+
+/* the breadcrumb strip keeps its footing on both kinds of screen */
+.app-header__controls-wrapper {
+  align-items: center;
 }
 
 /* ============================================================

@@ -42,6 +42,10 @@ export default buildConfig({
       },
       // warn when the admin is embedded: third-party cookie blocking breaks sign-in
       beforeLogin: ["/components/admin/IframeNotice#IframeNotice"],
+      // sidebar: "Home" row above the groups, count badges on the rows that
+      // need a decision
+      beforeNavLinks: ["/components/admin/NavHome#NavHome"],
+      afterNavLinks: ["/components/admin/NavBadges#NavBadges"],
       graphics: {
         Logo: "/components/admin/Brand#BrandLogo",
         Icon: "/components/admin/Brand#BrandIcon",

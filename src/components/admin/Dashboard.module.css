@@ -4,7 +4,9 @@
 .page {
   max-width: 1600px;
   margin-inline: auto;
-  padding: clamp(20px, 3vw, 40px);
+  /* the same frame every other screen uses: 28px above and below, on Payload's
+     own gutter so the Home column lines up with the lists */
+  padding: var(--ghn-page-pad, 28px) var(--gutter-h, 60px);
   display: grid;
   gap: clamp(20px, 2.4vw, 32px);
   font-family: var(--font-sans, system-ui);
