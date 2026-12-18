@@ -75,10 +75,11 @@
 }
 
 html[data-theme="light"] {
-  --theme-bg: #f6f4ef;
+  /* pure white canvas; contrast comes from hairlines, bone bands and the type */
+  --theme-bg: var(--ghn-white);
   --theme-input-bg: var(--ghn-white);
   --theme-elevation-0: var(--ghn-white);
-  --theme-elevation-50: #faf9f6;
+  --theme-elevation-50: var(--ghn-white);
   --theme-elevation-100: var(--ghn-bone);
   --theme-elevation-150: var(--ghn-surface);
   --theme-elevation-200: #d5cfc3;
@@ -86,7 +87,7 @@ html[data-theme="light"] {
   --theme-elevation-500: var(--ghn-muted);
   --theme-elevation-600: #55524d;
   --theme-elevation-700: #33312d;
-  --theme-text: #12110f;
+  --theme-text: var(--ghn-ink);
 }
 
 /* ============================================================
@@ -145,7 +146,7 @@ h1,
 
 .nav {
   background: var(--ghn-white);
-  border-right: 1px solid var(--ghn-ink-8);
+  border-right: 1px solid var(--ghn-ink-14);
   box-shadow: none;
 }
 
@@ -414,12 +415,12 @@ h1,
    ============================================================ */
 
 .app-header {
-  background: var(--ghn-bone);
+  background: var(--ghn-white);
   border-bottom: 1px solid var(--ghn-ink-14);
 }
 
 .app-header__bg {
-  background: var(--ghn-bone);
+  background: var(--ghn-white);
 }
 
 .app-header::after {
@@ -845,7 +846,23 @@ button:focus-visible,
 .field-type input,
 .field-type .rs__control {
   border-radius: 6px;
+  border-color: var(--ghn-line);
   font-family: var(--font-archivo);
+  color: var(--ghn-ink);
+}
+
+.field-type input::placeholder,
+.field-type textarea::placeholder,
+.search-bar input::placeholder {
+  color: var(--ghn-muted);
+  opacity: 1;
+}
+
+/* Payload's search box was a white sheet on the old bone page */
+.search-bar {
+  background: var(--ghn-white);
+  border: 1px solid var(--ghn-line);
+  border-radius: 10px;
 }
 
 .field-type .field-label,
@@ -870,18 +887,19 @@ button:focus-visible,
    ============================================================ */
 
 .login {
-  background: var(--ghn-bone);
+  background: var(--ghn-white);
 }
 
 /* Payload's card has no padding of its own; give it a white sheet, a rust
    hairline along the top and room for the fields. */
+/* on a white canvas the card needs a defined edge and a real lift */
 .login .template-minimal__wrap {
   background: var(--ghn-white);
-  border: 1px solid var(--ghn-ink-14);
+  border: 1px solid var(--ghn-line);
   border-top: 3px solid var(--ghn-rust);
   border-radius: 12px;
   padding: 32px 32px 28px;
-  box-shadow: 0 22px 44px -32px rgba(14, 14, 14, 0.5);
+  box-shadow: 0 30px 60px -28px rgba(14, 14, 14, 0.35);
 }
 
 .login .login__form {

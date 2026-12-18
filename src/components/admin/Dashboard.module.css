@@ -100,7 +100,7 @@
 }
 
 .statCard {
-  border: 1px solid var(--theme-elevation-150);
+  border: 1px solid var(--ghn-line, #cfcabf);
   border-top: 3px solid var(--card-accent, var(--ghn-rust, #c8431c));
   border-radius: 10px;
   background: var(--theme-elevation-0);
@@ -141,13 +141,13 @@
 .stats > .statCard:nth-child(3) {
   --card-accent: var(--ghn-success, #1f6b43);
   background: var(--ghn-white, #ffffff);
-  border-color: var(--ghn-surface, #e4e1da);
+  border-color: var(--ghn-line, #cfcabf);
 }
 
 .stats > .statCard:nth-child(4) {
   --card-accent: var(--ghn-surface, #e4e1da);
   background: var(--ghn-bone, #f1efea);
-  border-color: var(--ghn-surface, #e4e1da);
+  border-color: var(--ghn-line, #cfcabf);
 }
 
 .statLabel {
@@ -189,7 +189,7 @@
 }
 
 .panel {
-  border: 1px solid var(--theme-elevation-150);
+  border: 1px solid var(--ghn-line, #cfcabf);
   border-radius: 10px;
   background: var(--theme-elevation-0);
   padding: 20px 22px;
@@ -197,7 +197,7 @@
 
 .panelHead {
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--theme-elevation-150);
+  border-bottom: 1px solid var(--ghn-line, #cfcabf);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
