@@ -358,7 +358,7 @@ export const journal = {
 
 export const instagram = {
   label: "( @giftheritagenepal )",
-  title: "Worn, lit, given",
+  title: "Crafted, Gifted, Cherished.",
   copy: "Tag #GiftHeritageNepal to be featured.",
   cta: "Follow on Instagram",
   tiles: [
