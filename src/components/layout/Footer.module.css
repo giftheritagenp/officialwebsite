@@ -60,6 +60,10 @@
 }
 
 .legalRow {
+  /* The oversized wordmark's glyphs rise above its line box. Keep the legal
+     links above that later anchor so they remain clickable at every width. */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;

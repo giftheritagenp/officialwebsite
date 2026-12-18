@@ -213,6 +213,29 @@ for (const [slug, heading, required, excluded] of [
     policy.contact === `mailto:${officialEmail}`);
 }
 
+// The giant footer wordmark overhangs its line box; test real clicks rather
+// than just hrefs so it cannot cover Privacy or Terms on narrow screens.
+for (const width of [320, 390, 600, 810, 1440]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/legal/terms`, { waitUntil: "networkidle2" });
+  const legalLinks = await page.$$eval('footer ul[class*="legal"] a', (links) =>
+    links.map((link) => [link.textContent?.trim(), link.getAttribute("href")]));
+  await page.click('footer a[href="/legal/privacy"]');
+  await page.waitForFunction(() => location.pathname === "/legal/privacy");
+  const privacyTitle = await page.$eval("main h1", (heading) => heading.textContent?.trim());
+  await page.click('footer a[href="/legal/terms"]');
+  await page.waitForFunction(() => location.pathname === "/legal/terms");
+  const termsTitle = await page.$eval("main h1", (heading) => heading.textContent?.trim());
+  check(`Footer Privacy and Terms links open the respective policies at ${width}px`,
+    JSON.stringify(legalLinks) === JSON.stringify([
+      ["Privacy", "/legal/privacy"], ["Terms", "/legal/terms"],
+    ]) && privacyTitle === "Privacy policy" && termsTitle === "Terms & conditions");
+  await page.click('footer a[class*="wordmark"]');
+  await page.waitForFunction(() => location.pathname === "/");
+  check(`Footer wordmark still links home at ${width}px`, new URL(page.url()).pathname === "/");
+}
+await page.setViewport({ width: 1440, height: 900 });
+
 await page.goto(`${BASE}/contact`, { waitUntil: "networkidle2" });
 const contactForm = await page.$eval("main form", (form) => ({
   action: form.getAttribute("action"),
