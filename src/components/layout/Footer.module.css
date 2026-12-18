@@ -102,12 +102,12 @@
   width: 100%;
 }
 
-/* Geist Mono is wider than the previous display font. Size the wordmark so
-   its natural width fills the footer without clipping on desktop or phone. */
+/* Mona Sans at wdth 75: the wordmark measures 4.2236x its font-size, so
+   102 / 4.2236 fills the footer without clipping on desktop or phone. */
 .wordmark {
   display: block;
   width: 100%;
-  font-size: 13.5cqw;
+  font-size: 24.15cqw;
   line-height: 0.78;
   /* the wordmark is 102% of the container by design: one line that bleeds,
      rather than wrapping onto two */

@@ -14,7 +14,7 @@ const SHOTS = [
   {
     src: "/admin-preview/00-sign-in.jpg",
     title: "Sign in",
-    copy: "A single white card on bone, with a rust hairline across the top. This is a historical screenshot; the live admin now uses Geist Mono.",
+    copy: "A single white card on bone, with a rust hairline across the top. This is a historical screenshot; the live admin now uses Geist Mono for body text and Helvetica for headings.",
   },
   {
     src: "/admin-preview/02-products.jpg",
@@ -56,8 +56,8 @@ export default function AdminPreviewPage() {
         <h1 className={styles.title}>Inside the admin</h1>
         <p className={styles.lead}>
           Selected historical snapshots of the Payload CMS — showing the admin design, not
-          current product details or typography. The live admin uses Geist Mono throughout.
-          For the current catalogue, open it at{" "}
+          current product details or typography. The live admin uses Geist Mono for body text
+          and Helvetica for headings. For the current catalogue, open it at{" "}
           <code className={styles.code}>/admin</code> in its own browser tab; embedded previews
           cannot keep the session cookie.
         </p>

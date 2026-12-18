@@ -3,8 +3,8 @@
  * audit/01-tokens.md, which were extracted from the reference site's own CSS.
  *
  * This is not a substitute for comparing screenshots: it only proves that the
- * geometry we did measure from the reference survived. Typography intentionally
- * uses the current site-wide Geist Mono rather than the reference's fonts.
+ * geometry we did measure from the reference survived. Headings use the
+ * original Mona Sans display face; body copy remains Geist Mono.
  *
  * Usage: npm run conformance   (dev server on :3000)
  */
@@ -112,6 +112,7 @@ for (const width of WIDTHS) {
       headerH: header ? Math.round(header.getBoundingClientRect().height) : null,
       bodyBg: body.backgroundColor,
       bodyColor: body.color,
+      bodyFamily: body.fontFamily.split(",")[0].replace(/"/g, ""),
     };
   });
 
@@ -179,8 +180,9 @@ const m1440 = results.find((r) => r.width === 1440);
 for (const [k, expected] of [
   ["bodyBg", "rgb(241, 239, 234)"],
   ["bodyColor", "rgb(14, 14, 14)"],
-  ["h1Family", "GeistMono"],
-  ["h1Variation", "normal"],
+  ["bodyFamily", "GeistMono"],
+  ["h1Family", "Mona Sans"],
+  ["h1Variation", '"wdth" 75, "wght" 800'],
 ]) {
   const actual = m1440[k];
   console.log(`${k.padEnd(16)} ${pad(actual, 28)} ${actual === expected ? "ok" : "MISMATCH ← " + expected}`);

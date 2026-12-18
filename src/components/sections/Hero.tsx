@@ -9,7 +9,7 @@ import { enter } from "@/lib/motion";
 
 /**
  * Hero — full-bleed photograph, min-height 620/600, full-viewport on desktop.
- * Geist Mono headline stays visible by default over the softly veiled photo;
+ * Mona Sans headline stays visible by default over the softly veiled photo;
  * supporting copy, CTAs left, 4-column mono meta row at the bottom.
  */
 export function Hero() {

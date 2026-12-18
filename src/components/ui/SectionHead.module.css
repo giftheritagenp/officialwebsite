@@ -24,7 +24,7 @@
 /* Bestsellers and New arrivals only — the rest of the headings stay at the
    shared .mona weight. */
 .title[data-bold="true"] {
-  font-weight: 900;
+  font-variation-settings: "wdth" 75, "wght" 900;
 }
 
 .cta {

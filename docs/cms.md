@@ -239,8 +239,10 @@ support email.
   bars, rust/ink/surface/green status pills, a rust rule under the wordmark and
   under table headers, rust focus rings and tab underlines.
 - **Geist Mono** is self-hosted by `geist/font/mono` in both storefront and admin
-  root layouts. All body content, headings, labels, forms, navigation and
-  dashboard typography use this one family; no external font request is needed.
+  root layouts for body copy, labels, forms, navigation and controls. Headings
+  retain their original type: self-hosted condensed **Mona Sans** on the
+  storefront and **Helvetica** in the admin. Neither layout needs an external
+  font request.
 - The sidebar is one flat column of twelve pill rows on a white rail: a 20px
   icon per row (CSS mask, so it takes the row's colour), 15px labels, 10px
   between rows and no group headers. The current page gets a pale success-green

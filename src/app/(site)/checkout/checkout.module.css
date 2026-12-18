@@ -534,7 +534,7 @@
 .successTitle {
   margin: 0;
   font-family: var(--font-mona), var(--font-switzer);
-  font-weight: 800;
+  font-variation-settings: "wdth" 75, "wght" 800;
   font-size: clamp(36px, 6vw, 64px);
   line-height: 0.9;
   text-transform: uppercase;
