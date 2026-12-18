@@ -181,6 +181,42 @@ const desktopLinks = await page.$$eval('nav[aria-label="Primary"] ul a', (links)
 );
 check("desktop navigation links to both catalogue views", desktopLinks.includes("/collection") && desktopLinks.includes("/occasions"));
 
+/* ---------- gifting call to action ---------- */
+await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const giftingCTA = await page.$eval("section#gifting", (section) => ({
+  title: section.querySelector("h2")?.textContent?.trim(),
+  description: section.querySelector('p[class*="lede"]')?.textContent?.trim(),
+  link: section.querySelector("a")?.getAttribute("href"),
+  button: section.querySelector("a")?.textContent?.trim(),
+}));
+check("gifting CTA describes the business without a drop or waitlist",
+  /thoughtful gift/i.test(giftingCTA.title ?? "") &&
+  /selected aesthetic bowls and premium candle jars/i.test(giftingCTA.description ?? "") &&
+  /Bhaktapur/i.test(giftingCTA.description ?? "") &&
+  !/300 made|restock|waitlist|next release/i.test(JSON.stringify(giftingCTA)));
+check("gifting CTA links to the gift edit",
+  giftingCTA.link === "/shop?filter=gift" && /gift edit/i.test(giftingCTA.button ?? ""),
+  giftingCTA.link ?? "missing link");
+check("footer's thoughtful gifting link reaches the CTA",
+  await page.$eval('footer a[href="/#gifting"]', (link) =>
+    Boolean(document.getElementById(link.hash.slice(1)))));
+await page.goto(`${BASE}/shop?filter=gift`, { waitUntil: "networkidle2" });
+const giftDestination = await page.evaluate(() => ({
+  heading: document.querySelector("main h1")?.textContent?.trim(),
+  selected: [...document.querySelectorAll('main a[aria-current="page"]')].map(
+    (link) => link.textContent?.trim(),
+  ),
+  count: document.querySelectorAll('main article[data-variant="grid"]').length,
+}));
+check("gift edit shows filtered products", giftDestination.heading === "Gift edit" &&
+  giftDestination.selected.includes("Gift edit") && !giftDestination.selected.includes("All") &&
+  giftDestination.count > 0,
+  `${giftDestination.count} products`);
+await page.goto(`${BASE}/shop?drop=core-batch`, { waitUntil: "networkidle2" });
+check("old release URL now shows the real gift edit",
+  (await page.$eval("main h1", (heading) => heading.textContent?.trim())) === "Gift edit" &&
+  (await page.$$eval('main article[data-variant="grid"]', (cards) => cards.length)) === giftDestination.count);
+
 /* ---------- link integrity ---------- */
 const internal = new Set();
 for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {

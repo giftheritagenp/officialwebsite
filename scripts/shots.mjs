@@ -22,7 +22,7 @@ const NAMES = [
   "reviews",
   "journal",
   "instagram",
-  "next-drop",
+  "gifting-cta",
   "newsletter",
   "footer",
 ];

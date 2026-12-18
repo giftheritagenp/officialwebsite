@@ -39,14 +39,15 @@
   max-width: 44ch;
 }
 
-.numeral {
+.monogram {
   position: absolute;
   right: -0.04em;
   top: 50%;
-  transform: translateY(-50%);
-  font-size: clamp(180px, 30vw, 460px);
+  translate: 0 -50%;
+  font-size: clamp(160px, 26vw, 380px);
   line-height: 0.8;
-  color: color-mix(in srgb, var(--bone) 14%, transparent);
+  /* The dark watermark stays behind, rather than lowering white text contrast. */
+  color: color-mix(in srgb, var(--ink) 13%, transparent);
   pointer-events: none;
   user-select: none;
 }
@@ -67,8 +68,7 @@
   .lede {
     font-size: 13px;
   }
-  .numeral {
-    font-size: 200px;
-    opacity: 0.9;
+  .monogram {
+    font-size: 160px;
   }
 }
