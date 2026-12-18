@@ -102,13 +102,12 @@
   width: 100%;
 }
 
-/* Measured from the face: "GIFT HERITAGE" renders 4.2236x its font-size wide,
-   so 102 / 4.2236 makes it span 102% of the footer at every width instead of
-   approximating with clamp(). Re-measure if the wordmark text changes. */
+/* Geist Mono is wider than the previous display font. Size the wordmark so
+   its natural width fills the footer without clipping on desktop or phone. */
 .wordmark {
   display: block;
   width: 100%;
-  font-size: 24.15cqw;
+  font-size: 13.5cqw;
   line-height: 0.78;
   /* the wordmark is 102% of the container by design: one line that bleeds,
      rather than wrapping onto two */
