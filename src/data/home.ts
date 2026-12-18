@@ -209,6 +209,13 @@ export const bestsellers: Product[] = [
   },
 ];
 
+/** Five-card homepage edit. Reuse a listed gift set rather than inventing stock
+ * or moving it in the catalogue (which would change existing product SKUs). */
+export const newArrivalShowcase: Product[] = [
+  ...newArrivals,
+  ...bestsellers.filter((product) => product.slug === "soap-gift-trio"),
+];
+
 export const categories: { slug: string; title: string; desc: string; img: string; conceptImage?: boolean }[] = [
   {
     slug: "candles",

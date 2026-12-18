@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
 import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
-import { brand } from "@/data/home";
+import { brand, newArrivalShowcase } from "@/data/home";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -26,7 +26,10 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
 
   let products = allProducts;
   if (category) products = products.filter((p) => productCategorySlug(p) === category);
-  if (filter === "new") products = products.filter((p) => p.featured);
+  if (filter === "new") {
+    const arrivalSlugs = new Set(newArrivalShowcase.map((product) => product.slug));
+    products = products.filter((product) => arrivalSlugs.has(product.slug));
+  }
   if (isGiftEdit) products = products.filter((p) => p.gift);
 
   return (

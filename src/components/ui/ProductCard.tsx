@@ -12,23 +12,28 @@ type Props = {
   className?: string;
   priority?: boolean;
   /**
-   * "feature" — the tall two-up cards in New arrivals (fixed 976/640/460).
-   * "grid"    — the 340px catalogue cards in Bestsellers (425px image).
-   * Both heights come from the reference component map.
+   * "feature" — the large New arrivals editorial image with overlaid details.
+   * "arrival" — the four smaller New arrivals cards with compact details.
+   * "grid" — the catalogue and Bestsellers cards (425px image).
    */
-  variant?: "feature" | "grid";
+  variant?: "feature" | "arrival" | "grid";
   /** Frames the card in a 1px ink rule on a white mat (homepage Bestsellers). */
   framed?: boolean;
 };
 
 /**
- * Product card: 2:3 image with hover cross-fade to worn shot,
- * title / category / price row, sliding "Quick add" bar over the image bottom.
+ * Product card: image with hover cross-fade, product details, and a sliding
+ * "Quick add" bar. The editorial feature places its details over the image.
  */
 export function ProductCard({ product, className, priority, variant = "grid", framed }: Props) {
   const { add } = useCart();
   const href = `/shop/${product.slug}`;
   const size = product.category === "Apparel" ? "M" : "One size";
+  const imageSizes = variant === "feature"
+    ? "(max-width: 1023px) calc(100vw - 32px), (max-width: 1439px) 50vw, 688px"
+    : variant === "arrival"
+      ? "(max-width: 1023px) 50vw, (max-width: 1439px) 25vw, 336px"
+      : "(max-width: 809px) 80vw, 33vw";
 
   return (
     <article
@@ -40,13 +45,17 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
       {/* the quick-add button cannot live inside the card link, so both sit in
           a positioned wrapper that clips the slide */}
       <div className={styles.mediaWrap}>
-        <MotionLink href={href} className={styles.media} aria-label={product.name}>
+        <MotionLink
+          href={href}
+          className={styles.media}
+          aria-label={variant === "feature" ? undefined : product.name}
+        >
           <Image
             className={styles.img}
             src={product.img}
             alt={product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
             fill
-            sizes="(max-width: 809px) 80vw, 33vw"
+            sizes={imageSizes}
             priority={priority}
           />
           <Image
@@ -55,8 +64,15 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
             alt=""
             aria-hidden="true"
             fill
-            sizes="(max-width: 809px) 80vw, 33vw"
+            sizes={imageSizes}
           />
+          {variant === "feature" && (
+            <div className={styles.featureCopy}>
+              {product.featured && <span className={styles.featureEyebrow}>( Featured )</span>}
+              <h3 className={styles.featureName}>{product.name}</h3>
+              <span className={styles.featurePrice}>{product.price}</span>
+            </div>
+          )}
         </MotionLink>
         {product.conceptImage && (
           <span className={styles.conceptBadge}>Illustrative concept</span>
@@ -70,16 +86,18 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
           <span className={styles.barLabel}>Quick add +</span>
         </button>
       </div>
-      {product.featured && <span className={styles.badge}>Featured</span>}
-      <div className={styles.info}>
-        <MotionLink href={href} className={styles.name}>
-          {product.name}
-        </MotionLink>
-        <span className={styles.infoMeta}>
-          <span className={styles.meta}>{product.category}</span>
-          <span className={styles.price}>{product.price}</span>
-        </span>
-      </div>
+      {variant !== "feature" && product.featured && <span className={styles.badge}>Featured</span>}
+      {variant !== "feature" && (
+        <div className={styles.info}>
+          <MotionLink href={href} className={styles.name}>
+            {product.name}
+          </MotionLink>
+          <span className={styles.infoMeta}>
+            <span className={styles.meta}>{product.category}</span>
+            <span className={styles.price}>{product.price}</span>
+          </span>
+        </div>
+      )}
     </article>
   );
 }
