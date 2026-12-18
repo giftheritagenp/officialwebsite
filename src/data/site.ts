@@ -299,7 +299,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: "Help",
     links: [
       { label: "Help & FAQ", href: "/help" },
-      { label: "Contact", href: "/help#contact" },
+      { label: "Contact", href: "/contact" },
       { label: "Shipping & returns", href: "/help#shipping" },
     ],
   },
@@ -321,23 +321,55 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   },
 ];
 
-export const legalPages: Record<string, { title: string; updated: string; body: string[] }> = {
+type LegalPage = {
+  title: string;
+  updated: string;
+  intro: string;
+  sections: { title: string; text: string }[];
+  contactPrompt: string;
+};
+
+/** Separate, concise policies for the working storefront (not demo placeholders). */
+export const legalPages: Record<string, LegalPage> = {
   privacy: {
-    title: "Privacy",
+    title: "Privacy policy",
     updated: "18 December 2026",
-    body: [
-      "Your bag is kept in your browser's local storage. Checkout details are submitted only when you place an order.",
-      "No analytics, advertising or third-party tracking scripts are loaded. The only requests the page makes are for its own fonts, images and scripts.",
-      "If this were the live shop, this page would describe what Gift Heritage Nepal Pvt. Ltd. collects, why, how long it is kept, and how to ask for a copy or deletion. It would name a data protection contact and set out your rights under Nepal's Privacy Act.",
+    intro: `At ${brand.name}, we use your details to care for your order and answer your questions — nothing more.`,
+    sections: [
+      {
+        title: "What we collect",
+        text: "At checkout we collect your name, email, optional phone number, delivery address, order details and payment choice. Bank-transfer orders also include the receipt you upload. Your bag stays in your browser until checkout. If you write to us, we receive the name, email, subject and message you provide.",
+      },
+      {
+        title: "How we use it",
+        text: "We use these details to process orders, check transfers, arrange delivery and respond to enquiries. We share delivery information with couriers when needed. FormSubmit handles contact messages and may retain them for up to 30 days. We do not sell your information or use enquiries for marketing.",
+      },
+      {
+        title: "Keeping your details",
+        text: "We keep order and support details only as long as needed to provide service, resolve issues and meet record-keeping obligations. Payment receipts are stored privately. You can clear your bag from your browser at any time.",
+      },
     ],
+    contactPrompt: "To request access, correction or deletion of your information, email",
   },
   terms: {
-    title: "Terms",
-    updated: "12 December 2026",
-    body: [
-      "This is a demonstration storefront built to show a design, not a shop. Nothing can be bought here, no payment is taken, and no order is formed by using it.",
-      "Product names, prices and statistics are placeholders for the demo. If this were the live shop, this page would carry the terms of sale: pricing and VAT, delivery and risk, cancellation and returns, liability, and the governing law of Nepal.",
+    title: "Terms & conditions",
+    updated: "18 December 2026",
+    intro: `These terms apply when you shop with ${brand.legal} in Nepal.`,
+    sections: [
+      {
+        title: "Products & orders",
+        text: "Prices are in Nepalese rupees; your total is shown before you place an order. Orders are subject to availability; we will contact you if an item cannot be supplied. Some candle, bowl and jar images are illustrative concepts, not exact product photos — ask us to confirm the item, materials and care if you are unsure.",
+      },
+      {
+        title: "Payment & delivery",
+        text: "Pay by cash on delivery or bank transfer using the checkout QR. For transfers, upload a receipt; we check payment before dispatch. Delivery is Rs 150, or free when the product value is over Rs 5,000 before discounts. Delivery times are estimates and may vary by location.",
+      },
+      {
+        title: "Returns & problems",
+        text: "Contact us within seven days of delivery to arrange a return. Items should be unused, with clothing unworn and sealed goods unopened, in their original condition. If something arrives damaged or incorrect, tell us promptly so we can make it right. Your rights under Nepalese law remain unchanged.",
+      },
     ],
+    contactPrompt: "For order or policy questions, email",
   },
 };
 
@@ -345,7 +377,7 @@ export const helpSections = [
   {
     id: "shipping",
     title: "Shipping & returns",
-    body: "Delivery inside Kathmandu Valley is free on orders over Rs 5,000, otherwise Rs 150, dispatched within two working days. Rest of Nepal is Rs 350 by courier, three to five days. International shipping is quoted at checkout. Returns are open for seven days — unworn, unburned, unopened, no questions asked.",
+    body: "Delivery within Nepal is Rs 150, or free when the product value is over Rs 5,000. We aim to dispatch within two working days; courier times vary by location. Ask us about destinations outside Nepal before ordering. Contact us within seven days of delivery to return unused items, with clothing unworn and sealed goods unopened, in their original condition.",
   },
   {
     id: "contact",

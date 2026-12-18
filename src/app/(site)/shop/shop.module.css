@@ -1,0 +1,8 @@
+/* Phone-only Shop adjustment: the 425px photo made each 560–578px catalogue
+   card too tall. A 225px photo brings the total card height down ~35% without
+   touching its details, other catalogue routes or desktop/tablet cards. */
+@media (max-width: 599.98px) {
+  .mobileCards article[data-variant="grid"] a[class*="media"] {
+    height: 225px;
+  }
+}

@@ -2,8 +2,8 @@
 /**
  * End-to-end commerce check against a running server:
  *   product page → add to bag → checkout → discount applied → order placed.
- * Also asserts the order is readable through the CMS API (i.e. it shows up in
- * admin → Orders) with the discount deducted from the total.
+ * Also checks the checkout response's saved-order totals and verifies that
+ * the public CMS API cannot read customer orders or create unvalidated ones.
  *
  * Usage: node scripts/qa-commerce.mjs [baseUrl]
  */
@@ -79,26 +79,38 @@ const beforeTotal = await page.evaluate(() => {
   return dd?.textContent ?? "";
 });
 
+const checkoutRequest = page.waitForResponse(
+  (response) => response.url().endsWith("/api/checkout") && response.request().method() === "POST",
+  { timeout: 30000 },
+);
 await page.click('button[type="submit"]');
+const checkoutResponse = await checkoutRequest;
+const placed = await checkoutResponse.json();
 await page.waitForFunction(() => /order placed/i.test(document.body.innerText), { timeout: 30000 });
 const confirmation = await page.evaluate(() => document.querySelector("main")?.innerText ?? "");
 const orderNumber = confirmation.match(/GHN-[A-Z0-9]+/)?.[0] ?? "";
-ok("order confirmation rendered", Boolean(orderNumber), orderNumber);
+ok("order confirmation rendered from a saved checkout", Boolean(orderNumber) &&
+  checkoutResponse.status() === 200 && placed.ok && placed.orderNumber === orderNumber,
+  orderNumber);
 
-// 3. the order exists in the CMS with the discount deducted
-const orders = await fetch(`${base}/api/orders?limit=50&sort=-createdAt`).then((r) => r.json());
-const order = orders.docs?.find((doc) => doc.orderNumber === orderNumber);
-ok("order is readable from the CMS (admin → Orders)", Boolean(order));
-if (order) {
-  const expected = order.subtotal - order.discountAmount + order.shipping;
-  ok("discount deducted from total", order.total === expected, `${order.subtotal} − ${order.discountAmount} + ${order.shipping} = ${order.total}`);
-  ok("discount code stored on the order", order.discountCode === "WELCOME10", order.discountCode);
-  ok("checkout total matches summary", beforeTotal.includes(order.total.toLocaleString("en-IN")), `${beforeTotal} vs Rs ${order.total}`);
-  ok("order starts as pending", order.status === "pending", order.status);
-  ok("payment method stored", order.paymentMethod === "online", String(order.paymentMethod));
-  ok("receipt linked to the order", Boolean(order.paymentProof), String(order.paymentProof));
-  ok("payment starts unverified", order.paymentVerified === false, String(order.paymentVerified));
-}
+// 3. private customer records must stay in staff-only CMS endpoints. Checkout
+// returns the numbers only after the validated order is successfully saved.
+ok("discount deducted from total", placed.discount > 0 &&
+  placed.total === placed.subtotal - placed.discount + placed.shipping,
+  `${placed.subtotal} − ${placed.discount} + ${placed.shipping} = ${placed.total}`);
+ok("checkout total matches summary",
+  beforeTotal.includes(placed.total.toLocaleString("en-IN")), `${beforeTotal} vs Rs ${placed.total}`);
+ok("online payment selected", placed.paymentMethod === "online");
+const publicOrders = await fetch(`${base}/api/orders?limit=1`);
+ok("anonymous visitors cannot read customer orders", publicOrders.status === 403,
+  `HTTP ${publicOrders.status}`);
+const publicCreate = await fetch(`${base}/api/orders`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: "{}",
+});
+ok("anonymous visitors cannot bypass checkout to create orders", publicCreate.status === 403,
+  `HTTP ${publicCreate.status}`);
 
 // 4. delivery charge rules and cash on delivery, straight against the API
 const api = (body) =>

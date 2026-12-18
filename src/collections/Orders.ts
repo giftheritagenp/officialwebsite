@@ -10,9 +10,11 @@ export const Orders: CollectionConfig = {
     description: "Every order placed from the storefront, newest first.",
   },
   access: {
-    read: () => true,
-    // the storefront creates orders; only signed-in staff can edit them
-    create: () => true,
+    // Orders contain customer contact and address details. The public REST API
+    // must not expose them or accept unvalidated orders. Checkout writes through
+    // the trusted server-side Local API after validating prices and customer data.
+    read: ({ req }) => Boolean(req.user),
+    create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
   },

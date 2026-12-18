@@ -276,15 +276,16 @@ it survived four visual passes.
 
 | route | contents |
 |---|---|
-| `/` | homepage with product and editorial sections |
-| `/shop` | 16 products, category + "new in" + gift filters — `?category=`, `?filter=new`, `?filter=gift` |
-| `/collection` | the same product cards, filterable by collection via `?category=` |
+| `/` | homepage with product, category, marquee and gifting sections |
+| `/shop` | 16 products, category + "new in" + gift filters — `?category=`, `?filter=new`, `?filter=gift`; phone-only cards about 35% shorter |
+| `/collection` | the original framed product cards, filterable by collection via `?category=` |
 | `/occasions` | the same product cards, filterable by gifting edit via `?occasion=` |
 | `/shop/[slug]` | 16 product pages: gallery, size picker, specs, related |
 | `/journal`, `/journal/[slug]` | index + 3 articles |
 | `/about` | brand story and studio details |
-| `/help` | shipping & returns and contact — deep-linked by the footer; no size guide |
-| `/legal/privacy`, `/legal/terms` | prerendered legal pages |
+| `/help` | shipping & returns and contact details; links to the separate contact form; no size guide |
+| `/contact` | native FormSubmit contact form, plus direct-email fallback; recipient must activate FormSubmit once |
+| `/legal/privacy`, `/legal/terms` | separate, concise privacy and shopping terms pages |
 | `/bag` | cart contents, quantity controls, subtotal, shipping threshold |
 | `404` | branded, with routes back into the catalogue |
 
@@ -297,6 +298,9 @@ it survived four visual passes.
   count, free-shipping threshold. Server snapshot is empty, so nothing mismatches
   on hydration — the first attempt used context + an effect and tripped
   `react-hooks/set-state-in-effect`.
+- **Customer orders stay private**: anonymous Payload REST requests cannot read
+  or create orders (403). The validated checkout route still saves orders through
+  the server-side Local API; payment proofs remain staff-only.
 - **Product cards link to their product**, and the quick-add bar is now a real
   button. It could not stay inside the card link (button inside anchor is
   invalid), so card and button share a positioned wrapper that clips the slide.
@@ -383,9 +387,9 @@ visuals are illustrative concepts, not confirmed product photographs.
   process ("Made by hand"), reviews (Nepali names and cities), journal
   (3 new articles), Instagram, gifting CTA, footer, about, help,
   legal and 404.
-- **Help**: delivery and returns rewritten for Kathmandu Valley (free over
-  Rs 5,000, Rs 150 otherwise; Rs 350 elsewhere in Nepal), size guide reframed
-  as apparel-only since candles, bowls and jars are one size.
+- **Help**: delivery and returns now reflect checkout's actual rate (free over
+  Rs 5,000, Rs 150 otherwise within Nepal); the contact overview links to the
+  separate form. Apparel sizing remains on the product page.
 
 ### Structure this forced
 

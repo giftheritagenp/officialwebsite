@@ -17,7 +17,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const page = legalPages[slug];
   return page
-    ? { title: `${page.title} — ${brand.name}` }
+    ? { title: `${page.title} — ${brand.name}`, description: page.intro }
     : { title: `Not found — ${brand.name}` };
 }
 
@@ -35,9 +35,16 @@ export default async function LegalPage({
       <PageHead label={`( Updated ${page.updated} )`} title={page.title} />
       <div className={styles.articleBody}>
         <div className={styles.prose}>
-          {page.body.map((p) => (
-            <p key={p.slice(0, 24)}>{p}</p>
+          <p>{page.intro}</p>
+          {page.sections.map((section) => (
+            <section key={section.title} className={styles.legalSection}>
+              <h2>{section.title}</h2>
+              <p>{section.text}</p>
+            </section>
           ))}
+          <p className={styles.legalContact}>
+            {page.contactPrompt} <a href={`mailto:${brand.email}`}>{brand.email}</a>.
+          </p>
         </div>
       </div>
     </div>

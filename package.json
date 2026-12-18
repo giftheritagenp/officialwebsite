@@ -15,6 +15,7 @@
     "conformance": "node scripts/conformance.mjs",
     "qa": "node scripts/qa.mjs",
     "qa:flows": "node scripts/qa-flows.mjs",
+    "qa:contact": "node scripts/qa-contact.mjs",
     "cms:verify": "node scripts/cms-verify.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
     "qa:admin": "node scripts/admin-shots.mjs"
