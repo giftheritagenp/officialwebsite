@@ -6,6 +6,7 @@
  *   product cards: framed Shop/Collection cards; Bestsellers desktop parity and mobile editorial grid
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
  *   coming soon: two category URLs, exact strip imagery, leftward loop, reduced motion
+ *   Instagram: desktop image grid, mobile looping slider, pause and reduced-motion swipe
  *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
@@ -579,6 +580,178 @@ for (const width of [1440, 360]) {
       : arrivals.feature.bottom < a.top),
     JSON.stringify({ feature: arrivals.feature, small: arrivals.small }));
 }
+
+/* ---------- Instagram gallery: desktop grid, mobile image-only slider ---------- */
+const instagramImages = [
+  "/images/rose-glass-candle.jpg", "/images/model-a.jpg", "/images/soap-rose.jpg",
+  "/images/premium-candle-jar.jpg", "/images/lamp-copper.jpg", "/images/product-chalk.jpg",
+];
+for (const width of [1440, 810, 809, 768, 390, 320]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+  await page.$eval('section[aria-label="Instagram"]', (section) =>
+    section.scrollIntoView({ block: "center" }));
+  await page.mouse.move(width - 4, 120); // keep the pointer outside the slider
+  await wait(850);
+  const gallery = await page.$eval('section[aria-label="Instagram"]', (section) => {
+    const viewport = section.querySelector('[class*="viewport"]');
+    const track = viewport.querySelector('[class*="track"]');
+    const groups = [...track.querySelectorAll('[class*="group"]')];
+    const first = groups[0];
+    const repeated = groups[1];
+    const photos = (group) => [...group.querySelectorAll("img")].map((img) => {
+      const url = new URL(img.getAttribute("src"), location.href);
+      return url.searchParams.get("url") ?? url.pathname;
+    });
+    const tile = first.querySelector('[class*="tile"]');
+    const tileRect = tile.getBoundingClientRect();
+    const originalTiles = [...first.querySelectorAll('[class*="tile"]')];
+    const concepts = [...first.querySelectorAll('[class*="conceptBadge"]')];
+    return {
+      heading: section.querySelector("h2")?.textContent?.trim(),
+      followHref: section.querySelector("header a")?.getAttribute("href"),
+      copy: section.querySelector('[class*="copy"]')?.textContent?.trim(),
+      hashtag: section.querySelector('[class*="hashtag"]')?.textContent?.trim(),
+      photos: photos(first),
+      repeatedPhotos: photos(repeated),
+      originalAlts: [...first.querySelectorAll("img")].every((img) => Boolean(img.alt)),
+      repeatedAltsEmpty: [...repeated.querySelectorAll("img")].every((img) => img.alt === ""),
+      firstTwoLoaded: [...first.querySelectorAll("img")].slice(0, 2)
+        .every((img) => img.complete && img.naturalWidth > 0),
+      repeatedHiddenFromAT: repeated.getAttribute("aria-hidden") === "true" &&
+        [...repeated.querySelectorAll('a[href]')].every((link) => link.tabIndex === -1),
+      firstGroupDisplay: getComputedStyle(first).display,
+      repeatedDisplay: getComputedStyle(repeated).display,
+      viewportDisplay: getComputedStyle(viewport).display,
+      viewportRole: viewport.getAttribute("role"),
+      viewportTabIndex: viewport.getAttribute("tabindex"),
+      desktopColumns: getComputedStyle(viewport).display === "grid"
+        ? getComputedStyle(viewport).gridTemplateColumns.split(" ").length : 0,
+      groupGap: getComputedStyle(first).gap,
+      groupWidths: groups.map((group) => group.getBoundingClientRect().width),
+      trackWidth: track.getBoundingClientRect().width,
+      animationName: getComputedStyle(track).animationName,
+      animationDuration: getComputedStyle(track).animationDuration,
+      tileWidth: tileRect.width,
+      tileHeight: tileRect.height,
+      tileTop: tileRect.top,
+      secondTileTop: tile.nextElementSibling?.getBoundingClientRect().top,
+      conceptCount: concepts.length,
+      instagramLinksIntact: originalTiles.filter((tile) => !tile.querySelector('[class*="conceptBadge"]'))
+        .length === 4 && originalTiles.every((tile) => {
+          if (tile.querySelector('[class*="conceptBadge"]')) return !tile.hasAttribute("href");
+          return tile.getAttribute("href") === "https://instagram.com" &&
+            tile.getAttribute("target") === "_blank" &&
+            tile.getAttribute("rel")?.includes("noopener") &&
+            tile.getAttribute("rel")?.includes("noreferrer");
+        }),
+      conceptsLabeled: concepts.every((badge) => badge.textContent?.trim() === "Illustrative concept"),
+      conceptsFit: concepts.every((badge) => {
+        const image = badge.closest('[class*="tile"]').getBoundingClientRect();
+        const label = badge.getBoundingClientRect();
+        return label.left >= image.left && label.right <= image.right &&
+          label.top >= image.top && label.bottom <= image.bottom;
+      }),
+      overlayDisplay: getComputedStyle(first.querySelector('[class*="overlay"]')).display,
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  });
+  check(`Instagram copy and six unique images stay intact at ${width}px`,
+    gallery.heading === "Crafted, Gifted, Cherished." &&
+    gallery.followHref === "https://instagram.com" &&
+    gallery.copy === "Tag #GiftHeritageNepal to be featured." &&
+    gallery.hashtag === "#GiftHeritageNepal" &&
+    JSON.stringify(gallery.photos) === JSON.stringify(instagramImages) &&
+    JSON.stringify(gallery.repeatedPhotos) === JSON.stringify(instagramImages) &&
+    gallery.originalAlts && gallery.repeatedAltsEmpty && gallery.firstTwoLoaded &&
+    gallery.repeatedHiddenFromAT && gallery.conceptCount === 2 &&
+    gallery.conceptsLabeled && gallery.conceptsFit && gallery.instagramLinksIntact &&
+    gallery.pageWidth === width);
+  if (width >= 810) {
+    check(`Instagram stays a static, zero-gap desktop grid at ${width}px`,
+      gallery.viewportDisplay === "grid" && gallery.desktopColumns === (width >= 1200 ? 6 : 3) &&
+      gallery.firstGroupDisplay === "contents" && gallery.repeatedDisplay === "none" &&
+      gallery.viewportRole === null && gallery.viewportTabIndex === null &&
+      gallery.animationName === "none" &&
+      Math.abs(gallery.tileHeight - (width >= 1200 ? 300 : 338)) < 1);
+  } else {
+    check(`Instagram images form a seamless mobile slider at ${width}px`,
+      gallery.viewportDisplay === "block" && gallery.viewportRole === "region" &&
+      gallery.viewportTabIndex === "0" && gallery.firstGroupDisplay === "flex" &&
+      gallery.repeatedDisplay === "flex" && gallery.groupGap === "12px" &&
+      gallery.groupWidths.length === 2 &&
+      Math.abs(gallery.groupWidths[0] - gallery.groupWidths[1]) < 1 &&
+      Math.abs(gallery.trackWidth - 2 * gallery.groupWidths[0]) < 2 &&
+      gallery.groupWidths[0] > width &&
+      Math.abs(gallery.tileWidth - Math.max(220, Math.min(width * 0.72, 320))) < 1 &&
+      Math.abs(gallery.tileWidth - gallery.tileHeight) < 1 &&
+      Math.abs(gallery.tileTop - gallery.secondTileTop) < 1 &&
+      gallery.animationName !== "none" && gallery.animationDuration === "36s" &&
+      gallery.overlayDisplay === "none",
+      `tiles=${gallery.photos.length}, tile=${Math.round(gallery.tileWidth)}px, groups=${gallery.groupWidths.map(Math.round).join("/")}px`);
+  }
+}
+await page.setViewport({ width: 390, height: 900 });
+await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+await page.$eval('section[aria-label="Instagram"]', (section) =>
+  section.scrollIntoView({ block: "center" }));
+await page.mouse.move(380, 120);
+await wait(550);
+const instagramPosition = () => page.$eval('section[aria-label="Instagram"]', (section) => ({
+  x: section.querySelector('[class*="track"]').getBoundingClientRect().left,
+  groupWidth: section.querySelector('[class*="group"]').getBoundingClientRect().width,
+  headingY: section.querySelector("h2").getBoundingClientRect().top,
+  hashtagY: section.querySelector('[class*="hashtag"]').getBoundingClientRect().top,
+}));
+const instagramStart = await instagramPosition();
+await wait(550);
+const instagramEnd = await instagramPosition();
+const instagramTravel = ((instagramStart.x - instagramEnd.x) % instagramStart.groupWidth +
+  instagramStart.groupWidth) % instagramStart.groupWidth;
+check("only Instagram photos slide right to left on mobile",
+  instagramTravel > 8 && instagramTravel < 90 &&
+  Math.abs(instagramStart.headingY - instagramEnd.headingY) < 1 &&
+  Math.abs(instagramStart.hashtagY - instagramEnd.hashtagY) < 1,
+  `${Math.round(instagramTravel)}px, heading/hashtag fixed`);
+await page.hover('section[aria-label="Instagram"] [class*="viewport"]');
+await wait(100);
+const instagramHoveredX = (await instagramPosition()).x;
+await wait(250);
+check("hover pauses the Instagram photo slider",
+  Math.abs((await instagramPosition()).x - instagramHoveredX) < 1);
+await page.mouse.move(380, 120);
+await page.focus('section[aria-label="Instagram"] [class*="viewport"]');
+await wait(100);
+const instagramFocusedX = (await instagramPosition()).x;
+await wait(250);
+check("keyboard focus pauses the Instagram photo slider",
+  Math.abs((await instagramPosition()).x - instagramFocusedX) < 1 &&
+  await page.$eval('section[aria-label="Instagram"] [class*="track"]',
+    (track) => getComputedStyle(track).animationPlayState) === "paused");
+
+const instagramReducedPage = await browser.newPage();
+await instagramReducedPage.setViewport({ width: 390, height: 900 });
+await instagramReducedPage.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+await instagramReducedPage.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const reducedInstagram = await instagramReducedPage.$eval(
+  'section[aria-label="Instagram"] [class*="viewport"]', (viewport) => ({
+    animation: getComputedStyle(viewport.querySelector('[class*="track"]')).animationName,
+    repeatedDisplay: getComputedStyle(viewport.querySelectorAll('[class*="group"]')[1]).display,
+    overflow: getComputedStyle(viewport).overflowX,
+    scrollable: viewport.scrollWidth > viewport.clientWidth,
+    pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+  }));
+await instagramReducedPage.$eval('section[aria-label="Instagram"] [class*="viewport"]',
+  (viewport) => { viewport.scrollLeft = 400; });
+await wait(100);
+const reducedScrollLeft = await instagramReducedPage.$eval(
+  'section[aria-label="Instagram"] [class*="viewport"]', (viewport) => viewport.scrollLeft);
+check("reduced motion keeps the six Instagram photos swipeable without animation",
+  reducedInstagram.animation === "none" && reducedInstagram.repeatedDisplay === "none" &&
+  reducedInstagram.overflow === "auto" && reducedInstagram.scrollable &&
+  !reducedInstagram.pageOverflow && reducedScrollLeft > 0,
+  JSON.stringify({ ...reducedInstagram, scrollLeft: reducedScrollLeft }));
+await instagramReducedPage.close();
 
 /* ---------- brand marquee ---------- */
 const expectedPhrases = [

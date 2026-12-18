@@ -199,11 +199,19 @@ ones, all now corrected:
 | category grid at phone | snap scroller | single column, gap 12 |
 | editorial duo | 24 px gap, pad 40 | **1 px seam**, pad 24 / 20 / 16 |
 | editorial heights | 860 / 680 / 560 | 860 / 580 / 540 |
-| instagram tiles | square | 300 / 338 / 244 px, cols 6 / 3 / 2 |
+| instagram tiles | square | desktop 300 / 338 px, 6 / 3 columns; mobile now uses a looping single-row slider with 220–320 px square images and 12 px gaps |
 | review cards | bone bg, `ink-16` border, 460 min | transparent, 1 px ink border, 515 / 323 px |
 | new arrivals at phone | snap scroller | current: full-width feature above four cards in 2 columns, gap 28 / 8 |
 | process block | 140 / 110 / 72 | 120 / 96 / 72, stats gap 72 / 56 / 48 |
 | grid tracks | `1fr` | `minmax(50px, 1fr)` — long product names were widening their own column |
+
+The mobile Instagram slider is a later, user-requested change to the reference's
+phone grid; the original three- and six-column layouts remain above 809 px.
+Only the images move: the heading, follow link, supporting copy and hashtag stay
+still. Hover or keyboard focus pauses the motion. Reduced-motion preference
+stops the animation and leaves the six distinct images horizontally swipeable;
+the duplicate animation group is hidden from assistive technology. Concept
+badges and the other tiles' Instagram links remain intact.
 
 Two defects the pass surfaced that were invisible in the screenshots:
 
