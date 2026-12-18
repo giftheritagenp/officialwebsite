@@ -44,13 +44,11 @@ for (const width of WIDTHS) {
     const section = q('main section[aria-label="New arrivals"]');
     const primary = q('main a[class*="primary"]');
     const catCard = q('main section[aria-label="Find your fit"] a[class*="card"]');
-    const igSection = q('main section[aria-label="Instagram"]');
-    // the grid is the element with the repeat(N, …) tracks, not the wrapper
-    const igGrid = igSection
-      ? [...igSection.querySelectorAll("div")].find((d) =>
-          getComputedStyle(d).gridTemplateColumns.includes("px"),
-        )
-      : null;
+    // The Instagram gallery is a grid on desktop and a looping track on mobile.
+    const igViewport = q('main section[aria-label="Instagram"] [class*="viewport"]');
+    const igDisplay = cs(igViewport)?.display;
+    const igGrid = igDisplay === "grid" ? igViewport : null;
+    const igGroup = igViewport?.querySelector('[class*="group"]');
     const igTile = q('main section[aria-label="Instagram"] [class*="tile"]');
     const header = q("header");
     const body = cs(document.body);
@@ -71,8 +69,9 @@ for (const width of WIDTHS) {
       btnFont: primary ? px(cs(primary).fontSize) : null,
       btnRadius: primary ? cs(primary).borderRadius : null,
       catCardH: catCard ? Math.round(catCard.getBoundingClientRect().height) : null,
-      igCols: igGrid ? cs(igGrid).gridTemplateColumns.split(" ").length : null,
-      igGap: igGrid ? cs(igGrid).gap : null,
+      igCols: igGrid ? cs(igGrid).gridTemplateColumns.split(" ").length
+        : igDisplay === "block" ? "slider" : null,
+      igGap: igGrid ? cs(igGrid).gap : cs(igGroup)?.gap ?? null,
       igTileH: igTile ? Math.round(igTile.getBoundingClientRect().height) : null,
       featureCardH: (() => {
         const el = q('main section[aria-label="New arrivals"] article [class*="media"]');
@@ -165,9 +164,10 @@ row("editorial panel h", (r) => r.edPanelH, (w) => (w >= 1200 ? 860 : w >= 810 ?
 console.log("");
 row("review card w", (r) => r.reviewW, (w) => (w >= 1200 ? 340 : w >= 810 ? 340 : 260));
 row("review card h", (r) => r.reviewH, (w) => (w >= 1200 ? 515 : w >= 810 ? 515 : 323));
-row("ig columns", (r) => r.igCols, (w) => (w >= 1200 ? 6 : w >= 810 ? 3 : 2));
-row("ig tile h", (r) => r.igTileH, (w) => (w >= 1200 ? 300 : w >= 810 ? 338 : 244));
-row("ig gap", (r) => r.igGap, () => "0px");
+row("ig columns / slider", (r) => r.igCols, (w) => (w >= 1200 ? 6 : w >= 810 ? 3 : "slider"));
+row("ig tile h", (r) => r.igTileH, (w) =>
+  w >= 1200 ? 300 : w >= 810 ? 338 : Math.round(Math.max(220, Math.min(w * 0.72, 320))));
+row("ig gap", (r) => r.igGap, (w) => (w >= 810 ? "0px" : "12px"));
 console.log("");
 // The 688:976 featured tile scales with the half-width desktop column; on
 // smaller screens it becomes a wide full-row image before the four-card grid.

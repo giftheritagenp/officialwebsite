@@ -11,11 +11,22 @@
   margin-top: 14px;
 }
 
-.grid {
+/* Flatten the track into the original six-column grid on desktop. The
+   second, aria-hidden image set exists only to close the mobile animation. */
+.viewport {
   display: grid;
   grid-template-columns: repeat(6, minmax(50px, 1fr));
   gap: 0;
   margin-top: 40px;
+}
+
+.track,
+.group {
+  display: contents;
+}
+
+.group[aria-hidden="true"] {
+  display: none;
 }
 
 .tile {
@@ -82,7 +93,7 @@
   .section {
     padding-block: 96px;
   }
-  .grid {
+  .viewport {
     grid-template-columns: repeat(3, minmax(50px, 1fr));
     margin-top: 32px;
   }
@@ -91,18 +102,82 @@
   }
 }
 
+/* Two identical groups let the photo strip travel exactly one set's width
+   before looping, without a seam or a jump at the mobile viewport edge. */
+@keyframes instagramSlide {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 @media (max-width: 809.98px) {
   .section {
     padding-block: 72px;
   }
-  .grid {
-    grid-template-columns: repeat(2, minmax(50px, 1fr));
+  .viewport {
+    display: block;
+    grid-template-columns: none;
     margin-top: 24px;
+    overflow: hidden;
+    outline-offset: -3px;
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: instagramSlide 36s linear infinite;
+    will-change: transform;
+  }
+  .group,
+  .group[aria-hidden="true"] {
+    display: flex;
+    flex: none;
+    gap: 12px;
+    padding-right: 12px;
   }
   .tile {
-    height: 244px;
+    flex: none;
+    width: clamp(220px, 72vw, 320px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .tile:hover .img {
+    transform: none;
+  }
+  .overlay {
+    display: none; /* Links still open Instagram; the moving images stay clear. */
+  }
+  .conceptBadge {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+  .viewport:hover .track,
+  .viewport:focus-within .track {
+    animation-play-state: paused;
   }
   .hashtag {
     margin-top: 24px;
+  }
+}
+
+@media (max-width: 809.98px) and (prefers-reduced-motion: reduce) {
+  /* No motion: keep the six unique images swipeable and hide the repeat. */
+  .viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .track {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+  .group[aria-hidden="true"] {
+    display: none;
+  }
+  .tile {
+    scroll-snap-align: start;
   }
 }
