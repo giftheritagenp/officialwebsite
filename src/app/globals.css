@@ -268,7 +268,9 @@ main {
 }
 
 /* ============================================================
-   Marquee (announcement + strip) — text duplicated 2x in DOM
+   Legacy global marquee utility (kept for any existing CMS snippets). The
+   storefront strip and optional CMS announcement marquee define scoped
+   keyframes in their own CSS modules instead.
    ============================================================ */
 @keyframes marquee-x {
   from {

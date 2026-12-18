@@ -3,6 +3,7 @@
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
+ *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
  * Usage: BASE_URL=http://localhost:3100 node scripts/qa-flows.mjs
@@ -204,6 +205,73 @@ for (const width of [1440, 360]) {
       : arrivals.feature.bottom < a.top),
     JSON.stringify({ feature: arrivals.feature, small: arrivals.small }));
 }
+
+/* ---------- brand marquee ---------- */
+const expectedPhrases = [
+  "Crafted for Giving",
+  "Customized Gift Packages",
+  "Candles & Soaps",
+  "Premium Bowls",
+  "High Quality Tees & Shorts",
+  "Lights",
+];
+for (const width of [1440, 360]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+  await page.$eval('section[aria-label="Brand statement"]', (section) =>
+    section.scrollIntoView({ block: "center" }));
+  const before = await page.evaluate(() => {
+    const track = document.querySelector('section[aria-label="Brand statement"] [class*="track"]');
+    const groups = [...track.children];
+    const style = getComputedStyle(track);
+    return {
+      phrases: [...groups[0].querySelectorAll('[class*="item"]')].map((item) =>
+        item.firstChild?.textContent?.trim()),
+      groupWidths: groups.map((group) => group.getBoundingClientRect().width),
+      trackWidth: track.getBoundingClientRect().width,
+      hiddenCopy: groups[1]?.getAttribute("aria-hidden") === "true" &&
+        !groups[0]?.hasAttribute("aria-hidden"),
+      animations: track.getAnimations().length,
+      duration: style.animationDuration,
+      x: new DOMMatrixReadOnly(style.transform).m41,
+    };
+  });
+  await wait(850);
+  const afterX = await page.$eval('section[aria-label="Brand statement"] [class*="track"]',
+    (track) => new DOMMatrixReadOnly(getComputedStyle(track).transform).m41);
+  check(`brand marquee has all six requested phrases at ${width}px`,
+    JSON.stringify(before.phrases) === JSON.stringify(expectedPhrases));
+  check(`brand marquee repeats without a gap at ${width}px`,
+    before.hiddenCopy && before.groupWidths.length === 2 &&
+    Math.abs(before.groupWidths[0] - before.groupWidths[1]) < 1 &&
+    Math.abs(before.trackWidth - 2 * before.groupWidths[0]) < 2);
+  check(`brand marquee slides right to left at ${width}px`,
+    before.animations === 1 && before.duration === "32s" && afterX < before.x - 10,
+    `${Math.round(before.x)}px → ${Math.round(afterX)}px`);
+}
+const reducedPage = await browser.newPage();
+await reducedPage.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+await reducedPage.setViewport({ width: 360, height: 900 });
+await reducedPage.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+await reducedPage.$eval('section[aria-label="Brand statement"]', (section) =>
+  section.scrollIntoView({ block: "center" }));
+const reducedMotion = await reducedPage.$eval('section[aria-label="Brand statement"] [class*="track"]',
+  (track) => ({
+    name: getComputedStyle(track).animationName,
+    count: track.getAnimations().length,
+    duplicateHidden: getComputedStyle(track.children[1]).display === "none",
+    allVisible: [...track.children[0].children].every((item) => {
+      const rect = item.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.left >= -1 && rect.right <= innerWidth + 1;
+    }),
+    overflow: document.documentElement.scrollWidth > innerWidth + 1,
+  }));
+check("brand marquee shows all six phrases without movement under reduced motion",
+  reducedMotion.name === "none" && reducedMotion.count === 0 &&
+  reducedMotion.duplicateHidden && reducedMotion.allVisible && !reducedMotion.overflow,
+  JSON.stringify(reducedMotion));
+await reducedPage.close();
+
 await page.setViewport({ width: 1440, height: 900 });
 await page.goto(`${BASE}/shop?filter=new`, { waitUntil: "networkidle2" });
 const newEdit = await page.$$eval('main article[data-variant="grid"]', (cards) =>
