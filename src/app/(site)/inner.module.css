@@ -27,7 +27,7 @@
 
 .title {
   font-family: var(--font-mona), var(--font-switzer);
-  font-weight: 800;
+  font-variation-settings: "wdth" 75, "wght" 800;
   font-size: 112px;
   line-height: 0.86;
   letter-spacing: -0.01em;
@@ -152,7 +152,7 @@
 
 .productName {
   font-family: var(--font-mona), var(--font-switzer);
-  font-weight: 800;
+  font-variation-settings: "wdth" 75, "wght" 800;
   font-size: 48px;
   line-height: 0.94;
   letter-spacing: -0.01em;
@@ -308,7 +308,7 @@
 
 .sectionTitle {
   font-family: var(--font-mona), var(--font-switzer);
-  font-weight: 800;
+  font-variation-settings: "wdth" 75, "wght" 800;
   font-size: 36px;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -327,7 +327,7 @@
 
 .prose h2 {
   font-family: var(--font-mona), var(--font-switzer);
-  font-weight: 800;
+  font-variation-settings: "wdth" 75, "wght" 800;
   font-size: 30px;
   line-height: 1;
   text-transform: uppercase;
@@ -357,7 +357,7 @@
 
 .articleTitle {
   font-family: var(--font-mona), var(--font-switzer);
-  font-weight: 800;
+  font-variation-settings: "wdth" 75, "wght" 800;
   font-size: 64px;
   line-height: 0.94;
   letter-spacing: -0.01em;

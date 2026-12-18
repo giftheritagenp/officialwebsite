@@ -32,12 +32,11 @@
   --ghn-success-wash: rgba(31, 107, 67, 0.12);
   --ghn-error-wash: rgba(163, 42, 23, 0.1);
 
-  /* Same self-hosted Geist Mono as every storefront route. Legacy admin font
-     tokens remain aliases to cover Payload forms, dashboard and headings. */
+  /* Keep Geist Mono on admin body text, forms and controls; restore the
+     original Helvetica heading style without reverting body typography. */
   --font-admin-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-archivo: var(--font-admin-mono);
-  --font-helvetica: var(--font-admin-mono);
-  --font-mona: var(--font-admin-mono);
+  --font-helvetica: Helvetica, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   --font-sans: var(--font-admin-mono);
   --font-body: var(--font-admin-mono);
 
@@ -72,7 +71,7 @@ html[data-theme="light"] {
 }
 
 /* ============================================================
-   Type — Geist Mono for every admin element, including headings and forms
+   Type — Geist Mono for body and controls; Helvetica for headings
    ============================================================ */
 
 body,

@@ -57,9 +57,18 @@ for (const [label, path] of views) {
       scrollWidth: document.documentElement.scrollWidth,
       inner: window.innerWidth,
       title: document.title,
+      bodyFont: getComputedStyle(document.body).fontFamily,
+      headingFonts: [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(
+        (heading) => getComputedStyle(heading).fontFamily,
+      ),
     }));
     if (metrics.scrollWidth > metrics.inner + 1) {
       problems.push(`${label} @${width}px overflows: ${metrics.scrollWidth} > ${metrics.inner}`);
+    }
+    if (!metrics.bodyFont.startsWith("GeistMono") ||
+        !metrics.headingFonts.length ||
+        metrics.headingFonts.some((font) => !font.startsWith("Helvetica"))) {
+      problems.push(`${label} @${width}px: expected Geist Mono body and Helvetica headings`);
     }
     if (width <= 1440) {
       await page.screenshot({ path: `${OUT}/${label}-${width}.png` });

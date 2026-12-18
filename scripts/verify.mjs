@@ -81,15 +81,29 @@ async function diagnose(page) {
       }
     }
 
-    const geistFace = [...document.fonts].find((face) => face.family === "GeistMono");
-    const fonts = [{
-      font: "Geist Mono (body, headings, links)",
-      loaded: geistFace?.status === "loaded" &&
-        ["body", "main h1", "nav a", "footer a"].every((selector) => {
-          const el = document.querySelector(selector);
-          return el && getComputedStyle(el).fontFamily.startsWith("GeistMono");
-        }),
-    }];
+    const faces = [...document.fonts];
+    const geistFace = faces.find((face) => face.family === "GeistMono");
+    const monaFace = faces.find((face) => face.family === "Mona Sans");
+    const uses = (selector, family) => {
+      const el = document.querySelector(selector);
+      return Boolean(el && getComputedStyle(el).fontFamily.includes(family));
+    };
+    const fonts = [
+      {
+        font: "Geist Mono (body, labels, links)",
+        loaded: geistFace?.status === "loaded" &&
+          ["body", "main section[aria-label='Hero'] p", "header nav a", "footer a[class*='colLink']"].every(
+            (selector) => uses(selector, "GeistMono"),
+          ),
+      },
+      {
+        font: "Mona Sans (headings, wordmark)",
+        loaded: monaFace?.status === "loaded" &&
+          ["main h1", "main h2", "footer a[class*='wordmark']"].every(
+            (selector) => uses(selector, "Mona Sans"),
+          ),
+      },
+    ];
 
     const h1 = document.querySelector("h1");
     const h1Box = h1 ? h1.getBoundingClientRect() : null;
@@ -148,6 +162,7 @@ for (const width of WIDTHS) {
     }
   }
   for (const f of diag.fonts) console.log(`   font ${f.loaded ? "ok  " : "MISS"} ${f.font}`);
+  if (diag.fonts.some((f) => !f.loaded)) process.exitCode = 1;
   for (const f of failed.slice(0, 5)) console.log(`   ✗ request ${f}`);
   for (const e of errors.slice(0, 5)) console.log(`   ✗ console ${e.slice(0, 160)}`);
 
