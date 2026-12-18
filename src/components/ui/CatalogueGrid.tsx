@@ -7,7 +7,7 @@ export function CatalogueGrid({ products }: { products: readonly Product[] }) {
   return (
     <div className={styles.grid}>
       {products.map((product, index) => (
-        <ProductCard key={product.slug} product={product} priority={index < 4} />
+        <ProductCard key={product.slug} product={product} priority={index < 4} variant="grid" framed />
       ))}
     </div>
   );

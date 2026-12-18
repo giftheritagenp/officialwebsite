@@ -3,6 +3,7 @@
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
+ *   product cards: Shop and catalogue frame matches Bestsellers on desktop/phone
  *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
@@ -115,12 +116,15 @@ for (const [route, expected, active] of [
     articles.map((article) => ({
       href: article.querySelector('a[href^="/shop/"]')?.getAttribute("href"),
       hasPrice: /Rs [\d,]+/.test(article.textContent ?? ""),
+      framed: article.dataset.framed === "true" &&
+        getComputedStyle(article).borderColor === "rgb(76, 92, 104)",
     }))
   );
   const selected = await page.$eval('main nav[aria-label^="Filter by"] a[aria-current="page"]',
     (link) => link.textContent.trim());
-  check(`${route} lists ${expected} shop product${expected === 1 ? "" : "s"}`, cards.length === expected &&
-    cards.every((card) => card.href && card.hasPrice), `${cards.length} card${cards.length === 1 ? "" : "s"}`);
+  check(`${route} lists ${expected} framed shop product${expected === 1 ? "" : "s"}`,
+    cards.length === expected && cards.every((card) => card.href && card.hasPrice && card.framed),
+    `${cards.length} card${cards.length === 1 ? "" : "s"}`);
   check(`${route} selects ${active}`, selected === active, selected);
 }
 
@@ -158,6 +162,67 @@ check("Help and About remain in the footer",
 await page.click('nav[aria-label="Primary"] > ul:first-of-type a[href="/help"]');
 await page.waitForFunction(() => location.pathname === "/help");
 check("moved Help link navigates to the Help page", new URL(page.url()).pathname === "/help");
+
+/* ---------- shared product card styling ---------- */
+const cardAppearance = (card) => {
+  const style = getComputedStyle(card);
+  const media = card.querySelector('a[class*="media"]');
+  const info = card.querySelector('div[class*="info"]');
+  const meta = card.querySelector('span[class*="meta"]');
+  return {
+    framed: card.dataset.framed,
+    borderColor: style.borderColor,
+    borderWidth: style.borderWidth,
+    borderStyle: style.borderStyle,
+    background: style.backgroundColor,
+    padding: style.padding,
+    imageHeight: Math.round(media.getBoundingClientRect().height),
+    infoPadding: getComputedStyle(info).padding,
+    metaColor: getComputedStyle(meta).color,
+  };
+};
+for (const width of [1440, 810, 390, 360, 320]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+  const bestsellerCard = await page.$eval(
+    'section[aria-label="Bestsellers"] article[data-variant="grid"]', cardAppearance);
+  await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
+  const shopCard = await page.$eval('main article[data-variant="grid"]', cardAppearance);
+  const shopFrames = await page.$$eval('main article[data-variant="grid"]', (cards) =>
+    cards.map((card) => {
+      const price = card.querySelector('span[class*="price"]')?.getBoundingClientRect();
+      const bounds = card.getBoundingClientRect();
+      return {
+        framed: card.dataset.framed,
+        borderColor: getComputedStyle(card).borderColor,
+        priceFits: Boolean(price && price.height < 20 &&
+          price.left >= bounds.left && price.right <= bounds.right),
+      };
+    })
+  );
+  check(`Bestsellers uses the requested #4c5c68 border at ${width}px`,
+    bestsellerCard.borderColor === "rgb(76, 92, 104)" && bestsellerCard.borderWidth === "1px");
+  check(`Shop cards match Bestsellers styling at ${width}px`,
+    JSON.stringify(shopCard) === JSON.stringify(bestsellerCard) &&
+    shopFrames.length === 16 && shopFrames.every((card) =>
+      card.framed === "true" && card.borderColor === "rgb(76, 92, 104)"),
+    JSON.stringify(shopCard));
+  check(`Shop prices stay on one line within their cards at ${width}px`,
+    shopFrames.every((card) => card.priceFits));
+  const badges = await page.$eval('main article[data-variant="grid"][data-featured="true"]', (card) => {
+    const featured = card.querySelector('span[class*="badge"]')?.getBoundingClientRect();
+    const concept = card.querySelector('span[class*="conceptBadge"]')?.getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
+    return {
+      separate: Boolean(featured && concept &&
+        (featured.right <= concept.left || concept.right <= featured.left ||
+         featured.bottom <= concept.top || concept.bottom <= featured.top)),
+      contained: Boolean(concept && concept.left >= bounds.left && concept.right <= bounds.right),
+    };
+  });
+  check(`Featured and illustrative-concept labels stay separate at ${width}px`,
+    badges.separate && badges.contained, JSON.stringify(badges));
+}
 
 /* ---------- new arrivals editorial layout ---------- */
 for (const width of [1440, 360]) {

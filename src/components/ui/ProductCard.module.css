@@ -2,10 +2,10 @@
   position: relative;
 }
 
-/* Framed card — the homepage Bestsellers grid: a 1px ink rule with a white
-   mat around the photograph, matching the reference. */
+/* Shared Bestsellers/catalogue treatment: slate rule and white image mat. */
 .card[data-framed="true"] {
-  border: 1px solid var(--ink);
+  --muted: var(--muted-on-surface);
+  border: 1px solid #4c5c68;
   background: var(--white);
   padding: 10px;
   height: 100%;
@@ -258,6 +258,19 @@
   padding-top: 1px;
 }
 
+/* The two-column phone catalogue has narrower cards than the Bestsellers
+   scroller. Keep the currency with its amount while letting the meta pair
+   wrap together rather than splitting the price across two lines. */
+.card[data-variant="grid"] .infoMeta {
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 4px;
+}
+
+.card[data-variant="grid"] .price {
+  white-space: nowrap;
+}
+
 .name:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -282,6 +295,11 @@
   .card[data-variant="feature"] .media {
     aspect-ratio: auto;
     height: 640px;
+  }
+  /* Framed grid cards can show both Featured and Illustrative concept.
+     Stack those badges when the card is too narrow for a side-by-side row. */
+  .card[data-variant="grid"][data-featured="true"] .conceptBadge {
+    top: 44px;
   }
 }
 

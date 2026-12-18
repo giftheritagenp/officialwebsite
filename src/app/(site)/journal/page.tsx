@@ -24,7 +24,11 @@ export default function JournalPage() {
       <div className={styles.cards}>
         {articles.map((a) => (
           <article key={a.slug} className={styles.card}>
-            <Link href={`/journal/${a.slug}`} className={styles.cardImg} aria-label={a.title}>
+            <Link
+              href={`/journal/${a.slug}`}
+              className={styles.cardImg}
+              aria-label={a.conceptImage ? `${a.title} — Illustrative concept` : a.title}
+            >
               <Image
                 src={a.img}
                 alt={a.conceptImage ? `Illustrative concept for ${a.title}` : ""}
