@@ -8,13 +8,25 @@ import { motion } from "framer-motion";
 import { enter } from "@/lib/motion";
 
 /**
- * Hero — bone, min-height 620/600, full-viewport on desktop.
- * Mono eyebrow, visible-by-default Mona headline,
+ * Hero — full-bleed photograph, min-height 620/600, full-viewport on desktop.
+ * Geist Mono headline stays visible by default over the softly veiled photo;
  * supporting copy, CTAs left, 4-column mono meta row at the bottom.
  */
 export function Hero() {
   return (
     <section className={styles.hero} aria-label="Hero">
+      {/* Local copy of https://images.pexels.com/photos/1084510/pexels-photo-1084510.jpeg */}
+      <div className={styles.background} aria-hidden="true">
+        <Image
+          src="/images/hero-leaves-pexels-1084510.jpg"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          className={styles.backgroundImage}
+        />
+        <span className={styles.backgroundVeil} />
+      </div>
       <div className={`wrap ${styles.inner}`}>
         <p className={`label-mono ${styles.eyebrow}`}>{hero.eyebrow}</p>
 
@@ -45,17 +57,6 @@ export function Hero() {
             </motion.li>
           ))}
         </ul>
-      </div>
-
-      {/* soft wash of the hero garment shot, bottom right — decorative */}
-      <div className={styles.wash} aria-hidden="true">
-        <Image
-          src="/images/model-a.jpg"
-          alt=""
-          fill
-          sizes="(max-width: 810px) 100vw, 40vw"
-          className={styles.washImg}
-        />
       </div>
     </section>
   );
