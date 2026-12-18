@@ -66,7 +66,8 @@ recorded because several were *not* what the symptom suggested.
 4. **Product captions broke alignment** on long names, splitting category and
    price across lines. They are now grouped and right-aligned.
 5. **New Arrivals left an empty grid cell** (5 products in a 2-column grid).
-   Trimmed to a balanced 4; the Rust tee still appears in Bestsellers.
+   The original pass trimmed to four; the current storefront instead uses one
+   featured image beside four smaller cards, so no cell is left empty.
 6. **Mobile hero CTAs had ragged widths** — now full-width rows.
 7. **Review cards carried a hollow band** — content-sized, quote centred.
 8. **Editorial portraits cropped heads** — subject-favouring `object-position`.
@@ -200,7 +201,7 @@ ones, all now corrected:
 | editorial heights | 860 / 680 / 560 | 860 / 580 / 540 |
 | instagram tiles | square | 300 / 338 / 244 px, cols 6 / 3 / 2 |
 | review cards | bone bg, `ink-16` border, 460 min | transparent, 1 px ink border, 515 / 323 px |
-| new arrivals at phone | snap scroller | 2 columns, gap 28 / 8 |
+| new arrivals at phone | snap scroller | current: full-width feature above four cards in 2 columns, gap 28 / 8 |
 | process block | 140 / 110 / 72 | 120 / 96 / 72, stats gap 72 / 56 / 48 |
 | grid tracks | `1fr` | `minmax(50px, 1fr)` — long product names were widening their own column |
 
@@ -216,13 +217,14 @@ A second pass closed the remaining card-level gaps:
 
 | item | was | now (reference) |
 |---|---|---|
-| new arrivals cards | `aspect-ratio: 2/3` (~1032 tall) | fixed **976 / 640 / 460** (`.1dhrf8s`) |
+| new arrivals cards | `aspect-ratio: 2/3` (~1032 tall) | current: 688:976 desktop feature, 640px tablet / 460–600px phone; four 4:5 support cards |
 | bestsellers cards | 5 columns, 2:3 images | **4 columns**, 342×425 — the 340×425 pair is a 4:5 card, which only resolves to whole columns at four across (`.UcFSE`) |
 | product meta block | one shared layout | grid variant gets `pad 14 14 18`, 2-line clamped name, `min-height 54` |
 | process stat cells | `padding-top: 24` | **`28 20 64 0`, gap 24** (810: 24 16 48 0; 390: 20 12 40 0) |
 
-Product cards are now a `variant` prop (`feature` | `grid`) rather than one
-card stretched two ways, so both reference components are represented honestly.
+Product cards use a `variant` prop (`feature` | `arrival` | `grid`) rather than
+one card stretched across all layouts. The five-card edit reuses an existing
+catalogue item without changing stock, prices or SKU order.
 
 A third pass closed the last three deltas:
 

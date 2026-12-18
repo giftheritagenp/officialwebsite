@@ -2,6 +2,7 @@
  * Interaction QA — the things a screenshot cannot show.
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
+ *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
  * Usage: BASE_URL=http://localhost:3100 node scripts/qa-flows.mjs
@@ -138,6 +139,60 @@ const desktopLinks = await page.$$eval('nav[aria-label="Primary"] ul a', (links)
   links.filter((link) => getComputedStyle(link).display !== "none").map((link) => link.getAttribute("href"))
 );
 check("desktop navigation links to both catalogue views", desktopLinks.includes("/collection") && desktopLinks.includes("/occasions"));
+
+/* ---------- new arrivals editorial layout ---------- */
+for (const width of [1440, 360]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+  await page.$eval('section[aria-label="New arrivals"]', (section) => section.scrollIntoView());
+  await wait(950);
+  const arrivals = await page.evaluate(() => {
+    const section = document.querySelector('section[aria-label="New arrivals"]');
+    const cards = [...(section?.querySelectorAll("article") ?? [])];
+    const feature = cards.find((card) => card.dataset.variant === "feature");
+    const small = cards.filter((card) => card.dataset.variant === "arrival");
+    const box = (element) => {
+      const rect = element?.getBoundingClientRect();
+      return rect && { top: rect.top, left: rect.left, right: rect.right, bottom: rect.bottom, height: rect.height };
+    };
+    return {
+      count: cards.length,
+      feature: box(feature),
+      small: small.map(box),
+      featuredName: feature?.querySelector("h3")?.textContent?.trim(),
+      hasConceptNotice: Boolean(feature?.querySelector('[class*="conceptBadge"]')),
+      headingVisible: (() => {
+        const heading = section?.querySelector("h2");
+        const rect = heading?.getBoundingClientRect();
+        const headerBottom = document.querySelector("body > header")?.getBoundingClientRect().bottom ?? 0;
+        return Boolean(rect && rect.top >= headerBottom - 1 && rect.bottom < innerHeight &&
+          getComputedStyle(heading).visibility === "visible");
+      })(),
+      uniqueLinks: new Set(cards.map((card) => card.querySelector('a[href^="/shop/"]')?.getAttribute("href"))).size,
+    };
+  });
+  check(`new arrivals has one feature and four unique small cards at ${width}px`,
+    arrivals.count === 5 && arrivals.small.length === 4 && arrivals.uniqueLinks === 5 &&
+    arrivals.featuredName === "Himalayan Cedar Candle" && arrivals.hasConceptNotice);
+  check(`new arrivals heading is visible below the fixed header at ${width}px`,
+    arrivals.headingVisible);
+  const [a, b, c, d] = arrivals.small;
+  check(`new arrivals composition at ${width}px`,
+    Boolean(arrivals.feature && a && b && c && d) &&
+    Math.abs(a.top - b.top) < 2 && Math.abs(c.top - d.top) < 2 &&
+    a.right < b.left && c.top > a.bottom &&
+    (width >= 1024
+      ? arrivals.feature.right < a.left && Math.abs(arrivals.feature.top - a.top) < 2
+      : arrivals.feature.bottom < a.top),
+    JSON.stringify({ feature: arrivals.feature, small: arrivals.small }));
+}
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto(`${BASE}/shop?filter=new`, { waitUntil: "networkidle2" });
+const newEdit = await page.$$eval('main article[data-variant="grid"]', (cards) =>
+  cards.map((card) => card.querySelector('a[href^="/shop/"]')?.getAttribute("href"))
+);
+check("View all includes the five displayed new arrivals", newEdit.length === 5 &&
+  new Set(newEdit).size === 5 && newEdit.includes("/shop/soap-gift-trio"));
 
 /* ---------- removed signup + gifting call to action ---------- */
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });

@@ -33,9 +33,65 @@
   background: var(--surface);
 }
 
-/* reference .1dhrf8s — new arrivals feature card */
+/* At the reference's 1440px canvas the featured photo is 688 × 976.
+   Its aspect ratio keeps both halves of the composition in proportion. */
 .card[data-variant="feature"] .media {
-  height: 976px;
+  aspect-ratio: 688 / 976;
+}
+
+.card[data-variant="feature"] .media::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 38%) 44%, rgb(0 0 0 / 88%));
+  pointer-events: none;
+}
+
+.featureCopy {
+  position: absolute;
+  z-index: 1;
+  bottom: 28px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--white);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.featureEyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.featureName {
+  font-family: var(--font-mona);
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 400;
+  font-variation-settings: "wdth" 75, "wght" 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.featurePrice {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.card[data-variant="feature"]:hover .featureCopy,
+.card[data-variant="feature"]:focus-within .featureCopy {
+  transform: translateY(-46px);
+}
+
+/* Four smaller images to the right of the feature. */
+.card[data-variant="arrival"] .media {
+  aspect-ratio: 4 / 5;
 }
 
 /* reference .UcFSE — 340px catalogue card, 425px image */
@@ -155,6 +211,33 @@
   overflow: hidden;
 }
 
+/* Reference detail rhythm: product and price on the first line, category below.
+   The inner span is presentational so the existing card semantics stay intact. */
+.card[data-variant="arrival"] .info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: start;
+  gap: 3px 10px;
+  padding-top: 12px;
+}
+
+.card[data-variant="arrival"] .infoMeta {
+  display: contents;
+}
+
+.card[data-variant="arrival"] .name {
+  grid-area: 1 / 1;
+}
+
+.card[data-variant="arrival"] .meta {
+  grid-area: 2 / 1;
+}
+
+.card[data-variant="arrival"] .price {
+  grid-area: 1 / 2;
+  white-space: nowrap;
+}
+
 .name {
   font-family: var(--font-switzer);
   font-size: 12.5px;
@@ -195,15 +278,29 @@
   color: var(--ink);
 }
 
-@media (max-width: 1199.98px) {
+@media (max-width: 1023.98px) {
   .card[data-variant="feature"] .media {
+    aspect-ratio: auto;
     height: 640px;
   }
 }
 
 @media (max-width: 809.98px) {
   .card[data-variant="feature"] .media {
-    height: 460px;
+    height: clamp(460px, 65vw, 600px);
+  }
+  .featureCopy {
+    bottom: 20px;
+    left: 18px;
+    right: 18px;
+    gap: 6px;
+  }
+  .featureName {
+    font-size: clamp(30px, 8vw, 42px);
+  }
+  .card[data-variant="feature"]:hover .featureCopy,
+  .card[data-variant="feature"]:focus-within .featureCopy {
+    transform: none;
   }
   .conceptBadge {
     top: 8px;
@@ -211,15 +308,10 @@
     padding: 5px 6px;
     font-size: 9px;
   }
-  /* Both labels must stay legible on two-up phone cards. */
-  .card[data-featured="true"] .conceptBadge {
-    top: 40px;
-  }
   .bar {
     display: none; /* touch: no hover state — keep card static */
   }
-  /* two products per row on phones leave ~150px per card: stack the meta
-     under the name instead of squeezing the title to a few characters */
+  /* Catalogue cards still stack meta under long names on phones. */
   .info {
     flex-direction: column;
     align-items: flex-start;
@@ -231,5 +323,23 @@
   }
   .infoMeta {
     padding-top: 0;
+  }
+}
+
+@media (max-width: 599.98px) {
+  /* At phone widths a full name and price cannot share a 160px column. */
+  .card[data-variant="arrival"] .info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-top: 10px;
+  }
+  .card[data-variant="arrival"] .name {
+    grid-area: 1 / 1;
+  }
+  .card[data-variant="arrival"] .price {
+    grid-area: 2 / 1;
+  }
+  .card[data-variant="arrival"] .meta {
+    grid-area: 3 / 1;
   }
 }

@@ -38,7 +38,8 @@ for (const width of WIDTHS) {
 
     const h1 = q("h1");
     const h2 = q("main section h2");
-    const h3 = q("main h3");
+    const h3 = q('main section[aria-label="Editorial"] h3');
+    const featureTitle = q('main section[aria-label="New arrivals"] article[data-variant="feature"] h3');
     const wrap = q("main .wrap") ?? q(".wrap");
     const section = q('main section[aria-label="New arrivals"]');
     const primary = q('main a[class*="primary"]');
@@ -62,6 +63,7 @@ for (const width of WIDTHS) {
       h1Tracking: h1 ? cs(h1).letterSpacing : null,
       h2: h2 ? px(cs(h2).fontSize) : null,
       h3: h3 ? px(cs(h3).fontSize) : null,
+      featureTitleFamily: cs(featureTitle)?.fontFamily.split(",")[0].replace(/"/g, "") ?? null,
       wrapMax: wrap ? px(cs(wrap).maxWidth) : null,
       wrapPad: wrap ? px(cs(wrap).paddingLeft) : null,
       sectionPadY: section ? px(cs(section).paddingTop) : null,
@@ -167,7 +169,17 @@ row("ig columns", (r) => r.igCols, (w) => (w >= 1200 ? 6 : w >= 810 ? 3 : 2));
 row("ig tile h", (r) => r.igTileH, (w) => (w >= 1200 ? 300 : w >= 810 ? 338 : 244));
 row("ig gap", (r) => r.igGap, () => "0px");
 console.log("");
-row("feature card h", (r) => r.featureCardH, (w) => (w >= 1200 ? 976 : w >= 810 ? 640 : 460));
+// The 688:976 featured tile scales with the half-width desktop column; on
+// smaller screens it becomes a wide full-row image before the four-card grid.
+row("feature card h", (r) => r.featureCardH, (w) => {
+  if (w >= 1024) {
+    const pad = w >= 1200 ? 24 : 20;
+    const gap = w >= 1200 ? 16 : 12;
+    const tileWidth = (Math.min(w, 1440) - pad * 2 - gap) / 2;
+    return Math.round(tileWidth * 976 / 688);
+  }
+  return w >= 810 ? 640 : Math.round(Math.max(460, Math.min(w * 0.65, 600)));
+});
 row("grid card h", (r) => r.gridCardH, () => 425);
 row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : 3));
 console.log("");
@@ -183,6 +195,7 @@ for (const [k, expected] of [
   ["bodyFamily", "GeistMono"],
   ["h1Family", "Mona Sans"],
   ["h1Variation", '"wdth" 75, "wght" 800'],
+  ["featureTitleFamily", "Mona Sans"],
 ]) {
   const actual = m1440[k];
   console.log(`${k.padEnd(16)} ${pad(actual, 28)} ${actual === expected ? "ok" : "MISMATCH ← " + expected}`);
