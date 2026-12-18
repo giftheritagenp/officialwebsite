@@ -1,7 +1,7 @@
 /**
  * Homepage content — Gift Heritage Nepal.
- * Structure and slots match the reference 1:1; the brand, products and copy
- * are Gift Heritage Nepal's: hand-poured candles, selected bowls and candle
+ * The reference layout is adapted to Gift Heritage Nepal's brand and catalogue:
+ * hand-poured candles, selected bowls and candle
  * jars, soaps, lights and apparel, gift-wrapped in Bhaktapur.
  */
 
@@ -24,7 +24,6 @@ export const announcements = [
   "Dashain & Tihar gift boxes — pre-order open",
   "Candles hand-poured in Bhaktapur",
   "7-day returns, no questions",
-  "Join the list for early access",
 ];
 
 export const nav = {
@@ -384,13 +383,6 @@ export const giftingCTA = {
   copy:
     "Find hand-poured candles, soaps, and selected aesthetic bowls and premium candle jars for thoughtful gifting. Each order is wrapped by hand in Bhaktapur.",
   cta: "Explore the gift edit",
-};
-
-export const newsletter = {
-  label: "( Newsletter )",
-  title: "First look at the new collection.",
-  cta: "Join the list",
-  note: "Early access, new pours and the odd studio note. No spam.",
 };
 
 export const footer = {

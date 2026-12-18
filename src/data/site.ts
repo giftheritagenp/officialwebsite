@@ -331,9 +331,9 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
 export const legalPages: Record<string, { title: string; updated: string; body: string[] }> = {
   privacy: {
     title: "Privacy",
-    updated: "12 December 2026",
+    updated: "18 December 2026",
     body: [
-      "This is a demonstration storefront. It stores nothing about you on a server: the bag is kept in your browser's local storage, and the newsletter form does not transmit your address anywhere.",
+      "Your bag is kept in your browser's local storage. Checkout details are submitted only when you place an order.",
       "No analytics, advertising or third-party tracking scripts are loaded. The only requests the page makes are for its own fonts, images and scripts.",
       "If this were the live shop, this page would describe what Gift Heritage Nepal Pvt. Ltd. collects, why, how long it is kept, and how to ask for a copy or deletion. It would name a data protection contact and set out your rights under Nepal's Privacy Act.",
     ],

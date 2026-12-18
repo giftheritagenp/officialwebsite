@@ -53,7 +53,7 @@ This historical audit records the design motifs still relevant to the storefront
 - OG/logo: images/SELc1SSI2F73jbeJrHTzqbVUQM.jpg (512×513)
 - Hero: images/4N9Z3o97mKMcOrFUyA5aM0llkzY.jpg?width=2400&height=3619
 
-## Page structure (12 sections + nav + footer, from content extraction)
+## Reference page structure (archival notes, not current storefront; signup block omitted)
 1. Announcement marquee (5 messages, ✦ separators, duplicated)
 2. Nav: Shop Drops Journal About | OVERDYE® | Help Stockists Bag (0) — first data-framer-name = "Navigation"
 3. Hero: image, "( Drop 07 — Fade Theory )", H1 "Built to fade.", CTAs "Shop the drop →" (primary, double text = hover swap), "Explore the drop →", meta row FW26/Chapter 03 · 280gsm cotton · Pigment-dyed twice · Made in small batches
@@ -66,9 +66,8 @@ This historical audit records the design motifs still relevant to the storefront
 10. Reviews: "( Reviews )" + H2 "Worn, washed, rated." + 4.9/0+ stats + 6 review cards (★★★★★, quote, name, city, Bought:)
 11. Journal: "( Style notes )" + H2 + "All guides →" + 3 article cards (category, read time, title, excerpt)
 12. Instagram: "( @overdye.studio )" + H2 "Worn in the wild" + 6 tiles (6-col grid)
-13. Next drop: RUST section "( Drop 08 — Concrete Garden )" + H2 "Next drop. 300 pieces. No restock." + waitlist CTA
-14. Newsletter: "( Newsletter )" + "Get the drop before it drops." + form (Join the list / email) + "No spam."
-15. Footer: Shop (All products, New arrivals, Drops, Next drop) / Brand (About, Journal, Stockists) / Help (Help & FAQ, Size guide, Contact, Shipping & returns) / Follow (Instagram, TikTok, YouTube, Pinterest) / Studio (Unit 4, 218 Hackney Road, London E2 7SJ, hello@overdye.co) / OVERDYE © 2026 Overdye Supply Co. / Privacy Terms
+13. Rust CTA section: adapted to thoughtful gifting with a shop link on the current storefront.
+14. Footer: Shop (All products, New arrivals, Drops, Next drop) / Brand (About, Journal, Stockists) / Help (Help & FAQ, Size guide, Contact, Shipping & returns) / Follow (Instagram, TikTok, YouTube, Pinterest) / Studio (Unit 4, 218 Hackney Road, London E2 7SJ, hello@overdye.co) / OVERDYE © 2026 Overdye Supply Co. / Privacy Terms
 
 ## Tech
 - Framer SSG (server: Framer/4ef7f18, ssg optimized), HTML 45KB brotli
@@ -115,7 +114,7 @@ This historical audit records the design motifs still relevant to the storefront
 - `.74k1z1` (reviews): pad 96px 0, gap 28 (810: gap 24; 390: pad 72 0 gap 24)
 - `.17ywahc` (process): max-w 1440, pad 120px 24px 0, gap 72 (810: 96 20 0 gap 56; 390: 72 16 0 gap 48)
 - section header rows `.1jrnbun/.1z0j23b/.xawbz1`: row, space-between, align-end; title col `.n2s6ng` gap 16; (810+: some column gap 20/16)
-- `.1i1kyaz` (rust waitlist container): max-w 1440, pad 120px 24px, gap 40 (810: 96 20 gap 32; 390: 72 16 gap 28)
+- `.1i1kyaz` (rust CTA container): max-w 1440, pad 120px 24px, gap 40 (810: 96 20 gap 32; 390: 72 16 gap 28)
 
 ### Grids
 - new arrivals `.1uj8cfl`: grid 2 cols `repeat(2,minmax(50px,1fr))`, gap 16 (390: gap 28px 8px — still 2 col)
@@ -140,7 +139,6 @@ This historical audit records the design motifs still relevant to the storefront
 - text-link `.mPybP`/`.0VVvX`: column gap 3 (0VVvX: pad 4px 0 0), row inner gap 8, underline `.rum0as/.n8y441`: width 0 height 1px → hover variant align-self stretch width auto (grows left→right)
 - list row `.DPHax`: w760, row gap 16, pad 16px 0; index col w32; text flex-1; arrow
 - bag panel `.v6WR1 .9el63m-container`: 440px × 800px slide-out (Frameship/Shopify)
-- newsletter input `.1z7gm7`: h52, Switzer 15px, pad 0, focus border transparent 1px
 - footer `.nDt6n`: root w1440; `.ara3lt` col gap 56 max-w1440 pad 72px 24px 24px (810 var: gap 48 pad 64 24 24; 390: gap 40 pad 56 16 20); `.f2ny24` row gap 48 align-end (variants: column gap 32); link groups `.1xosgd3` flex-1 col gap 14 (810: w180; 390: w160, wrap gap 36 16); divider `.rhiwpu` h1 w100; wordmark `.5vrjhy` row pad 0 11 0 0 + `.q88pxu` w102%; bottom bar `.17etmbo` row space-between pad 16 0 0 (390: column gap 14); legal `.rltmrg` row gap 24
 - stats statement `.1ntei0a`: row gap 40 (810: column gap 24; 390: column gap 18); label `.1qacyzz` w240 (mobile: auto/pre)
 
@@ -172,7 +170,6 @@ This historical audit records the design motifs still relevant to the storefront
 - nav mobile: burger opens full menu (backdrop 100vh, panel pad), root variants per breakpoint
 - product card: hover bar "View product →" (abs bottom), image swap on hover (2 imgs stacked inset 0 — second img in content: model shot)
 - carousels: reviews + journal = horizontal scroll (`overflow auto hidden`, hidden scrollbars)
-- form: newsletter input h52, focus states via Framer input vars
 - count-up stats start at 0 in SSR (animate on view)
 - marquee: announcement text duplicated 2× in DOM (infinite loop, JS-driven; speed not in CSS ⚠)
 

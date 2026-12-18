@@ -23,8 +23,6 @@ const NAMES = [
   "journal",
   "instagram",
   "gifting-cta",
-  "newsletter",
-  "footer",
 ];
 
 const browser = await puppeteer.launch({

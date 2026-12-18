@@ -1,8 +1,13 @@
 # Phase 4 — Verification report
 
+Historical report from 2026-12-17 (PR #1); dimensions and check counts below
+reflect that snapshot, not the current storefront. The signup block and
+release promotion were subsequently removed; use the current QA scripts to
+verify the present site.
+
 Date: 2026-12-17
 Branch: `arena/c198252b-officialwebsite` (PR #1)
-Scope: homepage only (16 blocks), per the approved Phase 2 mapping.
+Scope: homepage only (original 16 blocks), per the approved Phase 2 mapping.
 
 ---
 
@@ -63,10 +68,8 @@ recorded because several were *not* what the symptom suggested.
 5. **New Arrivals left an empty grid cell** (5 products in a 2-column grid).
    Trimmed to a balanced 4; the Rust tee still appears in Bestsellers.
 6. **Mobile hero CTAs had ragged widths** — now full-width rows.
-7. **Newsletter note fell after the form on mobile** — regrouped with the
-   heading so the order is heading → note → form.
-8. **Review cards carried a hollow band** — content-sized, quote centred.
-9. **Editorial portraits cropped heads** — subject-favouring `object-position`.
+7. **Review cards carried a hollow band** — content-sized, quote centred.
+8. **Editorial portraits cropped heads** — subject-favouring `object-position`.
 
 ### Accessibility (axe-core)
 
@@ -77,7 +80,7 @@ recorded because several were *not* what the symptom suggested.
   - muted text on `--surface`: 4.25 → 4.87:1 (Bestsellers and Journal remap
     `--muted` to `--muted-on-surface`)
   - primary button label: bone on rust 4.27 → white on rust 4.91:1
-  - Next Drop translucent copy: 3.03 → solid white 4.91:1
+  - gifting CTA copy: 3.03 → solid white 4.91:1
   - footer column headings: bone @45% 4.08 → @52% 5.09:1
   - Process statement unfilled state: ink @35% 2.27 → @48% 3.3:1
 - **Keyboard**: the four horizontal scrollers are focusable regions *only while
@@ -273,9 +276,6 @@ it survived four visual passes.
 | `/bag` | cart contents, quantity controls, subtotal, shipping threshold |
 | `404` | branded, with routes back into the catalogue |
 
-`/api/newsletter` validates and acknowledges a signup, and says plainly that no
-list exists.
-
 ### Behaviour
 
 - **Chrome moved into `app/(site)/layout.tsx`**, so a new page cannot forget the
@@ -290,7 +290,6 @@ list exists.
   invalid), so card and button share a positioned wrapper that clips the slide.
 - **Internal links navigate client-side** via `motion.create(Link)`; the hover
   springs were built on `motion.a`, which forced a full page load.
-- Newsletter form has pending, success and error states with `aria-live`.
 
 ### Verification
 
@@ -317,8 +316,8 @@ route it checks one `<h1>`, a unique title, a description, an OG image, `lang`,
 missing `alt` text and broken images, and runs axe.
 
 `npm run qa:flows` covers what a page scan cannot see: cart add / increment /
-remove / persistence, newsletter validation, mobile-menu open, scroll lock,
-Escape, focus return, and that all 31 internal links resolve.
+remove / persistence, mobile-menu open, scroll lock, Escape, focus return,
+gifting links, the absence of the retired signup, and internal-link integrity.
 
 ### Defects the sweep found
 
@@ -370,7 +369,7 @@ visuals are illustrative concepts, not confirmed product photographs.
   **NPR** (`Rs 1,850`), replacing £ pricing.
 - **Copy**: hero ("Crafted for Giving"), announcements, marquee, editorial duo,
   process ("Made by hand"), reviews (Nepali names and cities), journal
-  (3 new articles), Instagram, next drop, newsletter, footer, about, help,
+  (3 new articles), Instagram, gifting CTA, footer, about, help,
   legal and 404.
 - **Help**: delivery and returns rewritten for Kathmandu Valley (free over
   Rs 5,000, Rs 150 otherwise; Rs 350 elsewhere in Nepal), size guide reframed
@@ -409,7 +408,7 @@ those pieces need images before they can be listed.
 | check | result |
 |---|---|
 | `npm run qa` | **29/29 routes** clean at 360/768/1440/1920, axe 0 violations |
-| `npm run qa:flows` | 14/14 — cart, newsletter, menu, 36 links |
+| `npm run qa:flows` | current suite: cart, menu, gifting CTA, retired signup absent, links |
 | `npm run conformance` | pass (wordmark re-measured) |
 
 Two accessibility defects surfaced from the rename and were fixed:

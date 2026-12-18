@@ -9,7 +9,6 @@ import { Reviews } from "@/components/sections/Reviews";
 import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { GiftingCTA } from "@/components/sections/GiftingCTA";
-import { Newsletter } from "@/components/sections/Newsletter";
 import { getBestsellerProducts } from "@/lib/cms";
 
 export default async function Home() {
@@ -28,7 +27,6 @@ export default async function Home() {
       <Journal />
       <Instagram />
       <GiftingCTA />
-      <Newsletter />
     </>
   );
 }
