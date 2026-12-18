@@ -15,7 +15,7 @@ export function Instagram() {
   return (
     <section className={styles.section} aria-label="Instagram">
       <div className="wrap">
-        <SectionHead label={instagram.label} title={instagram.title} cta={instagram.cta} ctaHref="https://instagram.com" />
+        <SectionHead label={instagram.label} title={instagram.title} cta={instagram.cta} ctaHref={brand.instagramUrl} />
         <p className={styles.copy}>{instagram.copy}</p>
       </div>
 
@@ -34,9 +34,9 @@ export function Instagram() {
               {instagram.tiles.map((tile) => (
                 <motion.a
                   key={tile.img}
-                  href={tile.conceptImage ? undefined : "https://instagram.com"}
-                  target={tile.conceptImage ? undefined : "_blank"}
-                  rel={tile.conceptImage ? undefined : "noopener noreferrer"}
+                  href={brand.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   tabIndex={copy > 0 ? -1 : undefined}
                   className={styles.tile}
                   variants={enterItem}
@@ -44,19 +44,13 @@ export function Instagram() {
                   <Image
                     className={styles.img}
                     src={tile.img}
-                    alt={copy > 0 ? "" : tile.conceptImage
-                      ? "Illustrative candle or candle-jar concept"
-                      : `Post by ${tile.handle}`}
+                    alt={copy > 0 ? "" : tile.alt}
                     fill
                     sizes="(max-width: 599px) 72vw, (max-width: 809px) 320px, 17vw"
                   />
-                  {tile.conceptImage ? (
-                    <span className={styles.conceptBadge}>Illustrative concept</span>
-                  ) : (
-                    <span className={styles.overlay}>
-                      <span className={styles.handle}>{tile.handle}</span>
-                    </span>
-                  )}
+                  <span className={styles.overlay}>
+                    <span className={styles.handle}>{brand.instagramHandle}</span>
+                  </span>
                 </motion.a>
               ))}
             </div>

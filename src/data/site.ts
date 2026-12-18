@@ -306,7 +306,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Follow",
     links: [
-      { label: "Instagram", href: "https://instagram.com", external: true },
+      { label: "Instagram", href: brand.instagramUrl, external: true },
       { label: "TikTok", href: "https://tiktok.com", external: true },
       { label: "YouTube", href: "https://youtube.com", external: true },
       { label: "Pinterest", href: "https://pinterest.com", external: true },

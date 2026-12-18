@@ -210,8 +210,10 @@ phone grid; the original three- and six-column layouts remain above 809 px.
 Only the images move: the heading, follow link, supporting copy and hashtag stay
 still. Hover or keyboard focus pauses the motion. Reduced-motion preference
 stops the animation and leaves the six distinct images horizontally swipeable;
-the duplicate animation group is hidden from assistive technology. Concept
-badges and the other tiles' Instagram links remain intact.
+the duplicate animation group is hidden from assistive technology. The six
+user-uploaded WebP images replace the old placeholders, so their former concept
+badges and placeholder account handles no longer apply. Every image and the
+section's follow link now open the supplied Gift Heritage Nepal Instagram profile.
 
 Two defects the pass surfaced that were invisible in the screenshots:
 

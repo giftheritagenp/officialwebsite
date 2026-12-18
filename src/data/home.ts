@@ -14,6 +14,7 @@ export const brand = {
   legal: "Gift Heritage Nepal Pvt. Ltd.",
   email: "hello@giftheritagenepal.com",
   instagramHandle: "@giftheritagenepal",
+  instagramUrl: "https://www.instagram.com/giftheritagenepal/",
   hashtag: "#GiftHeritageNepal",
   city: "Bhaktapur",
   address: "Bhaktapur, Nepal",
@@ -373,12 +374,30 @@ export const instagram = {
   copy: "Tag #GiftHeritageNepal to be featured.",
   cta: "Follow on Instagram",
   tiles: [
-    { img: "/images/rose-glass-candle.jpg", handle: null, conceptImage: true },
-    { img: "/images/model-a.jpg", handle: "@rohit.wears", conceptImage: false },
-    { img: "/images/soap-rose.jpg", handle: "@sneha.r", conceptImage: false },
-    { img: "/images/premium-candle-jar.jpg", handle: null, conceptImage: true },
-    { img: "/images/lamp-copper.jpg", handle: "@korala.studio", conceptImage: false },
-    { img: "/images/product-chalk.jpg", handle: "@bikash.m", conceptImage: false },
+    {
+      img: "/images/instagram/clean-gypsum-jar-candle.webp",
+      alt: "Lit candle in a white marbled jar set on driftwood",
+    },
+    {
+      img: "/images/instagram/tulip-bouquet.webp",
+      alt: "Pink tulip-shaped candle bouquets tied with ivory ribbons",
+    },
+    {
+      img: "/images/instagram/fluted-stone-candle.webp",
+      alt: "Lit candle in a fluted grey-and-white bowl on driftwood",
+    },
+    {
+      img: "/images/instagram/cute-bowl-candle.webp",
+      alt: "Lit candle in a shallow marbled bowl beside its lid",
+    },
+    {
+      img: "/images/instagram/concrete-rugged-jar-candle.webp",
+      alt: "Lit candle in a textured grey-and-white jar beside its lid",
+    },
+    {
+      img: "/images/instagram/concrete-gypsum-jar-candle.webp",
+      alt: "Lit candle in a tall ridged marbled jar on driftwood",
+    },
   ],
 };
 
