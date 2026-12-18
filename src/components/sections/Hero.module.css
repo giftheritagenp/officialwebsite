@@ -31,20 +31,6 @@
   width: 100%;
 }
 
-.charRow {
-  display: block;
-}
-
-.word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.char {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-
 .description {
   max-width: 620px;
   margin-top: 28px;
