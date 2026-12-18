@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { PageHead } from "@/components/layout/PageHead";
 import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { allProducts, getProduct, getProductDetail } from "@/data/site";
+import { allProducts, getProduct, getProductDetail, legacyProducts } from "@/data/site";
 import { brand } from "@/data/home";
 import styles from "../../inner.module.css";
 
@@ -23,7 +23,9 @@ export async function generateMetadata({
   if (!product) return { title: `Not found — ${brand.name}` };
   return {
     title: `${product.name} — ${brand.name}`,
-    description: `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Handmade in Kathmandu, gift-wrapped by hand.`,
+    description: product.conceptImage
+      ? `${product.name}, ${product.price}. Illustrative concept image; actual appearance and materials to be confirmed.`
+      : `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Gift-wrapped by hand, ready to give.`,
   };
 }
 
@@ -33,10 +35,14 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const legacy = legacyProducts[slug];
+  if (legacy) permanentRedirect(`/shop/${legacy.slug}`);
+
   const product = getProduct(slug);
   if (!product) notFound();
 
   const detail = getProductDetail(product);
+  const sku = detail.details.find((item) => item.label === "SKU")?.value;
   const related = allProducts.filter((p) => p.slug !== product.slug).slice(0, 4);
 
   return (
@@ -47,21 +53,33 @@ export default async function ProductPage({
             <div key={src} className={styles.shot}>
               <Image
                 src={src}
-                alt={i === 0 ? product.name : `${product.name} worn`}
+                alt={product.conceptImage
+                  ? `Illustrative concept for ${product.name}`
+                  : i === 0 ? product.name : `${product.name} — alternate view`}
                 fill
                 sizes="(max-width: 809px) 100vw, 60vw"
                 priority={i === 0}
               />
+              {product.conceptImage && <span className={styles.imageBadge}>Illustrative concept</span>}
             </div>
           ))}
         </div>
 
         <div className={styles.panel}>
           <p className={styles.label}>
-            {product.category} — {detail.details[5].value}
+            {product.category} — {sku}
           </p>
           <h1 className={styles.productName}>{product.name}</h1>
           <span className={styles.price}>{product.price}</span>
+          {product.conceptImage && (
+            <p className={styles.note}>
+              Illustrative concept images, not photos of the actual item. Appearance,
+              material and finish are not confirmed by these images.{" "}
+              <Link href="/help#contact" style={{ textDecoration: "underline" }}>
+                Confirm details before ordering.
+              </Link>
+            </p>
+          )}
           <p className={styles.copy}>{detail.description}</p>
 
           <BuyPanel product={product} sizes={detail.sizes} />

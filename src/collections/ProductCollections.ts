@@ -2,7 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { revalidateStorefront } from "@/lib/revalidate";
 
-/** Collection categories — "Candles", "Tableware" and so on. */
+/** Collection categories — "Candles", "Bowls & Jars" and so on. */
 export const ProductCollections: CollectionConfig = {
   slug: "product-collections",
   labels: { singular: "Collection", plural: "Collections" },

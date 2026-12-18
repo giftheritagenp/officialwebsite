@@ -47,14 +47,20 @@ export function BagView() {
               return (
                 <li key={`${line.slug}-${line.size}`} className={bag.line}>
                   <Link href={`/shop/${line.slug}`} className={bag.thumb}>
-                    <Image src={product.img} alt={product.name} fill sizes="120px" />
+                    <Image
+                      src={product.img}
+                      alt={product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
+                      fill
+                      sizes="120px"
+                    />
                   </Link>
                   <div className={bag.info}>
                     <Link href={`/shop/${line.slug}`} className={bag.name}>
                       {product.name}
                     </Link>
                     <span className={bag.meta}>
-                      {product.category} · Size {line.size}
+                      {product.category} · {line.size === "One size" ? "One size" : `Size ${line.size}`}
+                      {product.conceptImage && " · Illustrative concept"}
                     </span>
                     <div className={bag.qtyRow}>
                       <div className={bag.qty}>

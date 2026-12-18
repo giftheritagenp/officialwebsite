@@ -49,11 +49,12 @@ export default async function ArticlePage({
       <div className={styles.articleHero}>
         <Image
           src={article.img}
-          alt=""
+          alt={article.conceptImage ? `Illustrative concept for ${article.title}` : ""}
           fill
           sizes="100vw"
           priority
         />
+        {article.conceptImage && <span className={styles.imageBadge}>Illustrative concept</span>}
       </div>
 
       <div className={styles.articleBody}>

@@ -1,8 +1,8 @@
 /**
  * Homepage content — Gift Heritage Nepal.
  * Structure and slots match the reference 1:1; the brand, products and copy
- * are Gift Heritage Nepal's: handmade candles, tableware, soaps, lights and
- * apparel, made and gift-wrapped in Kathmandu.
+ * are Gift Heritage Nepal's: hand-poured candles, selected bowls and candle
+ * jars, soaps, lights and apparel, gift-wrapped in Bhaktapur.
  */
 
 export const brand = {
@@ -22,7 +22,7 @@ export const brand = {
 export const announcements = [
   "Free delivery inside Kathmandu Valley on orders over Rs 5,000",
   "Dashain & Tihar gift boxes — pre-order open",
-  "Hand-poured in Kathmandu",
+  "Candles hand-poured in Bhaktapur",
   "7-day returns, no questions",
   "Join the list for early access",
 ];
@@ -33,15 +33,15 @@ export const nav = {
 };
 
 export const hero = {
-  eyebrow: "( Handmade in Kathmandu )",
+  eyebrow: "( Gift-wrapped in Bhaktapur )",
   title: "Crafted for Giving",
   description:
     "Handcrafted gifts made with heart and attention to detail. Find something meaningful that shows you care, and make every occasion feel unforgettable.",
   ctaPrimary: "Shop the collection",
   ctaSecondary: "Explore gifts",
   meta: [
-    "Est. 2019 — Kathmandu",
-    "Candles · Tableware · Soaps",
+    "Est. 2019 — Bhaktapur",
+    "Candles · Bowls & Jars · Soaps",
     "Apparel & lights",
     "Gift-wrapped by hand",
   ],
@@ -57,6 +57,8 @@ export type Product = {
   featured?: boolean;
   /** part of the gift edit (?filter=gift) */
   gift?: boolean;
+  /** Concept art, not a photo of the actual item. */
+  conceptImage?: boolean;
 };
 
 export const newArrivals: Product[] = [
@@ -65,57 +67,63 @@ export const newArrivals: Product[] = [
     name: "Himalayan Cedar Candle",
     category: "Candles",
     price: "Rs 1,850",
-    img: "/images/candle-cedar.jpg",
-    imgHover: "/images/candle-trio.jpg",
+    img: "/images/cedar-glass-candle.jpg",
+    imgHover: "/images/glass-candle-trio.jpg",
     featured: true,
     gift: true,
+    conceptImage: true,
   },
   {
     slug: "rose-oud-candle",
     name: "Rose & Oud Candle",
     category: "Candles",
     price: "Rs 1,950",
-    img: "/images/candle-rose.jpg",
-    imgHover: "/images/candle-cedar.jpg",
+    img: "/images/rose-glass-candle.jpg",
+    imgHover: "/images/cedar-glass-candle.jpg",
     gift: true,
+    conceptImage: true,
   },
   {
     slug: "everest-candle-trio",
     name: "Everest Candle Trio — Gift Set",
     category: "Candles",
     price: "Rs 4,200",
-    img: "/images/candle-trio.jpg",
-    imgHover: "/images/candle-rose.jpg",
+    img: "/images/glass-candle-trio.jpg",
+    imgHover: "/images/rose-glass-candle.jpg",
     gift: true,
+    conceptImage: true,
   },
   {
-    slug: "terracotta-serving-bowl",
-    name: "Terracotta Serving Bowl",
-    category: "Tableware",
+    slug: "premium-serving-bowl",
+    name: "Premium Serving Bowl",
+    category: "Bowls & Jars",
     price: "Rs 2,400",
-    img: "/images/bowl-terracotta.jpg",
-    imgHover: "/images/bowl-stoneware.jpg",
+    img: "/images/premium-serving-bowl.jpg",
+    imgHover: "/images/aesthetic-gift-bowls.jpg",
+    conceptImage: true,
   },
 ];
 
 export const bestsellers: Product[] = [
   {
-    slug: "brass-rim-plates",
-    name: "Brass-Rim Dinner Plates — Set of 2",
-    category: "Tableware",
+    slug: "premium-candle-jar",
+    name: "Premium Candle Jar",
+    category: "Bowls & Jars",
     price: "Rs 3,600",
-    img: "/images/plates-brass.jpg",
-    imgHover: "/images/bowl-stoneware.jpg",
+    img: "/images/premium-candle-jar.jpg",
+    imgHover: "/images/premium-candle-jar.jpg",
     gift: true,
+    conceptImage: true,
   },
   {
-    slug: "stoneware-gift-bowls",
-    name: "Stoneware Gift Bowls — Pair",
-    category: "Tableware",
+    slug: "aesthetic-gift-bowls",
+    name: "Aesthetic Gift Bowls — Pair",
+    category: "Bowls & Jars",
     price: "Rs 2,950",
-    img: "/images/bowl-stoneware.jpg",
-    imgHover: "/images/bowl-terracotta.jpg",
+    img: "/images/aesthetic-gift-bowls.jpg",
+    imgHover: "/images/premium-serving-bowl.jpg",
     gift: true,
+    conceptImage: true,
   },
   {
     slug: "neem-turmeric-soap",
@@ -202,18 +210,20 @@ export const bestsellers: Product[] = [
   },
 ];
 
-export const categories = [
+export const categories: { slug: string; title: string; desc: string; img: string; conceptImage?: boolean }[] = [
   {
     slug: "candles",
     title: "Candles",
-    desc: "Hand-poured soy wax, wooden wicks, ceramic vessels worth keeping.",
-    img: "/images/candle-trio.jpg",
+    desc: "Hand-poured candles chosen for gifting.",
+    img: "/images/glass-candle-trio.jpg",
+    conceptImage: true,
   },
   {
-    slug: "tableware",
-    title: "Tableware",
-    desc: "Terracotta and stoneware plates and bowls made for the table.",
-    img: "/images/plates-brass.jpg",
+    slug: "tableware", // retain existing filter links
+    title: "Bowls & Jars",
+    desc: "Aesthetic bowls and premium candle jars for giving and keeping.",
+    img: "/images/premium-serving-bowl.jpg",
+    conceptImage: true,
   },
   {
     slug: "soaps",
@@ -236,17 +246,18 @@ export const categories = [
 ];
 
 export const stripMarquee = [
-  "Handmade in Kathmandu",
+  "Gift-wrapped in Bhaktapur",
   "Gift-wrapped by hand",
-  "Small batches, made in Nepal",
+  "Selected and gift-wrapped with care",
 ];
 
-export const editorials = [
+export const editorials: { eyebrow: string; title: string; cta: string; img: string; conceptImage?: boolean }[] = [
   {
     eyebrow: "Gift edit — Dashain & Tihar",
     title: "Five gifts that arrive ready to give.",
     cta: "Shop the gift edit",
-    img: "/images/candle-trio.jpg",
+    img: "/images/glass-candle-trio.jpg",
+    conceptImage: true,
   },
   {
     eyebrow: "Lookbook — Heritage",
@@ -259,7 +270,7 @@ export const editorials = [
 export const process = {
   label: "( Made by hand )",
   statement:
-    "Everything starts in our local workshop. Candles are poured by hand, ceramics thrown on the wheel, and apparel cut from heavyweight cotton. Each order is wrapped in kraft paper and tied with jute before it leaves us — nothing arrives needing a gift bag.",
+    "Everything starts in our local workshop. Candles are poured by hand, aesthetic bowls and premium candle jars are selected for gifting, and apparel is cut from heavyweight cotton. Each order is wrapped in kraft paper and tied with jute before it leaves us — nothing arrives needing a gift bag.",
 };
 
 export const reviews = {
@@ -272,17 +283,17 @@ export const reviews = {
   items: [
     {
       quote:
-        "The cedar candle arrived wrapped in kraft paper with a handwritten note. It burned for three evenings and the jar now holds my brushes.",
+        "The cedar candle arrived wrapped in kraft paper with a handwritten note. The scent and presentation felt so thoughtful.",
       name: "Prakriti S.",
       city: "Lalitpur",
       bought: "Himalayan Cedar Candle",
     },
     {
       quote:
-        "Bought the brass-rim plates for my mother and ended up ordering a second set for our own table.",
+        "Bought the rose soap for my mother and ended up ordering another bar for our own home.",
       name: "Anish T.",
       city: "Kathmandu",
-      bought: "Brass-Rim Dinner Plates",
+      bought: "Himalayan Rose Soap Bar",
     },
     {
       quote:
@@ -307,10 +318,10 @@ export const reviews = {
     },
     {
       quote:
-        "Ordered on a Tuesday, delivered Thursday inside the valley, and the bowls were wrapped properly. No chips.",
+        "Ordered on a Tuesday, delivered Thursday inside the valley, and the neem soap was wrapped with real care.",
       name: "Bikash M.",
       city: "Kathmandu",
-      bought: "Stoneware Gift Bowls",
+      bought: "Neem & Turmeric Soap",
     },
   ],
 };
@@ -319,7 +330,7 @@ export const lookbook = {
   eyebrow: "( Lookbook — Heritage )",
   title: "Kept, not replaced",
   copy:
-    "Heavyweight tees, retro shirts and the pieces they get given with — shot over one weekend in Patan, everything still in the same box it arrived in.",
+    "Apparel photographed in Patan, alongside illustrative gifting ideas for candles, bowls and candle jars.",
   cta: "View the lookbook",
   img: "/images/lookbook.jpg",
 };
@@ -336,14 +347,16 @@ export const journal = {
       excerpt:
         "What to give when you do not know the person well, and why the box matters as much as what is inside it.",
       img: "/images/soap-box.jpg",
+      conceptImage: false,
     },
     {
       category: "Care",
       read: "3 min",
       title: "How to make a candle burn evenly",
       excerpt:
-        "The first burn decides everything. Trim the wick, wait for the full pool, and it will never tunnel.",
-      img: "/images/candle-cedar.jpg",
+        "An even first burn and a trimmed wick can help a candle burn more evenly.",
+      img: "/images/cedar-glass-candle.jpg",
+      conceptImage: true,
     },
     {
       category: "Style",
@@ -352,6 +365,7 @@ export const journal = {
       excerpt:
         "Layered under a retro shirt, alone with trousers, or under a jacket — same tee, three different outfits.",
       img: "/images/product-chalk.jpg",
+      conceptImage: false,
     },
   ],
 };
@@ -362,12 +376,12 @@ export const instagram = {
   copy: "Tag #GiftHeritageNepal to be featured.",
   cta: "Follow on Instagram",
   tiles: [
-    { img: "/images/candle-rose.jpg", handle: "@aashma.creates" },
-    { img: "/images/model-a.jpg", handle: "@rohit.wears" },
-    { img: "/images/soap-rose.jpg", handle: "@sneha.r" },
-    { img: "/images/plates-brass.jpg", handle: "@thejalmess" },
-    { img: "/images/lamp-copper.jpg", handle: "@korala.studio" },
-    { img: "/images/product-chalk.jpg", handle: "@bikash.m" },
+    { img: "/images/rose-glass-candle.jpg", handle: null, conceptImage: true },
+    { img: "/images/model-a.jpg", handle: "@rohit.wears", conceptImage: false },
+    { img: "/images/soap-rose.jpg", handle: "@sneha.r", conceptImage: false },
+    { img: "/images/premium-candle-jar.jpg", handle: null, conceptImage: true },
+    { img: "/images/lamp-copper.jpg", handle: "@korala.studio", conceptImage: false },
+    { img: "/images/product-chalk.jpg", handle: "@bikash.m", conceptImage: false },
   ],
 };
 

@@ -34,10 +34,11 @@ export function Journal() {
                 <Image
                   className={styles.img}
                   src={item.img}
-                  alt=""
+                  alt={item.conceptImage ? `Illustrative concept for ${item.title}` : ""}
                   fill
                   sizes="(max-width: 809px) 92vw, 33vw"
                 />
+                {item.conceptImage && <span className={styles.conceptBadge}>Illustrative concept</span>}
               </span>
               <span className={styles.cardBody}>
                 <span className={styles.metaline}>

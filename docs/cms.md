@@ -35,10 +35,19 @@ With the server running:
 curl -X POST http://localhost:3000/api/seed -H "x-seed-token: dev-seed-token"
 ```
 
-This creates the admin account, imports the 19 product photographs, the five
-collections, six occasions, all 16 products (with variants, dimensions,
-manufacturer and bestseller flags), the announcement messages and two demo
-discount codes. It is idempotent: running it again only tops up what is missing.
+This creates the admin account, imports the product images, the five
+collections, six occasions, all 16 products (with variants and bestseller
+flags), the announcement messages and two demo discount codes. Concept listings
+are seeded without invented dimensions or manufacturer details. The seed is
+idempotent: running it again only tops up or refreshes recognized demo records.
+
+After the bowls-and-candle-jars catalogue refresh, rerun this endpoint to update
+recognizable original demo products and the two affected collections in an
+existing CMS. It preserves prices, stock, SKUs and staff-edited product stories
+or primary images; custom CMS records should be reviewed manually. The new
+candle, bowl and candle-jar images are illustrative concepts, not photographs
+of confirmed inventory or materials. Confirm specifications, dimensions and
+makers, and replace concepts with real product photos before publishing.
 
 Default admin account: `hello@giftheritagenepal.com` / `Heritage@2026` — change
 the password after the first login.
@@ -107,7 +116,7 @@ there.
 | Collection | What it holds |
 |---|---|
 | **Products** | Everything sold, in the eight sections the brief specifies. |
-| **Collections** | Storefront categories (Candles, Tableware, Soaps, Lights, Apparel). Improves product filtering. |
+| **Collections** | Storefront categories (Candles, Bowls & Jars, Soaps, Lights, Apparel). Improves product filtering. |
 | **Occasions** | Dashain, Tihar, weddings, housewarming, birthdays, corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
 | **Discounts** | Codes validated server-side at checkout. |

@@ -28,39 +28,44 @@ type Props = {
 export function ProductCard({ product, className, priority, variant = "grid", framed }: Props) {
   const { add } = useCart();
   const href = `/shop/${product.slug}`;
+  const size = product.category === "Apparel" ? "M" : "One size";
 
   return (
     <article
       className={cn(styles.card, className)}
       data-variant={variant}
+      data-featured={product.featured ? "true" : undefined}
       data-framed={framed ? "true" : undefined}
     >
       {/* the quick-add button cannot live inside the card link, so both sit in
           a positioned wrapper that clips the slide */}
       <div className={styles.mediaWrap}>
         <MotionLink href={href} className={styles.media} aria-label={product.name}>
-        <Image
-          className={styles.img}
-          src={product.img}
-          alt={product.name}
-          fill
-          sizes="(max-width: 809px) 80vw, 33vw"
-          priority={priority}
-        />
-        <Image
-          className={cn(styles.img, styles.imgHover)}
-          src={product.imgHover}
-          alt=""
-          aria-hidden="true"
-          fill
-          sizes="(max-width: 809px) 80vw, 33vw"
-        />
+          <Image
+            className={styles.img}
+            src={product.img}
+            alt={product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
+            fill
+            sizes="(max-width: 809px) 80vw, 33vw"
+            priority={priority}
+          />
+          <Image
+            className={cn(styles.img, styles.imgHover)}
+            src={product.imgHover}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="(max-width: 809px) 80vw, 33vw"
+          />
         </MotionLink>
+        {product.conceptImage && (
+          <span className={styles.conceptBadge}>Illustrative concept</span>
+        )}
         <button
           type="button"
           className={styles.bar}
-          onClick={() => add(product.slug, "M")}
-          aria-label={`Quick add ${product.name} in size M`}
+          onClick={() => add(product.slug, size)}
+          aria-label={`Quick add ${product.name}${size === "M" ? " in size M" : ""}`}
         >
           <span className={styles.barLabel}>Quick add +</span>
         </button>

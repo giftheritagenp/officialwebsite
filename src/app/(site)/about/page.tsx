@@ -7,7 +7,7 @@ import styles from "../inner.module.css";
 export const metadata: Metadata = {
   title: `About — ${brand.name}`,
   description:
-    "Gift Heritage Nepal is a Bhaktapur studio making hand-poured candles, hand-thrown ceramics, cold-process soaps, warm lighting and heavyweight apparel.",
+    "Gift Heritage Nepal is a Bhaktapur studio offering hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel.",
 };
 
 export default function AboutPage() {
@@ -16,7 +16,7 @@ export default function AboutPage() {
       <PageHead
         label="( About )"
         title="Made to be given"
-        lead={`${brand.legal} is a Bhaktapur studio making hand-poured candles, hand-thrown ceramics, cold-process soaps, warm lighting and heavyweight apparel — gift-wrapped by hand.`}
+        lead={`${brand.legal} is a Bhaktapur studio offering hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel — gift-wrapped by hand.`}
       />
 
       <div className={styles.articleBody}>
@@ -25,10 +25,10 @@ export default function AboutPage() {
 
           <h2>Why small batches</h2>
           <p>
-            We make gift boxes in small batches so each one gets the attention
-            it deserves. When a scent or a glaze sells through we do not rush a
-            restock: the next batch is made the same way, by the same hands,
-            and it takes as long as it takes.
+            We put together gift boxes in small batches so each one gets the
+            attention it deserves. When a scent or a favorite design sells
+            through, we do not rush a restock: the next batch is chosen with
+            the same care, and it takes as long as it takes.
           </p>
 
           <h2>From Bhaktapur to your door</h2>
@@ -39,23 +39,26 @@ export default function AboutPage() {
             it arrives ready to hand over — no gift bag required.
           </p>
 
-          <h2>What we make</h2>
+          <h2>What we offer</h2>
           <p>
-            Candles and soaps are made in-house, ceramics are thrown and glazed by
-            two potters we have worked with since 2019, lighting is hammered by a
-            metalsmith in Patan, and the apparel is cut from heavyweight cotton and
-            garment-dyed in small runs. Five categories, one standard.
+            Candles and soaps are made in-house. Aesthetic bowls and premium
+            candle jars are selected for their gift-worthy design, lighting is
+            hammered by a metalsmith in Patan, and the apparel is cut from
+            heavyweight cotton and garment-dyed in small runs. Five categories,
+            one standard.
           </p>
         </div>
 
         <div className={styles.wideImage}>
           <Image
-            src="/images/candle-trio.jpg"
-            alt="Three handmade candles ready to give"
+            src="/images/glass-candle-trio.jpg"
+            alt="Illustrative concept of a candle gift set"
             fill
             sizes="100vw"
           />
+          <span className={styles.imageBadge}>Illustrative concept</span>
         </div>
+        <p className={styles.note} style={{ marginTop: 12 }}>Concept only — not a photo of an actual product.</p>
       </div>
     </div>
   );

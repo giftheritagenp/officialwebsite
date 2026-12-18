@@ -60,6 +60,20 @@
   opacity: 0;
 }
 
+.conceptBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 10px;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
 /* quick-add bar slides up from the image bottom on hover */
 .bar {
   position: absolute;
@@ -190,6 +204,16 @@
 @media (max-width: 809.98px) {
   .card[data-variant="feature"] .media {
     height: 460px;
+  }
+  .conceptBadge {
+    top: 8px;
+    right: 6px;
+    padding: 5px 6px;
+    font-size: 9px;
+  }
+  /* Both labels must stay legible on two-up phone cards. */
+  .card[data-featured="true"] .conceptBadge {
+    top: 40px;
   }
   .bar {
     display: none; /* touch: no hover state — keep card static */

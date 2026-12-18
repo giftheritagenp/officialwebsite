@@ -354,25 +354,27 @@ excluded anywhere.
 ## 10. Rebrand: Gift Heritage Nepal
 
 The design system and page structure were built for a placeholder streetwear
-brand; the client's actual business is **Gift Heritage Nepal** — handmade
-candles, tableware, soaps, lighting and apparel, made and gift-wrapped in
-Kathmandu. Everything user-facing was rewritten around that.
+brand; the site was then adapted for **Gift Heritage Nepal**, a Bhaktapur studio
+with hand-poured candles, selected aesthetic bowls and premium candle jars,
+soaps, lighting and apparel. This is a historical design audit: the earlier
+demo catalogue and imagery were corrected later. Current bowl and candle-jar
+visuals are illustrative concepts, not confirmed product photographs.
 
 ### Content
 
 - **Brand**: name, legal entity (Gift Heritage Nepal Pvt. Ltd.), email,
   Instagram handle, hashtag (`#GiftHeritageNepal`), city and studio address.
-- **Categories**: five — Candles, Tableware, Soaps, Lights, Apparel — replacing
+- **Categories**: five — Candles, Bowls & Jars, Soaps, Lights, Apparel — replacing
   Tees / Longsleeves / Multipacks.
 - **Catalogue**: 16 products with slugs, per-category copy, specs and prices in
   **NPR** (`Rs 1,850`), replacing £ pricing.
-- **Copy**: hero ("Made to be given."), announcements, marquee, editorial duo,
+- **Copy**: hero ("Crafted for Giving"), announcements, marquee, editorial duo,
   process ("Made by hand"), reviews (Nepali names and cities), lookbook, journal
   (3 new articles), Instagram, next drop, newsletter, footer, about, help,
   legal and 404.
 - **Help**: delivery and returns rewritten for Kathmandu Valley (free over
   Rs 5,000, Rs 150 otherwise; Rs 350 elsewhere in Nepal), size guide reframed
-  as apparel-only since candles and ceramics are one size.
+  as apparel-only since candles, bowls and jars are one size.
 
 ### Structure this forced
 
@@ -391,10 +393,11 @@ Kathmandu. Everything user-facing was rewritten around that.
 
 ### Imagery
 
-10 new product photographs were generated for candles, ceramics and soaps (a
-t-shirt on a candle listing would have been an instant failure). Apparel
-products keep the existing garment photography, which already matched the brief.
-Unused images were deleted.
+The first demo used generated product imagery. The original candle, bowl and
+plate visuals were subsequently retired because they suggested unsupported
+materials. Their current replacements are explicitly labelled non-ceramic
+illustrative concepts; they do not establish actual materials, stock or makers.
+Apparel products keep the existing garment photography.
 
 **Known gap:** the per-turn image budget stopped at 10, so **string lights, a
 salt lamp and photography for retro shirts, trousers, joggers and shorts are not

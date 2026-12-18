@@ -50,7 +50,7 @@ export function Hero() {
       {/* soft wash of the hero garment shot, bottom right — decorative */}
       <div className={styles.wash} aria-hidden="true">
         <Image
-          src="/images/candle-trio.jpg"
+          src="/images/model-a.jpg"
           alt=""
           fill
           sizes="(max-width: 810px) 100vw, 40vw"

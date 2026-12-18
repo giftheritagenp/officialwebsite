@@ -7,7 +7,7 @@ import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
   title: `Lookbook — ${brand.name}`,
-  description: "Heritage: heavyweight tees, retro shirting and the handmade pieces they are given with, shot in Patan.",
+  description: "Heritage: apparel photographed in Patan with illustrative candle, bowl and candle-jar gifting ideas.",
 };
 
 export default function LookbookPage() {
@@ -16,7 +16,7 @@ export default function LookbookPage() {
       <PageHead
         label="( Lookbook )"
         title="Late Hours"
-        lead="Chapter 03. Heavyweight tees and retro shirting shot in Patan over one weekend, alongside the candles, ceramics and lights they get given with."
+        lead="Chapter 03. Heavyweight tees and retro shirting photographed in Patan, alongside illustrative gift-pairing concepts for candles, aesthetic bowls and premium candle jars."
       />
 
       <div className={styles.lookGrid}>
@@ -27,11 +27,12 @@ export default function LookbookPage() {
             >
               <Image
                 src={shot.img}
-                alt={shot.caption}
+                alt={shot.conceptImage ? `Illustrative concept: ${shot.caption}` : shot.caption}
                 fill
                 sizes={i === 2 ? "100vw" : "(max-width: 809px) 100vw, 50vw"}
                 priority={i < 2}
               />
+              {shot.conceptImage && <span className={styles.imageBadge}>Illustrative concept</span>}
             </div>
             <figcaption className={styles.lookCaption}>
               <strong>{shot.caption}</strong>
