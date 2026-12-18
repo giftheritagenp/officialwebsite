@@ -8,8 +8,8 @@ import { brand } from "@/data/home";
 import { allProducts, productCategorySlug } from "@/data/site";
 import styles from "../collections.module.css";
 
-/** Lights and Apparel retain the existing Collection filters until their
- * dedicated pages are designed. Unknown collection paths are real 404s. */
+/** Only the three finished editorial collections use this template. Lights
+ * and Apparel have separate Coming Soon routes; unknown paths are real 404s. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
