@@ -8,7 +8,7 @@ import { collectionHref } from "@/data/collection-pages";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
-/** Find your fit — 3 tall ink cards (h640 desktop) with label + title + arrow. */
+/** Five gift categories: desktop 3 + 2; mobile Candles then two paired rows. */
 export function Categories() {
   return (
     <section className={styles.section} aria-label="Find your fit">

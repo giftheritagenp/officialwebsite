@@ -103,14 +103,14 @@ export const getStoreSettings = cache(async () => {
   });
 });
 
-/** Products carrying the "Show in Bestsellers" flag, newest first. */
+/** Eight products carrying the "Show in Bestsellers" flag, newest first. */
 export const getBestsellerProducts = cache(async (): Promise<Product[]> => {
   return safe(async () => {
     const payload = await db();
     const result = await payload.find({
       collection: "products",
       where: { featuredBestSeller: { equals: true } },
-      limit: 12,
+      limit: 8,
       depth: 1,
     });
     return result.docs.map((doc) => {

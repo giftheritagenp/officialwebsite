@@ -3,7 +3,8 @@
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
- *   product cards: framed Shop/Collection cards; Bestsellers desktop parity and mobile editorial grid
+ *   product cards: framed Shop/Collection cards; eight Bestsellers with 1px borders at all widths
+ *   category tiles: Candles full width, Bowls/Soaps and Lights/Apparel in mobile pairs
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
  *   coming soon: two category URLs, exact strip imagery, leftward loop, reduced motion
  *   Instagram: desktop image grid, mobile looping slider, pause and reduced-motion swipe
@@ -235,6 +236,12 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
   await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
   const bestsellerCard = await page.$eval(
     'section[aria-label="Bestsellers"] article[data-variant="grid"]', cardAppearance);
+  const bestsellerLinks = await page.$$eval(
+    'section[aria-label="Bestsellers"] article[data-variant="grid"] a[class*="name"]',
+    (links) => links.map((link) => link.getAttribute("href")));
+  check(`Bestsellers shows only eight distinct products at ${width}px`,
+    bestsellerLinks.length === 8 && new Set(bestsellerLinks).size === 8 &&
+    bestsellerLinks.every((href) => href?.startsWith("/shop/")));
   const mobileBestsellers = width <= 809 ? await page.$eval(
     'section[aria-label="Bestsellers"] [class*="grid"]', (grid) => {
       const cards = [...grid.querySelectorAll('article[data-variant="grid"]')];
@@ -250,6 +257,7 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
         columns,
         gap: getComputedStyle(grid).gap,
         background: getComputedStyle(grid.closest("section")).backgroundColor,
+        allOutlines: cards.every((card) => getComputedStyle(card).borderWidth === "1px"),
         noScrolling: grid.scrollWidth <= grid.clientWidth + 1 &&
           document.documentElement.scrollWidth <= innerWidth + 1,
         allProducts: cards.length >= 4 && cards.every((card) =>
@@ -307,7 +315,10 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
       mobileBestsellers.columns === (width >= 600 ? 3 : 2) &&
       mobileBestsellers.gap === (width >= 600 ? "32px 12px" : "28px 8px") &&
       mobileBestsellers.background === "rgb(241, 239, 234)" &&
-      bestsellerCard.borderWidth === "0px" && bestsellerCard.padding === "0px" &&
+      mobileBestsellers.allOutlines && bestsellerCard.borderWidth === "1px" &&
+      bestsellerCard.borderStyle === "solid" &&
+      bestsellerCard.borderColor === "rgb(76, 92, 104)" &&
+      bestsellerCard.padding === "0px" &&
       bestsellerCard.background === "rgba(0, 0, 0, 0)" &&
       Math.abs(mobileBestsellers.imageRatio - 4 / 5) < 0.01 &&
       mobileBestsellers.rows && mobileBestsellers.noScrolling &&
@@ -379,6 +390,53 @@ const homeCategories = await page.$$eval('section[aria-label="Find your fit"] a[
   (links) => links.map((link) => link.getAttribute("href")));
 check("homepage category tiles reach the same collection destinations",
   JSON.stringify(homeCategories) === JSON.stringify(expectedCategoryLinks), homeCategories.join(", "));
+for (const width of [1440, 810, 809, 768, 600, 599, 390, 320]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+  const tileLayout = await page.$eval('section[aria-label="Find your fit"]', (section) => {
+    const grid = section.querySelector('[class*="grid"]');
+    const tiles = [...grid.querySelectorAll('a[class*="card"]')];
+    const boxes = tiles.map((tile) => tile.getBoundingClientRect());
+    const box = grid.getBoundingClientRect();
+    const inside = (child, parent) => child.left >= parent.left - 1 &&
+      child.right <= parent.right + 1 && child.top >= parent.top - 1 &&
+      child.bottom <= parent.bottom + 1;
+    const separated = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 ||
+      a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+    const inRow = (left, right, above) => Math.abs(left.top - right.top) < 1 &&
+      Math.abs(left.height - right.height) < 1 && left.right < right.left &&
+      left.top >= above.bottom + 11;
+    return {
+      candleFullWidth: Math.abs(boxes[0].left - box.left) < 1 &&
+        Math.abs(boxes[0].width - box.width) < 1,
+      desktopLeadRow: boxes.slice(0, 3).every((rect) => Math.abs(rect.top - boxes[0].top) < 1),
+      bowlsAndSoapsPaired: inRow(boxes[1], boxes[2], boxes[0]),
+      lightsAndApparelPaired: inRow(boxes[3], boxes[4], boxes[2]),
+      captionsFit: tiles.every((tile) => {
+        const rect = tile.getBoundingClientRect();
+        const title = tile.querySelector('[class*="cardTitle"]');
+        const desc = tile.querySelector('[class*="cardDesc"]');
+        const arrow = tile.querySelector('[class*="arrow"]');
+        const badge = tile.querySelector('[class*="conceptBadge"]');
+        return [title, desc, arrow, badge].filter(Boolean).every((child) =>
+          inside(child.getBoundingClientRect(), rect)) &&
+          [title, desc, badge].filter(Boolean).every((child) =>
+            child.scrollWidth <= child.clientWidth + 1) &&
+          separated(title.getBoundingClientRect(), arrow.getBoundingClientRect()) &&
+          separated(desc.getBoundingClientRect(), arrow.getBoundingClientRect());
+      }),
+      conceptBadges: tiles.filter((tile) => tile.querySelector('[class*="conceptBadge"]')).length,
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  });
+  check(`Find your gift matches its responsive card rows at ${width}px`,
+    (width <= 809
+      ? tileLayout.candleFullWidth && tileLayout.bowlsAndSoapsPaired
+      : tileLayout.desktopLeadRow) &&
+    tileLayout.lightsAndApparelPaired && tileLayout.captionsFit &&
+    tileLayout.conceptBadges === 2 && tileLayout.pageWidth === width,
+    JSON.stringify(tileLayout));
+}
 
 for (const width of [1440, 810, 390, 320]) {
   await page.setViewport({ width, height: 900 });
@@ -795,6 +853,12 @@ for (const width of [1440, 360]) {
   await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
   await page.$eval('section[aria-label="Brand statement"]', (section) =>
     section.scrollIntoView({ block: "center" }));
+  const afterMarquee = await page.$eval('section[aria-label="Brand statement"]', (section) => ({
+    next: section.nextElementSibling?.getAttribute("aria-label"),
+    hasOldDuo: Boolean(document.querySelector('main section[aria-label="Editorial"]')),
+  }));
+  check(`Bestsellers immediately follows the marquee at ${width}px`,
+    afterMarquee.next === "Bestsellers" && !afterMarquee.hasOldDuo);
   const before = await page.evaluate(() => {
     const track = document.querySelector('section[aria-label="Brand statement"] [class*="track"]');
     const groups = [...track.children];

@@ -133,15 +133,18 @@
   .section {
     padding-block: 72px;
   }
-  /* reference stacks the category cards to one column at the phone width */
+  /* Candles leads at full width, then Bowls & Jars / Soaps and
+     Lights / Apparel each share a row. Desktop keeps its 3 + 2 grid. */
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-top: 32px;
   }
-  /* the desktop spans must not leak into the stacked layout */
-  .card:nth-child(n) {
-    grid-column: auto;
+  .card:first-child {
+    grid-column: 1 / -1;
+  }
+  .card:nth-child(n + 2) {
+    grid-column: span 1;
   }
   .card {
     height: 440px;
@@ -154,5 +157,37 @@
   }
   .cardDesc {
     font-size: 12px;
+  }
+}
+
+@media (max-width: 599.98px) {
+  /* Half-width tiles need a compact caption so the descriptions and arrows
+     remain readable without covering one another on narrow phones. */
+  .card:nth-child(n + 2) {
+    height: clamp(280px, 65vw, 350px);
+  }
+  .card:nth-child(n + 2) .cardBody {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "desc" "arrow";
+    gap: 4px;
+    padding: 12px;
+  }
+  .card:nth-child(n + 2) .cardTitle {
+    font-size: clamp(18px, 5vw, 22px);
+  }
+  .card:nth-child(n + 2) .cardDesc {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .card:nth-child(n + 2) .arrow {
+    justify-self: end;
+    font-size: 20px;
+  }
+  .card:nth-child(2) .conceptBadge {
+    top: 8px;
+    right: 8px;
+    max-width: calc(100% - 16px);
+    padding: 5px 6px;
+    font-size: 8px;
   }
 }

@@ -170,7 +170,7 @@ occasion list and deploy when changing public listings.
 8. **“Show in Bestsellers”** — on the *Gifting* tab
 
 Products with the bestseller flag checked are the only thing the homepage
-“Bestsellers” grid reads. Unchecking it removes the product on the next admin
+“Bestsellers” grid reads (up to eight checked products, newest first). Unchecking it removes the product on the next admin
 save (the collection's afterChange hook revalidates the storefront).
 
 ## Code snippets (head / body / footer)
