@@ -402,7 +402,7 @@ export const footer = {
     },
     {
       title: "Help",
-      links: ["Help & FAQ", "Size guide", "Contact", "Shipping & returns"],
+      links: ["Help & FAQ", "Contact", "Shipping & returns"],
     },
     {
       title: "Follow",

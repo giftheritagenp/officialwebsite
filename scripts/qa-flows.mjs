@@ -91,8 +91,8 @@ check("mobile menu opens on an inner page", !!menuOpen);
 const mobileLinks = await page.$$eval('[role="dialog"] a', (links) =>
   links.map((link) => link.getAttribute("href"))
 );
-check("mobile menu has only the requested links", JSON.stringify(mobileLinks) ===
-  JSON.stringify(["/shop", "/collection", "/occasions", "/journal", "/help", "/bag"]),
+check("mobile header omits Help but retains the other menu links", JSON.stringify(mobileLinks) ===
+  JSON.stringify(["/shop", "/collection", "/occasions", "/journal", "/bag"]),
   mobileLinks.join(", "));
 
 const locked = await page.evaluate(() => getComputedStyle(document.body).overflow);
@@ -153,20 +153,37 @@ const desktopLeft = await page.$$eval('nav[aria-label="Primary"] > ul:first-of-t
 const desktopRight = await page.$$eval('nav[aria-label="Primary"] > ul:last-of-type a', (links) =>
   links.map((link) => link.getAttribute("href"))
 );
-check("desktop header shows Shop, Collection, Occasions, Journal and Help on the left",
-  JSON.stringify(desktopLeft) === JSON.stringify(["/shop", "/collection", "/occasions", "/journal", "/help"]),
+check("desktop header shows Shop, Collection, Occasions and Journal without Help",
+  JSON.stringify(desktopLeft) === JSON.stringify(["/shop", "/collection", "/occasions", "/journal"]),
   desktopLeft.join(", "));
 check("Bag is the only desktop header link on the right",
   JSON.stringify(desktopRight) === JSON.stringify(["/bag"]), desktopRight.join(", "));
 const footerHelp = await page.$$eval('footer nav[aria-label="Help"] a', (links) =>
   links.map((link) => link.getAttribute("href"))
 );
-check("Help and About remain in the footer",
-  footerHelp.includes("/help") &&
-  Boolean(await page.$('footer nav[aria-label="Brand"] a[href="/about"]')));
-await page.click('nav[aria-label="Primary"] > ul:first-of-type a[href="/help"]');
+check("Help and About stay in the footer, without a dead Size guide link",
+  JSON.stringify(footerHelp) === JSON.stringify(["/help", "/help#contact", "/help#shipping"]) &&
+  Boolean(await page.$('footer nav[aria-label="Brand"] a[href="/about"]')),
+  footerHelp.join(", "));
+await page.click('footer nav[aria-label="Help"] a[href="/help"]');
 await page.waitForFunction(() => location.pathname === "/help");
-check("moved Help link navigates to the Help page", new URL(page.url()).pathname === "/help");
+check("footer Help link still opens the Help page", new URL(page.url()).pathname === "/help");
+const helpSections = await page.$$eval('main section[id]', (sections) =>
+  sections.map((section) => [section.id, section.querySelector("h2")?.textContent?.trim()]));
+check("Help page has Shipping & returns and Contact, no Size guide or table",
+  JSON.stringify(helpSections) === JSON.stringify([["shipping", "Shipping & returns"], ["contact", "Contact"]]) &&
+  (await page.$$("main table")).length === 0, JSON.stringify(helpSections));
+await page.goto(`${BASE}/shop/heritage-heavyweight-tee`, { waitUntil: "networkidle2" });
+const apparelHelp = await page.evaluate(() => ({
+  sizeChoices: document.querySelectorAll('main [role="group"] button').length,
+  sizingLink: document.querySelector('main [class*="sizesHead"] a[href="/help#contact"]')?.textContent?.trim(),
+  shippingLink: document.querySelector('main a[href="/help#shipping"]')?.textContent?.trim(),
+  deadLink: Boolean(document.querySelector('a[href="/help#sizing"]')),
+}));
+check("apparel retains sizes and links to the remaining Help sections",
+  apparelHelp.sizeChoices === 6 && apparelHelp.sizingLink === "Ask about sizing" &&
+  apparelHelp.shippingLink === "Shipping details" && !apparelHelp.deadLink,
+  JSON.stringify(apparelHelp));
 
 /* ---------- shared product card styling ---------- */
 const cardAppearance = (card) => {
