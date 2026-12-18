@@ -15,6 +15,18 @@
   pointer-events: none;
 }
 
+.imageFrame {
+  position: absolute;
+  inset: 0;
+}
+
+/* Category imagery is square/portrait. Set it to the right of the shared
+   full-height hero so its subject remains in frame without stretching it. */
+.collectionHero .imageFrame {
+  left: auto;
+  width: 65%;
+}
+
 .backgroundImage {
   object-fit: cover;
   object-position: center;
@@ -31,6 +43,27 @@
     rgba(241, 239, 234, 0.22) 75%,
     rgba(241, 239, 234, 0.08) 100%
   );
+}
+
+/* Preserve the four-column copy's legibility even where the image is dark. */
+.collectionHero .backgroundVeil {
+  background:
+    linear-gradient(0deg, rgba(241, 239, 234, 0.94), transparent 54%),
+    linear-gradient(90deg, var(--bone) 0%, rgba(241, 239, 234, 0.96) 30%, rgba(241, 239, 234, 0.5) 72%, rgba(241, 239, 234, 0.25) 100%);
+}
+
+.conceptBadge {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  right: var(--pad-x);
+  padding: 7px 10px;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .inner {
@@ -91,6 +124,12 @@
   color: var(--muted);
 }
 
+.collectionHero .eyebrow,
+.collectionHero .description,
+.collectionHero .metaIndex {
+  color: var(--ink);
+}
+
 @media (max-width: 1199.98px) {
   .hero {
     height: auto;
@@ -135,5 +174,17 @@
   }
   .backgroundVeil {
     background: rgba(241, 239, 234, 0.68);
+  }
+  /* The two-line Bowls & Jars title needs space below the concept badge
+     on narrow phones; allow the hero to grow rather than overlap the eyebrow. */
+  .collectionHero .inner {
+    padding-top: 72px;
+  }
+  .collectionHero .imageFrame {
+    left: 0;
+    width: 100%;
+  }
+  .collectionHero .backgroundVeil {
+    background: linear-gradient(0deg, rgba(241, 239, 234, 0.95), rgba(241, 239, 234, 0.82));
   }
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import styles from "./Categories.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { categories } from "@/data/home";
+import { collectionHref } from "@/data/collection-pages";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
@@ -24,7 +25,7 @@ export function Categories() {
           {categories.map((cat) => (
             <motion.a
               key={cat.slug}
-              href={`/collection?category=${cat.slug}`}
+              href={collectionHref(cat.slug)}
               className={styles.card}
               variants={enterItem}
             >

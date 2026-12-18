@@ -229,7 +229,7 @@ export const categories: { slug: string; title: string; desc: string; img: strin
   {
     slug: "soaps",
     title: "Soaps",
-    desc: "Cold-pressed bars, cured six weeks, boxed ready to give.",
+    desc: "Cold-process bars, cured six weeks, boxed ready to give.",
     img: "/images/soap-box.jpg",
   },
   {

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { allProducts, articles, legalPages } from "@/data/site";
+import { collectionPages } from "@/data/collection-pages";
 import { SITE_URL } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,6 +14,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: path === "" ? 1 : 0.8,
     })
   );
+
+  const categoryRoutes = collectionPages.map((collection) => ({
+    url: `${SITE_URL}/collections/${collection.slug}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
 
   const productRoutes = allProducts.map((p) => ({
     url: `${SITE_URL}/shop/${p.slug}`,
@@ -35,5 +43,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.2,
   }));
 
-  return [...staticRoutes, ...productRoutes, ...articleRoutes, ...legalRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...articleRoutes, ...legalRoutes];
 }

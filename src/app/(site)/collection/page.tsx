@@ -5,6 +5,7 @@ import { PageHead } from "@/components/layout/PageHead";
 import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
 import { categories, brand } from "@/data/home";
 import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
+import { collectionHref } from "@/data/collection-pages";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
             return (
               <Link
                 key={filter.label}
-                href={filter.value ? `/collection?category=${filter.value}` : "/collection"}
+                href={filter.value ? collectionHref(filter.value) : "/collection"}
                 className={`${styles.chip} ${on ? styles.chipOn : ""}`}
                 aria-current={on ? "page" : undefined}
               >
