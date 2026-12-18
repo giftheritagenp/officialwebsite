@@ -18,7 +18,6 @@ export const navLinks: NavLink[] = [
 
 export const navLinksRight: NavLink[] = [
   { label: "Help", href: "/help" },
-  { label: "Stockists", href: "/about#stockists" },
 ];
 
 /** Prices are stored as display strings ("Rs 1,850"); this parses them back. */
@@ -311,7 +310,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "About", href: "/about" },
       { label: "Lookbook", href: "/lookbook" },
       { label: "Journal", href: "/journal" },
-      { label: "Stockists", href: "/about#stockists" },
     ],
   },
   {
@@ -335,8 +333,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Studio",
     links: [
-      { label: "Thamel, Kathmandu 44600", href: "/about#stockists" },
-      { label: "Nepal", href: "/about#stockists" },
+      { label: brand.address, href: "/about" },
       { label: brand.email, href: `mailto:${brand.email}` },
     ],
   },
@@ -387,7 +384,7 @@ export const helpSections = [
   {
     id: "contact",
     title: "Contact",
-    body: `Questions about a gift, a size or a bulk order: email ${brand.email} and you will get a reply within one working day. The studio is open Sunday to Friday, 10:00–18:00, at Thamel, Kathmandu 44600, Nepal.`,
+    body: `Questions about a gift, a size or a bulk order: email ${brand.email} and you will get a reply within one working day. The studio is open Sunday to Friday, 10:00–18:00, in ${brand.address}.`,
   },
 ];
 
