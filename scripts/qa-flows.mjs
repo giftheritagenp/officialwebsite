@@ -3,7 +3,7 @@
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
- *   product cards: Shop and catalogue frame matches Bestsellers on desktop/phone
+ *   product cards: framed Shop/Collection cards; Bestsellers desktop parity and mobile editorial grid
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
  *   coming soon: two category URLs, exact strip imagery, leftward loop, reduced motion
  *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
@@ -203,11 +203,56 @@ const cardAppearance = (card) => {
     metaColor: getComputedStyle(meta).color,
   };
 };
-for (const width of [1440, 810, 390, 360, 320]) {
+for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
   await page.setViewport({ width, height: 900 });
   await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
   const bestsellerCard = await page.$eval(
     'section[aria-label="Bestsellers"] article[data-variant="grid"]', cardAppearance);
+  const mobileBestsellers = width <= 809 ? await page.$eval(
+    'section[aria-label="Bestsellers"] [class*="grid"]', (grid) => {
+      const cards = [...grid.querySelectorAll('article[data-variant="grid"]')];
+      const first = cards[0];
+      const second = cards[1];
+      const media = first.querySelector('a[class*="media"]');
+      const title = first.querySelector('a[class*="name"]');
+      const price = first.querySelector('span[class*="price"]');
+      const category = first.querySelector('span[class*="meta"]');
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      const box = (el) => el.getBoundingClientRect();
+      return {
+        columns,
+        gap: getComputedStyle(grid).gap,
+        background: getComputedStyle(grid.closest("section")).backgroundColor,
+        noScrolling: grid.scrollWidth <= grid.clientWidth + 1 &&
+          document.documentElement.scrollWidth <= innerWidth + 1,
+        allProducts: cards.length >= 4 && cards.every((card) =>
+          card.querySelector('a[class*="name"]')?.getAttribute("href")?.startsWith("/shop/") &&
+          card.querySelector('span[class*="price"]')?.textContent?.trim().startsWith("Rs ")),
+        rows: Math.abs(box(first).top - box(second).top) < 1 &&
+          box(cards[columns]).top >= box(first).bottom + 27,
+        imageRatio: box(media).width / box(media).height,
+        contentAligned: Math.abs(box(title).left - box(media).left) < 1 &&
+          box(title).top >= box(media).bottom + 8 &&
+          box(price).top >= box(title).bottom && box(category).top >= box(price).bottom,
+        titlesUnclipped: cards.every((card) => {
+          const name = card.querySelector('a[class*="name"]');
+          return name.scrollHeight <= name.clientHeight + 1;
+        }),
+        featuredHidden: cards.every((card) => {
+          const badge = card.querySelector('span[class*="badge"]');
+          return !badge || getComputedStyle(badge).display === "none";
+        }),
+        conceptsVisible: cards.every((card) => {
+          const badge = card.querySelector('span[class*="conceptBadge"]');
+          if (!badge) return true;
+          const image = box(card.querySelector('a[class*="media"]'));
+          const label = box(badge);
+          return getComputedStyle(badge).display !== "none" &&
+            label.left >= image.left && label.right <= image.right &&
+            label.top >= image.top && label.bottom <= image.bottom;
+        }),
+      };
+    }) : null;
   await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
   const shopCard = await page.$eval('main article[data-variant="grid"]', cardAppearance);
   const shopFrames = await page.$$eval('main article[data-variant="grid"]', (cards) =>
@@ -222,13 +267,34 @@ for (const width of [1440, 810, 390, 360, 320]) {
       };
     })
   );
-  check(`Bestsellers uses the requested #4c5c68 border at ${width}px`,
-    bestsellerCard.borderColor === "rgb(76, 92, 104)" && bestsellerCard.borderWidth === "1px");
-  check(`Shop cards match Bestsellers styling at ${width}px`,
-    JSON.stringify(shopCard) === JSON.stringify(bestsellerCard) &&
-    shopFrames.length === 16 && shopFrames.every((card) =>
-      card.framed === "true" && card.borderColor === "rgb(76, 92, 104)"),
-    JSON.stringify(shopCard));
+  if (width >= 810) {
+    check(`Bestsellers keeps the requested #4c5c68 border at ${width}px`,
+      bestsellerCard.borderColor === "rgb(76, 92, 104)" && bestsellerCard.borderWidth === "1px");
+    check(`Shop cards match desktop Bestsellers styling at ${width}px`,
+      JSON.stringify(shopCard) === JSON.stringify(bestsellerCard) &&
+      shopFrames.length === 16 && shopFrames.every((card) =>
+        card.framed === "true" && card.borderColor === "rgb(76, 92, 104)"),
+      JSON.stringify(shopCard));
+  } else {
+    check(`Bestsellers matches the compact editorial grid at ${width}px`,
+      mobileBestsellers.columns === (width >= 600 ? 3 : 2) &&
+      mobileBestsellers.gap === (width >= 600 ? "32px 12px" : "28px 8px") &&
+      mobileBestsellers.background === "rgb(241, 239, 234)" &&
+      bestsellerCard.borderWidth === "0px" && bestsellerCard.padding === "0px" &&
+      bestsellerCard.background === "rgba(0, 0, 0, 0)" &&
+      Math.abs(mobileBestsellers.imageRatio - 4 / 5) < 0.01 &&
+      mobileBestsellers.rows && mobileBestsellers.noScrolling &&
+      mobileBestsellers.contentAligned && mobileBestsellers.titlesUnclipped,
+      JSON.stringify(mobileBestsellers));
+    check(`Bestsellers preserves product links and concept labels at ${width}px`,
+      mobileBestsellers.allProducts && mobileBestsellers.featuredHidden &&
+      mobileBestsellers.conceptsVisible);
+    check(`Shop cards stay framed at ${width}px`,
+      shopFrames.length === 16 && shopFrames.every((card) =>
+        card.framed === "true" && card.borderColor === "rgb(76, 92, 104)") &&
+      shopCard.padding === "10px" && shopCard.imageHeight === 425 &&
+      shopCard.infoPadding === "14px 14px 18px", JSON.stringify(shopCard));
+  }
   check(`Shop prices stay on one line within their cards at ${width}px`,
     shopFrames.every((card) => card.priceFits));
   const badges = await page.$eval('main article[data-variant="grid"][data-featured="true"]', (card) => {
@@ -245,6 +311,14 @@ for (const width of [1440, 810, 390, 360, 320]) {
   check(`Featured and illustrative-concept labels stay separate at ${width}px`,
     badges.separate && badges.contained, JSON.stringify(badges));
 }
+await page.setViewport({ width: 390, height: 900 });
+await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const bestsellerHref = await page.$eval('section[aria-label="Bestsellers"] article a[class*="media"]',
+  (link) => link.getAttribute("href"));
+await page.click('section[aria-label="Bestsellers"] article a[class*="media"]');
+await page.waitForFunction((href) => location.pathname === href, {}, bestsellerHref);
+check("mobile Bestsellers photo opens its product page",
+  new URL(page.url()).pathname === bestsellerHref, bestsellerHref);
 
 /* ---------- collection category landings ---------- */
 const categoryLandings = [

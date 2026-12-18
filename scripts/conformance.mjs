@@ -180,8 +180,15 @@ row("feature card h", (r) => r.featureCardH, (w) => {
   }
   return w >= 810 ? 640 : Math.round(Math.max(460, Math.min(w * 0.65, 600)));
 });
-row("grid card h", (r) => r.gridCardH, () => 425);
-row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : 3));
+// Desktop Bestsellers keep the 425px framed photo. On smaller screens they
+// follow the new 4:5 editorial grid: two columns on phones, three on tablets.
+row("grid card h", (r) => r.gridCardH, (w) => {
+  if (w >= 810) return 425;
+  const columns = w >= 600 ? 3 : 2;
+  const gap = w >= 600 ? 12 : 8;
+  return Math.round(((w - 32 - (columns - 1) * gap) / columns) * 5 / 4);
+});
+row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : w >= 600 ? 3 : 2));
 console.log("");
 // 102% by design; below 810px subpixel glyph rounding drifts it a few
 // tenths of a percent, which is invisible and still spans the footer

@@ -86,7 +86,7 @@ Open `/admin` and sign in with `hello@giftheritagenepal.com` / `Heritage@2026`.
    brief asks for. Open the *Gifting* tab for occasion, collections and the
    “Show in Bestsellers” checkbox.
 3. **Bestsellers round trip** — untick the checkbox, save, open `/` in the
-   storefront: the product is gone from the Bestsellers rail. Tick it again,
+   storefront: the product is gone from the Bestsellers grid. Tick it again,
    save, reload: it is back. (Collection hooks revalidate the page; no deploy.)
 4. **Orders → newest** — every order placed at `/checkout` lands here with its
    customer, delivery address, line items, discount and totals. Change a status
@@ -161,7 +161,7 @@ occasion list and deploy when changing public listings.
 8. **“Show in Bestsellers”** — on the *Gifting* tab
 
 Products with the bestseller flag checked are the only thing the homepage
-“Bestsellers” rail reads. Unchecking it removes the product on the next admin
+“Bestsellers” grid reads. Unchecking it removes the product on the next admin
 save (the collection's afterChange hook revalidates the storefront).
 
 ## Code snippets (head / body / footer)

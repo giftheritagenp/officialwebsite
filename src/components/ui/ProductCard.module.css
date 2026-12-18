@@ -258,8 +258,8 @@
   padding-top: 1px;
 }
 
-/* The two-column phone catalogue has narrower cards than the Bestsellers
-   scroller. Keep the currency with its amount while letting the meta pair
+/* The two-column phone catalogue stays framed even while Bestsellers uses an
+   editorial grid. Keep the currency with its amount while letting the meta pair
    wrap together rather than splitting the price across two lines. */
 .card[data-variant="grid"] .infoMeta {
   flex-wrap: wrap;
@@ -340,6 +340,48 @@
     letter-spacing: 0.02em;
   }
   .infoMeta {
+    padding-top: 0;
+  }
+
+  /* Only the homepage Bestsellers grid adopts the reference's unframed
+     4:5 images and compact name / price / category stack on smaller screens.
+     Shop and collection cards keep their framed catalogue treatment. */
+  .card[data-mobile-editorial="true"] {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    height: auto;
+  }
+  .card[data-mobile-editorial="true"] .media {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .card[data-mobile-editorial="true"] .badge {
+    display: none; /* "Featured" is redundant inside Bestsellers. */
+  }
+  .card[data-mobile-editorial="true"][data-featured="true"] .conceptBadge {
+    top: 8px;
+  }
+  .card[data-mobile-editorial="true"] .info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 0 0;
+  }
+  .card[data-mobile-editorial="true"] .name {
+    display: block;
+    min-height: 0;
+    flex: none;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+  .card[data-mobile-editorial="true"] .infoMeta {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 4px;
+    max-width: none;
     padding-top: 0;
   }
 }
