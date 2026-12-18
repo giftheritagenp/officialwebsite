@@ -259,7 +259,7 @@ export const editorials = [
 export const process = {
   label: "( Made by hand )",
   statement:
-    "Everything starts in our Kathmandu workshop. Candles are poured by hand, ceramics thrown on the wheel, soaps cured for six weeks and apparel cut from heavyweight cotton. Each order is wrapped in kraft paper and tied with jute before it leaves us — nothing arrives needing a gift bag.",
+    "Everything starts in our local workshop. Candles are poured by hand, ceramics thrown on the wheel, and apparel cut from heavyweight cotton. Each order is wrapped in kraft paper and tied with jute before it leaves us — nothing arrives needing a gift bag.",
   stats: [
     { value: 6, suffix: "", caption: "weeks curing for every soap bar" },
     { value: 12, suffix: "", caption: "makers and artisans in the workshop" },
