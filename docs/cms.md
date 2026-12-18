@@ -131,13 +131,19 @@ there.
 
 ### Storefront browsing
 
-`/shop`, `/collection` and `/occasions` use the same checked-in product catalogue
-and card grid. Collection uses the categories in `src/data/home.ts`, with the
-same filters as Shop. Occasions uses the curated product-slug lists in
-`src/data/occasions.ts`; one product can appear under several occasions. Changing
-an admin relationship alone does **not** change these storefront lists: Shop's
-prices, product pages and cart also come from the checked-in catalogue. Update
-the catalogue or occasion list and deploy when changing public listings.
+`/shop`, `/collection`, `/occasions` and the category landings use the same
+checked-in product catalogue and framed card grid. Collection uses the
+categories in `src/data/home.ts`. Candles, Soaps and Bowls & Jars have editorial
+landing pages at `/collections/candles`, `/collections/soaps` and
+`/collections/bowls-jars` (copy and public slugs in `src/data/collection-pages.ts`).
+Lights and Apparel retain the working `/collection?category=` filters until their
+pages are built. Existing category query URLs continue to work; `/collections`
+redirects to the established `/collection` index. Shop's filters remain separate.
+Occasions uses the curated product-slug lists in `src/data/occasions.ts`; one
+product can appear under several occasions. Changing an admin relationship
+alone does **not** change these storefront lists: Shop's prices, product pages
+and cart also come from the checked-in catalogue. Update the catalogue or
+occasion list and deploy when changing public listings.
 
 ### The product form, in order
 

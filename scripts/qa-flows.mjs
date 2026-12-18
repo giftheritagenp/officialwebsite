@@ -4,6 +4,7 @@
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
  *   product cards: Shop and catalogue frame matches Bestsellers on desktop/phone
+ *   collection landings: routes, hero, category-only Shop cards, responsive labels
  *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
  *   links: every internal href on every route resolves (no 404s, no "#")
  *
@@ -106,8 +107,11 @@ check("focus returns to the trigger", /menu/i.test(focusBack ?? ""), focusBack ?
 /* ---------- catalogue views ---------- */
 for (const [route, expected, active] of [
   ["/collection", 16, "All"],
+  ["/collection?category=candles", 3, "Candles"],
+  ["/collection?category=soaps", 3, "Soaps"],
   ["/collection?category=tableware", 3, "Bowls & Jars"],
   ["/collection?category=lighting", 1, "Lights"],
+  ["/collection?category=apparel", 6, "Apparel"],
   ["/occasions", 16, "All occasions"],
   ["/occasions?occasion=housewarming", 6, "Housewarming"],
 ]) {
@@ -223,6 +227,129 @@ for (const width of [1440, 810, 390, 360, 320]) {
   check(`Featured and illustrative-concept labels stay separate at ${width}px`,
     badges.separate && badges.contained, JSON.stringify(badges));
 }
+
+/* ---------- collection category landings ---------- */
+const categoryLandings = [
+  { slug: "candles", name: "Candles", image: "/images/glass-candle-trio.jpg", concept: true,
+    products: ["himalayan-cedar-candle", "rose-oud-candle", "everest-candle-trio"] },
+  { slug: "soaps", name: "Soaps", image: "/images/soap-box.jpg", concept: false,
+    products: ["neem-turmeric-soap", "himalayan-rose-soap", "soap-gift-trio"] },
+  { slug: "bowls-jars", name: "Bowls & Jars", image: "/images/premium-serving-bowl.jpg", concept: true,
+    products: ["premium-serving-bowl", "premium-candle-jar", "aesthetic-gift-bowls"] },
+];
+const expectedCategoryLinks = [
+  "/collections/candles", "/collections/bowls-jars", "/collections/soaps",
+  "/collection?category=lighting", "/collection?category=apparel",
+];
+await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
+const categoryChips = await page.$$eval('main nav[aria-label="Filter by collection"] a', (links) =>
+  links.slice(1).map((link) => link.getAttribute("href")));
+check("Collection index links to the three landings and retains Lights/Apparel filters",
+  JSON.stringify(categoryChips) === JSON.stringify(expectedCategoryLinks), categoryChips.join(", "));
+await page.click('main nav[aria-label="Filter by collection"] a[href="/collections/candles"]');
+await page.waitForFunction(() => location.pathname === "/collections/candles");
+check("Collection category chip opens its dedicated landing",
+  (await page.$eval("main h1", (heading) => heading.textContent.trim())) === "Candles");
+await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const homeCategories = await page.$$eval('section[aria-label="Find your fit"] a[class*="card"]',
+  (links) => links.map((link) => link.getAttribute("href")));
+check("homepage category tiles reach the same collection destinations",
+  JSON.stringify(homeCategories) === JSON.stringify(expectedCategoryLinks), homeCategories.join(", "));
+
+for (const width of [1440, 810, 390, 320]) {
+  await page.setViewport({ width, height: 900 });
+  await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
+  const shopStyle = await page.$eval('main article[data-variant="grid"]', cardAppearance);
+
+  for (const landing of categoryLandings) {
+    await page.goto(`${BASE}/collections/${landing.slug}`, { waitUntil: "networkidle2" });
+    const details = await page.evaluate(() => {
+      const hero = document.querySelector('main section[aria-label$="collection hero"]');
+      const title = hero?.querySelector("h1");
+      const eyebrow = hero?.querySelector("p");
+      const badge = hero?.querySelector('span[class*="conceptBadge"]');
+      const photo = hero?.querySelector("img");
+      const products = document.querySelector("main section#products");
+      const eyebrowRange = document.createRange();
+      if (eyebrow) eyebrowRange.selectNodeContents(eyebrow);
+      const eyebrowBounds = eyebrowRange.getBoundingClientRect();
+      const badgeBounds = badge?.getBoundingClientRect();
+      const titleBounds = title?.getBoundingClientRect();
+      const imageUrl = new URL(photo?.getAttribute("src") ?? "", location.href);
+      return {
+        title: title?.textContent?.trim(),
+        titleVisible: Boolean(titleBounds && titleBounds.height > 0 &&
+          titleBounds.top >= document.querySelector("header").getBoundingClientRect().bottom &&
+          titleBounds.bottom <= hero.getBoundingClientRect().bottom &&
+          getComputedStyle(title).visibility === "visible"),
+        heroImage: imageUrl.searchParams.get("url") ?? imageUrl.pathname,
+        imageLoaded: Boolean(photo?.complete && photo.naturalWidth > 0),
+        metaCount: hero?.querySelectorAll("ul > li").length,
+        action: hero?.querySelector('a[href="#products"]')?.getAttribute("href"),
+        allCollections: hero?.querySelector('a[href="/collection"]')?.getAttribute("href"),
+        badge: Boolean(badge),
+        badgeSeparate: !badgeBounds || eyebrowBounds.bottom <= badgeBounds.top ||
+          badgeBounds.bottom <= eyebrowBounds.top || eyebrowBounds.right <= badgeBounds.left ||
+          badgeBounds.right <= eyebrowBounds.left,
+        conceptNote: products?.querySelector('a[href="/help#contact"]')?.textContent?.trim(),
+        slugs: [...(products?.querySelectorAll('article[data-variant="grid"]') ?? [])].map(
+          (card) => card.querySelector('a[href^="/shop/"]')?.getAttribute("href")?.split("/").pop()),
+        cardCount: products?.querySelectorAll('article[data-framed="true"]').length,
+      };
+    });
+    const categoryStyle = await page.$eval('main section#products article[data-variant="grid"]', cardAppearance);
+    check(`${landing.name} hero shows the right copy and image at ${width}px`,
+      details.title === landing.name && details.titleVisible &&
+      details.heroImage === landing.image && details.imageLoaded && details.metaCount === 4 &&
+      details.action === "#products" && details.allCollections === "/collection",
+      JSON.stringify(details));
+    check(`${landing.name} shows only its three Shop-style products at ${width}px`,
+      JSON.stringify(details.slugs) === JSON.stringify(landing.products) &&
+      details.cardCount === 3 && JSON.stringify(categoryStyle) === JSON.stringify(shopStyle),
+      JSON.stringify(details.slugs));
+    check(`${landing.name} concept disclosure stays readable at ${width}px`,
+      details.badge === landing.concept && details.badgeSeparate &&
+      Boolean(details.conceptNote) === landing.concept);
+  }
+}
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto(`${BASE}/collections/candles`, { waitUntil: "networkidle2" });
+await page.click('main section[aria-label="Candles collection hero"] a[href="#products"]');
+await page.waitForFunction(() => location.hash === "#products");
+const productAnchor = await page.$eval('section#products h2', (heading) => {
+  const rect = heading.getBoundingClientRect();
+  return rect.top >= document.querySelector("header").getBoundingClientRect().bottom &&
+    rect.top < innerHeight && rect.height > 0;
+});
+check("collection hero CTA scrolls to the visible product edit", productAnchor);
+await page.goto(`${BASE}/collections/soaps`, { waitUntil: "networkidle2" });
+await page.click('section#products article a[href="/shop/neem-turmeric-soap"]');
+await page.waitForFunction(() => location.pathname === "/shop/neem-turmeric-soap");
+check("collection product card opens its Shop product detail",
+  (await page.$eval("main h1", (heading) => heading.textContent.trim())) === "Neem & Turmeric Soap");
+await page.goto(`${BASE}/collections/candles`, { waitUntil: "networkidle2" });
+await page.hover('section#products article [class*="mediaWrap"]');
+await wait(450);
+await page.click('section#products article button[class*="bar"]');
+await wait(350);
+check("collection card quick-add updates the shared bag",
+  (await page.$eval('[class*="bagCount"]', (badge) => badge.textContent.trim())) === "(1)");
+await page.goto(`${BASE}/bag`, { waitUntil: "networkidle2" });
+check("collection quick-add adds the correct candle",
+  (await page.$eval('li[class*="line"]', (line) => line.textContent)).includes("Himalayan Cedar Candle"));
+await page.evaluate(() => {
+  const remove = [...document.querySelectorAll("button")].find((button) =>
+    /^remove$/i.test(button.textContent.trim()));
+  remove?.click();
+});
+await wait(350);
+for (const slug of ["lights", "apparel"]) {
+  const response = await fetch(`${BASE}/collections/${slug}`);
+  check(`${slug} landing is deferred until it is built`, response.status === 404);
+}
+const pluralIndex = await fetch(`${BASE}/collections`);
+check("plural collections index resolves to the established Collection page",
+  pluralIndex.status === 200 && new URL(pluralIndex.url).pathname === "/collection");
 
 /* ---------- new arrivals editorial layout ---------- */
 for (const width of [1440, 360]) {
@@ -426,7 +553,7 @@ check("old release URL now shows the real gift edit",
 
 /* ---------- link integrity ---------- */
 const internal = new Set();
-for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {
+for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/collections/candles", "/collections/soaps", "/collections/bowls-jars", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {
   await page.goto(BASE + route, { waitUntil: "networkidle2" });
   const hrefs = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/"))

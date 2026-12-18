@@ -3,48 +3,81 @@
 import Image from "next/image";
 import styles from "./Hero.module.css";
 import { Button } from "@/components/ui/Button";
-import { hero } from "@/data/home";
+import { hero as homeHero } from "@/data/home";
 import { motion } from "framer-motion";
 import { enter } from "@/lib/motion";
 
+type HeroCopy = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  ctaPrimary: string;
+  ctaSecondary: string;
+  meta: readonly string[];
+};
+
+type Props = {
+  content?: HeroCopy;
+  image?: string;
+  conceptImage?: boolean;
+  primaryHref?: string;
+  secondaryHref?: string;
+  sectionLabel?: string;
+  layout?: "home" | "collection";
+};
+
 /**
- * Hero — full-bleed photograph, min-height 620/600, full-viewport on desktop.
- * Mona Sans headline stays visible by default over the softly veiled photo;
- * supporting copy, CTAs left, 4-column mono meta row at the bottom.
+ * Shared hero composition: Mona Sans headline over a softly veiled image,
+ * supporting copy and actions on the left, four-part mono row at the bottom.
+ * The homepage retains its exact Pexels photo and original layout by default.
  */
-export function Hero() {
+export function Hero({
+  content = homeHero,
+  image = "/images/hero-leaves-pexels-1084510.jpg",
+  conceptImage = false,
+  primaryHref = "/collection",
+  secondaryHref = "/occasions",
+  sectionLabel = "Hero",
+  layout = "home",
+}: Props = {}) {
   return (
-    <section className={styles.hero} aria-label="Hero">
-      {/* Local copy of https://images.pexels.com/photos/1084510/pexels-photo-1084510.jpeg */}
+    <section
+      className={`${styles.hero} ${layout === "collection" ? styles.collectionHero : ""}`}
+      aria-label={sectionLabel}
+    >
       <div className={styles.background} aria-hidden="true">
-        <Image
-          src="/images/hero-leaves-pexels-1084510.jpg"
-          alt=""
-          fill
-          preload
-          sizes="100vw"
-          className={styles.backgroundImage}
-        />
+        <div className={styles.imageFrame}>
+          {/* The homepage default is the supplied Pexels 1084510 photo. */}
+          <Image
+            src={image}
+            alt=""
+            fill
+            preload
+            sizes={layout === "collection" ? "(max-width: 809px) 100vw, 65vw" : "100vw"}
+            className={styles.backgroundImage}
+          />
+        </div>
         <span className={styles.backgroundVeil} />
       </div>
+      {conceptImage && <span className={styles.conceptBadge}>Illustrative concept</span>}
       <div className={`wrap ${styles.inner}`}>
-        <p className={`label-mono ${styles.eyebrow}`}>{hero.eyebrow}</p>
+        <p className={`label-mono ${styles.eyebrow}`}>{content.eyebrow}</p>
 
-        <h1 className={`mona h1-hero ${styles.title}`}>{hero.title}</h1>
+        <h1 className={`mona h1-hero ${styles.title}`}>{content.title}</h1>
 
-        <p className={styles.description}>{hero.description}</p>
+        <p className={styles.description}>{content.description}</p>
 
         <div className={styles.actions}>
-          <Button variant="primary" href="/collection">
-            {hero.ctaPrimary}
+          <Button variant="primary" href={primaryHref}>
+            {content.ctaPrimary}
           </Button>
-          <Button variant="secondary" href="/occasions">
-            {hero.ctaSecondary}
+          <Button variant="secondary" href={secondaryHref}>
+            {content.ctaSecondary}
           </Button>
         </div>
 
         <ul className={styles.meta}>
-          {hero.meta.map((m, i) => (
+          {content.meta.map((m, i) => (
             <motion.li
               key={m}
               className={`label-mono ${styles.metaItem}`}
