@@ -34,7 +34,9 @@ export const nav = {
 
 export const hero = {
   eyebrow: "( Handmade in Kathmandu )",
-  title: "Made to be given.",
+  title: "Crafted for Giving",
+  description:
+    "Handcrafted gifts made with heart and attention to detail. Find something meaningful that shows you care, and make every occasion feel unforgettable.",
   ctaPrimary: "Shop the collection",
   ctaSecondary: "Explore gifts",
   meta: [
