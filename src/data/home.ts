@@ -28,7 +28,7 @@ export const announcements = [
 ];
 
 export const nav = {
-  left: ["Shop", "Gifts", "Lookbook", "Journal", "About"],
+  left: ["Shop", "Collection", "Occasions", "Gifts", "Journal", "About"],
   right: ["Help"],
 };
 
@@ -153,7 +153,7 @@ export const bestsellers: Product[] = [
   {
     slug: "copper-table-lamp",
     name: "Hammered Copper Table Lamp",
-    category: "Lighting",
+    category: "Lights",
     price: "Rs 5,400",
     img: "/images/lamp-copper.jpg",
     imgHover: "/images/lamp-copper.jpg",
@@ -251,18 +251,20 @@ export const stripMarquee = [
   "Selected and gift-wrapped with care",
 ];
 
-export const editorials: { eyebrow: string; title: string; cta: string; img: string; conceptImage?: boolean }[] = [
+export const editorials: { eyebrow: string; title: string; cta: string; href: string; img: string; conceptImage?: boolean }[] = [
   {
-    eyebrow: "Gift edit — Dashain & Tihar",
-    title: "Five gifts that arrive ready to give.",
-    cta: "Shop the gift edit",
+    eyebrow: "Occasions — Gifting",
+    title: "Thoughtful gifts, ready to give.",
+    cta: "Explore occasions",
+    href: "/occasions",
     img: "/images/glass-candle-trio.jpg",
     conceptImage: true,
   },
   {
-    eyebrow: "Lookbook — Heritage",
+    eyebrow: "Collection — Apparel",
     title: "Pieces made to be kept, not replaced.",
-    cta: "View the lookbook",
+    cta: "Shop apparel",
+    href: "/collection?category=apparel",
     img: "/images/model-a.jpg",
   },
 ];
@@ -324,15 +326,6 @@ export const reviews = {
       bought: "Neem & Turmeric Soap",
     },
   ],
-};
-
-export const lookbook = {
-  eyebrow: "( Lookbook — Heritage )",
-  title: "Kept, not replaced",
-  copy:
-    "Apparel photographed in Patan, alongside illustrative gifting ideas for candles, bowls and candle jars.",
-  cta: "View the lookbook",
-  img: "/images/lookbook.jpg",
 };
 
 export const journal = {
@@ -404,11 +397,11 @@ export const footer = {
   columns: [
     {
       title: "Shop",
-      links: ["All products", "New arrivals", "Gift boxes", "Next release"],
+      links: ["All products", "Collection", "Occasions", "New arrivals", "Gift boxes", "Next release"],
     },
     {
       title: "Brand",
-      links: ["About", "Lookbook", "Journal"],
+      links: ["About", "Journal"],
     },
     {
       title: "Help",

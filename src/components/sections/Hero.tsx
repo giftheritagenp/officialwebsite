@@ -23,10 +23,10 @@ export function Hero() {
         <p className={styles.description}>{hero.description}</p>
 
         <div className={styles.actions}>
-          <Button variant="primary" href="/shop">
+          <Button variant="primary" href="/collection">
             {hero.ctaPrimary}
           </Button>
-          <Button variant="secondary" href="/shop?drop=core-batch">
+          <Button variant="secondary" href="/occasions">
             {hero.ctaSecondary}
           </Button>
         </div>

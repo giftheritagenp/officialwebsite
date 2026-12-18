@@ -179,7 +179,8 @@
 }
 
 /* ---- responsive ---- */
-@media (max-width: 809.98px) {
+/* Six shopping/editorial links need more space than the original desktop row. */
+@media (max-width: 1023.98px) {
   .linksLeft,
   .linksRight {
     display: none;

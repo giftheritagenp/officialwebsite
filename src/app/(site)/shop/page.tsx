@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { ProductCard } from "@/components/ui/ProductCard";
+import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
 import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
 import { brand } from "@/data/home";
 import styles from "../inner.module.css";
@@ -74,11 +74,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
         <span className={styles.count}>Free delivery over Rs 5,000</span>
       </div>
 
-      <div className={styles.grid}>
-        {products.map((product, i) => (
-          <ProductCard key={product.slug} product={product} priority={i < 4} />
-        ))}
-      </div>
+      <CatalogueGrid products={products} />
     </>
   );
 }

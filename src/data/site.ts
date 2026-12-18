@@ -10,8 +10,9 @@ export type NavLink = { label: string; href: string; external?: boolean };
 
 export const navLinks: NavLink[] = [
   { label: "Shop", href: "/shop" },
+  { label: "Collection", href: "/collection" },
+  { label: "Occasions", href: "/occasions" },
   { label: "Gifts", href: "/shop?filter=gift" },
-  { label: "Lookbook", href: "/lookbook" },
   { label: "Journal", href: "/journal" },
   { label: "About", href: "/about" },
 ];
@@ -133,7 +134,7 @@ export function getProductDetail(product: Product): ProductDetail {
           { label: "SKU", value: sku },
         ],
       };
-    case "Lighting":
+    case "Lights":
       return {
         description: `${product.name} is hammered by hand, which is why no two catch the light in quite the same way. Wired for Nepal's 220V supply with a fabric-covered cable and an inline switch, and shipped with a warm 4W LED bulb.`,
         sizes: [],
@@ -280,42 +281,14 @@ export function getArticle(slug: string) {
   return articles.find((a) => a.slug === slug);
 }
 
-export const lookbookShots: { img: string; caption: string; credit: string; conceptImage?: boolean }[] = [
-  {
-    img: "/images/model-a.jpg",
-    caption: "Chapter 03 — Heritage",
-    credit: "Shot in Patan over one weekend",
-  },
-  {
-    img: "/images/lookbook.jpg",
-    caption: "The apparel line",
-    credit: "Heavyweight tees and retro shirting",
-  },
-  {
-    img: "/images/glass-candle-trio.jpg",
-    caption: "The gift table",
-    credit: "Illustrative concept — candles and gift wrap",
-    conceptImage: true,
-  },
-  {
-    img: "/images/aesthetic-gift-bowls.jpg",
-    caption: "Aesthetic gift bowls",
-    credit: "Illustrative concept — a pair of bowls",
-    conceptImage: true,
-  },
-  {
-    img: "/images/lamp-copper.jpg",
-    caption: "Copper table lamp",
-    credit: "Hammered by hand, no two alike",
-  },
-];
-
 /** Footer columns with real destinations. */
 export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Shop",
     links: [
       { label: "All products", href: "/shop" },
+      { label: "Collection", href: "/collection" },
+      { label: "Occasions", href: "/occasions" },
       { label: "New arrivals", href: "/shop?filter=new" },
       { label: "Gift boxes", href: "/shop?filter=gift" },
       { label: "Next release", href: "/#next-drop" },
@@ -325,7 +298,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: "Brand",
     links: [
       { label: "About", href: "/about" },
-      { label: "Lookbook", href: "/lookbook" },
       { label: "Journal", href: "/journal" },
     ],
   },

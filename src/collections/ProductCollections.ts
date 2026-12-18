@@ -10,7 +10,7 @@ export const ProductCollections: CollectionConfig = {
     useAsTitle: "title",
     group: "Catalogue",
     defaultColumns: ["title", "slug", "products", "updatedAt"],
-    description: "Categories products are filed under and the storefront filters read from.",
+    description: "Admin product categories. Public browse filters currently follow the checked-in catalogue.",
   },
   access: { read: () => true },
   fields: [

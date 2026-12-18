@@ -100,10 +100,6 @@ for (const width of WIDTHS) {
         const el = q('main section[aria-label="Editorial"] article');
         return el ? Math.round(el.getBoundingClientRect().height) : null;
       })(),
-      lbH: (() => {
-        const el = q('[class*="Lookbook-module"][class*="section"]') ?? q('main section[aria-label="Lookbook"] > *');
-        return el ? Math.round(el.getBoundingClientRect().height) : null;
-      })(),
       reviewW: (() => {
         const el = q('main section[aria-label="Reviews"] figure');
         return el ? Math.round(el.getBoundingClientRect().width) : null;
@@ -162,7 +158,6 @@ row("btn radius", (r) => r.btnRadius, () => "0px");
 console.log("");
 row("category card h", (r) => r.catCardH, (w) => (w >= 1200 ? 640 : w >= 810 ? 420 : 440));
 row("editorial panel h", (r) => r.edPanelH, (w) => (w >= 1200 ? 860 : w >= 810 ? 580 : 540));
-row("lookbook h", (r) => r.lbH, (w) => (w >= 1200 ? 900 : w >= 810 ? 720 : 640));
 console.log("");
 row("review card w", (r) => r.reviewW, (w) => (w >= 1200 ? 340 : w >= 810 ? 340 : 260));
 row("review card h", (r) => r.reviewH, (w) => (w >= 1200 ? 515 : w >= 810 ? 515 : 323));

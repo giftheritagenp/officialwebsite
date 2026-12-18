@@ -1,4 +1,6 @@
-# Overdye reference audit — confirmed data (extracted from live site)
+# Overdye reference audit — retained design tokens (extracted from live site)
+
+This historical audit records the design motifs still relevant to the storefront. Retired editorial features are omitted.
 
 ## Colors (design tokens, from injected CSS `body{--token-*}`)
 - `--token-gnT6aLJsl: #f1efea` — bone (page background, usage 51%)
@@ -47,27 +49,26 @@
 - Stats real values (from search index): 280 gsm, 2 dye baths, 1,200 pieces/drop, 30 days; rating 4.9
 
 ## Assets (framerusercontent.com, exact dims from URLs)
-(see markdown structure fetch — all product/lookbook/journal/instagram images with width/height params)
+(see markdown structure fetch — product/editorial/journal/instagram images with width/height params)
 - OG/logo: images/SELc1SSI2F73jbeJrHTzqbVUQM.jpg (512×513)
 - Hero: images/4N9Z3o97mKMcOrFUyA5aM0llkzY.jpg?width=2400&height=3619
 
 ## Page structure (12 sections + nav + footer, from content extraction)
 1. Announcement marquee (5 messages, ✦ separators, duplicated)
-2. Nav: Shop Drops Lookbook Journal About | OVERDYE® | Help Stockists Bag (0) — first data-framer-name = "Navigation"
+2. Nav: Shop Drops Journal About | OVERDYE® | Help Stockists Bag (0) — first data-framer-name = "Navigation"
 3. Hero: image, "( Drop 07 — Fade Theory )", H1 "Built to fade.", CTAs "Shop the drop →" (primary, double text = hover swap), "Explore the drop →", meta row FW26/Chapter 03 · 280gsm cotton · Pigment-dyed twice · Made in small batches
 4. New arrivals: "( Just landed )" + H2 + "Shop all new →" + 5 product cards (featured first: Pigment Box Tee Chalk, overlay "( Featured )")
 5. Find your fit: "( Shop by category )" + H2 + 3 category cards (Tees/Longsleeves/Multipacks) with "( Shop )" label, desc, "Shop now →"
 6. Marquee strip: "Garment-dyed in small batches ✦ Built to fade ✦ 280gsm or nothing ✦"
-7. Two editorial cards: Drop 07 — Fade Theory / Lookbook — After Hours (H3 + link)
+7. Two editorial cards: Drop 07 — Fade Theory / After Hours (H3 + link)
 8. Bestsellers: "( Most worn )" + H2 + 10 product cards (2-col grid? cards have "View product →" hover)
 9. The process: "( The process )" + big statement + 4 count-up stats
 10. Reviews: "( Reviews )" + H2 "Worn, washed, rated." + 4.9/0+ stats + 6 review cards (★★★★★, quote, name, city, Bought:)
-11. Lookbook Chapter03: full-bleed image + "After hours" + copy + CTA
-12. Journal: "( Style notes )" + H2 + "All guides →" + 3 article cards (category, read time, title, excerpt)
-13. Instagram: "( @overdye.studio )" + H2 "Worn in the wild" + 6 tiles (6-col grid)
-14. Next drop: RUST section "( Drop 08 — Concrete Garden )" + H2 "Next drop. 300 pieces. No restock." + waitlist CTA
-15. Newsletter: "( Newsletter )" + "Get the drop before it drops." + form (Join the list / email) + "No spam."
-16. Footer: Shop (All products, New arrivals, Drops, Next drop) / Brand (About, Lookbook, Journal, Stockists) / Help (Help & FAQ, Size guide, Contact, Shipping & returns) / Follow (Instagram, TikTok, YouTube, Pinterest) / Studio (Unit 4, 218 Hackney Road, London E2 7SJ, hello@overdye.co) / OVERDYE © 2026 Overdye Supply Co. / Privacy Terms
+11. Journal: "( Style notes )" + H2 + "All guides →" + 3 article cards (category, read time, title, excerpt)
+12. Instagram: "( @overdye.studio )" + H2 "Worn in the wild" + 6 tiles (6-col grid)
+13. Next drop: RUST section "( Drop 08 — Concrete Garden )" + H2 "Next drop. 300 pieces. No restock." + waitlist CTA
+14. Newsletter: "( Newsletter )" + "Get the drop before it drops." + form (Join the list / email) + "No spam."
+15. Footer: Shop (All products, New arrivals, Drops, Next drop) / Brand (About, Journal, Stockists) / Help (Help & FAQ, Size guide, Contact, Shipping & returns) / Follow (Instagram, TikTok, YouTube, Pinterest) / Studio (Unit 4, 218 Hackney Road, London E2 7SJ, hello@overdye.co) / OVERDYE © 2026 Overdye Supply Co. / Privacy Terms
 
 ## Tech
 - Framer SSG (server: Framer/4ef7f18, ssg optimized), HTML 45KB brotli
@@ -129,7 +130,6 @@
 - product grid card `.UcFSE`: width 340px; image `.1dnvzzv` h425; badge `.1rm93g3` abs top12 left12 pad 5px 8px; hover bar `.139a53v` abs bottom12 l/r12 pad 13px 14px row space-between; info `.1pia8mz` pad 14px 14px 18px gap 12; name col gap 4 min-h 54, 2-line clamp; variant `eu96rt` w180 img h225 (mobile), meta col gap 6 pad 10 10 14
 - category `.162k2r2`: bg INK, h640, pad 24, gap 10, gradient 45% `#0e0e0e00→#0e0e0e99` (810: h420 pad 18; 390: h440 pad 20)
 - editorial `.1llo1qr/.1yts8z0`: bg INK, h860, flex 1 (row), pad 24, gap 10, gradient 55% (810: h580 pad 20; 390: w100 h540 pad 16)
-- lookbook `.gxmmdk`: bg INK, h900, gradient 40% (810: h720; 390: h640); content `.j4ojme` row space-between align-end pad 0 24 32 (390: column gap 24 pad 0 16 24); right col `.10t0qm5` w320 gap 20 (810: w280; 390: w100)
 - review `.1p6yp8w`: w340 h515, border 1px solid ink all sides, transparent bg (810: w300; 390: w260 h323) — horizontal scroller `.15fotud` row gap 16 pad 0 24 overflow-x auto (810: gap 12 pad 0 20; 390: gap 12 pad 0 16)
 - journal card `.rpl13d`: w400 h340, bg BONE, border 1px ink, pad 28, space-between (810: w360 h320 pad 24; 390: w300 pad 24) — scroller `.qtlt9o` row gap 16 pad 8 24 (810: gap 12 pad 8 20; 390: gap 12 pad 8 16)
 - journal image `.aoz77`: bg SURFACE #e4e1da, h360 (810: h200; 390: h260)
