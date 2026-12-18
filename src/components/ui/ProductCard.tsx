@@ -14,18 +14,20 @@ type Props = {
   /**
    * "feature" — the large New arrivals editorial image with overlaid details.
    * "arrival" — the four smaller New arrivals cards with compact details.
-   * "grid" — the catalogue and Bestsellers cards (425px image).
+   * "grid" — the catalogue and Bestsellers cards (425px image except mobile Bestsellers).
    */
   variant?: "feature" | "arrival" | "grid";
   /** Uses the shared slate border and white image mat on Bestsellers/catalogue cards. */
   framed?: boolean;
+  /** Bestsellers becomes a borderless editorial card at phone/tablet widths only. */
+  mobileEditorial?: boolean;
 };
 
 /**
  * Product card: image with hover cross-fade, product details, and a sliding
  * "Quick add" bar. The editorial feature places its details over the image.
  */
-export function ProductCard({ product, className, priority, variant = "grid", framed }: Props) {
+export function ProductCard({ product, className, priority, variant = "grid", framed, mobileEditorial }: Props) {
   const { add } = useCart();
   const href = `/shop/${product.slug}`;
   const size = product.category === "Apparel" ? "M" : "One size";
@@ -33,7 +35,9 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
     ? "(max-width: 1023px) calc(100vw - 32px), (max-width: 1439px) 50vw, 688px"
     : variant === "arrival"
       ? "(max-width: 1023px) 50vw, (max-width: 1439px) 25vw, 336px"
-      : "(max-width: 809px) 80vw, 33vw";
+      : mobileEditorial
+        ? "(max-width: 599px) calc((100vw - 40px) / 2), (max-width: 809px) calc((100vw - 56px) / 3), (max-width: 1199px) 33vw, (max-width: 1439px) 25vw, 342px"
+        : "(max-width: 809px) 80vw, 33vw";
 
   return (
     <article
@@ -41,6 +45,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
       data-variant={variant}
       data-featured={product.featured ? "true" : undefined}
       data-framed={framed ? "true" : undefined}
+      data-mobile-editorial={mobileEditorial ? "true" : undefined}
     >
       {/* the quick-add button cannot live inside the card link, so both sit in
           a positioned wrapper that clips the slide */}

@@ -31,25 +31,26 @@
   }
 }
 
+/* Match the compact New arrivals edit on smaller screens: a full-bleed
+   product grid instead of oversized cards in a sideways rail. */
 @media (max-width: 809.98px) {
   .section {
     padding-block: 72px;
+    background: var(--bone);
   }
   .grid {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin-inline: calc(var(--pad-x) * -1);
-    padding-inline: var(--pad-x);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 8px;
     margin-top: 32px;
   }
-  .grid::-webkit-scrollbar {
-    display: none;
-  }
   .grid > * {
-    flex: 0 0 64%;
-    scroll-snap-align: start;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 809.98px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 12px;
   }
 }

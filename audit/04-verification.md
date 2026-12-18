@@ -84,7 +84,7 @@ recorded because several were *not* what the symptom suggested.
   - gifting CTA copy: 3.03 → solid white 4.91:1
   - footer column headings: bone @45% 4.08 → @52% 5.09:1
   - Process statement unfilled state: ink @35% 2.27 → @48% 3.3:1
-- **Keyboard**: the four horizontal scrollers are focusable regions *only while
+- **Keyboard**: the remaining horizontal scrollers are focusable regions *only while
   they actually overflow* (`useScrollRegion`), so desktop gains no dead tab stops.
 - **Mobile menu**: Escape now closes it and returns focus to the trigger, page
   scroll locks while open, and the panel carries dialog semantics. Previously
@@ -218,8 +218,8 @@ A second pass closed the remaining card-level gaps:
 | item | was | now (reference) |
 |---|---|---|
 | new arrivals cards | `aspect-ratio: 2/3` (~1032 tall) | current: 688:976 desktop feature, 640px tablet / 460–600px phone; four 4:5 support cards |
-| bestsellers cards | 5 columns, 2:3 images | **4 columns**, 342×425 — the 340×425 pair is a 4:5 card, which only resolves to whole columns at four across (`.UcFSE`) |
-| product meta block | one shared layout | grid variant gets `pad 14 14 18`, 2-line clamped name, `min-height 54` |
+| bestsellers cards | 5 columns, 2:3 images | **4 desktop columns**, 342×425; the newer mobile reference uses borderless 4:5 images in two columns (three on small tablets) |
+| product meta block | one shared layout | framed grid cards keep `pad 14 14 18` and clamped names; mobile Bestsellers use the reference's compact name / price / category stack |
 | process stat cells | `padding-top: 24` | **`28 20 64 0`, gap 24** (810: 24 16 48 0; 390: 20 12 40 0) |
 
 Product cards use a `variant` prop (`feature` | `arrival` | `grid`) rather than
