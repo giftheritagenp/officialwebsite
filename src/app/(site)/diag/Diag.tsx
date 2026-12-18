@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { brand } from "@/data/home";
 
 type Result = { label: string; value: string; ok?: boolean };
 
@@ -52,6 +53,8 @@ function subscribe() {
 export function Diag() {
   const [run, setRun] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState(brand.email);
+  const [password, setPassword] = useState("");
   const env = useSyncExternalStore(subscribe, readEnv, emptyEnv);
 
   async function test() {
@@ -63,7 +66,7 @@ export function Diag() {
         method: "POST",
         credentials: "include",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: "hello@giftheritagenepal.com", password: "Heritage@2026" }),
+        body: JSON.stringify({ email, password }),
       });
       const body = await login.json().catch(() => ({}));
       out.push({
@@ -94,6 +97,7 @@ export function Diag() {
       out.push({ label: "Request failed", value: String(error), ok: false });
     } finally {
       setRun(out);
+      setPassword("");
       setBusy(false);
     }
   }
@@ -128,25 +132,48 @@ export function Diag() {
       ))}
 
       <h2 style={{ fontSize: 13, textTransform: "uppercase", letterSpacing: "0.08em", color: "#6b6862", margin: "32px 0 4px" }}>
-        Session test (demo account)
+        Session test (admin account)
       </h2>
-      <button
-        type="button"
-        onClick={test}
-        disabled={busy}
-        style={{
-          marginTop: 12,
-          minHeight: 46,
-          padding: "0 22px",
-          background: "#12110f",
-          color: "#f1efea",
-          border: 0,
-          fontSize: 14,
-          cursor: busy ? "progress" : "pointer",
-        }}
-      >
-        {busy ? "Running…" : "Run login test"}
-      </button>
+      <p style={{ color: "#6b6862", fontSize: 13, lineHeight: 1.6 }}>
+        Use your current admin credentials. Changing the site contact email does not rename existing admin accounts.
+      </p>
+      <form onSubmit={(event) => { event.preventDefault(); void test(); }} style={{ display: "grid", gap: 12, marginTop: 12 }}>
+        <label htmlFor="diag-admin-email">Admin email</label>
+        <input
+          id="diag-admin-email"
+          type="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          style={{ minHeight: 44, padding: "0 12px", border: "1px solid #ddd8ce", background: "#fff" }}
+        />
+        <label htmlFor="diag-admin-password">Password</label>
+        <input
+          id="diag-admin-password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          style={{ minHeight: 44, padding: "0 12px", border: "1px solid #ddd8ce", background: "#fff" }}
+        />
+        <button
+          type="submit"
+          disabled={busy || !email || !password}
+          style={{
+            minHeight: 46,
+            padding: "0 22px",
+            background: "#12110f",
+            color: "#f1efea",
+            border: 0,
+            fontSize: 14,
+            cursor: busy ? "progress" : "pointer",
+          }}
+        >
+          {busy ? "Running…" : "Run login test"}
+        </button>
+      </form>
       {run.map((row) => (
         <div key={row.label} style={cell}>
           <span style={{ color: "#6b6862" }}>{row.label}</span>

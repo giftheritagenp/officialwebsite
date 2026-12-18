@@ -1,5 +1,6 @@
 import type { GlobalConfig } from "payload";
 
+import { brand } from "@/data/home";
 import { revalidateStorefront } from "@/lib/revalidate";
 
 /** Storefront-wide switches that are not per-record. */
@@ -33,7 +34,7 @@ export const StoreSettings: GlobalConfig = {
       ],
     },
     { name: "shippingFee", type: "number", label: "Delivery fee (Rs)", defaultValue: 150 },
-    { name: "supportEmail", type: "email", defaultValue: "hello@giftheritagenepal.com" },
+    { name: "supportEmail", type: "email", defaultValue: brand.email },
     {
       type: "collapsible",
       label: "Payment — bank transfer",

@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     await payload.create({
       collection: "users",
       data: {
-        email: process.env.SEED_ADMIN_EMAIL ?? "hello@giftheritagenepal.com",
+        email: process.env.SEED_ADMIN_EMAIL ?? brand.email,
         password: process.env.SEED_ADMIN_PASSWORD ?? "Heritage@2026",
         name: "Store owner",
         role: "admin",
@@ -471,7 +471,7 @@ export async function POST(request: Request) {
       announcementSpeed: 5,
       freeShippingThreshold: 5000,
       shippingFee: 150,
-      supportEmail: "hello@giftheritagenepal.com",
+      supportEmail: brand.email,
     },
   });
 

@@ -2,7 +2,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { cache } from "react";
 
-import { announcements as fallbackAnnouncements, type Product } from "@/data/home";
+import { announcements as fallbackAnnouncements, brand, type Product } from "@/data/home";
 import { getProduct, legacyProducts, parsePrice } from "@/data/site";
 import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
 
@@ -94,12 +94,12 @@ export const getStoreSettings = cache(async () => {
     return {
       freeShippingThreshold: settings.freeShippingThreshold ?? 5000,
       shippingFee: settings.shippingFee ?? 150,
-      supportEmail: settings.supportEmail ?? "hello@giftheritagenepal.com",
+      supportEmail: settings.supportEmail ?? brand.email,
     };
   }, {
     freeShippingThreshold: 5000,
     shippingFee: 150,
-    supportEmail: "hello@giftheritagenepal.com",
+    supportEmail: brand.email,
   });
 });
 

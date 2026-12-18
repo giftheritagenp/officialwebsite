@@ -9,7 +9,7 @@ import puppeteer from "puppeteer-core";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const OUT = process.argv[3] ?? "/tmp/admin-shots";
-const email = process.env.SEED_ADMIN_EMAIL ?? "hello@giftheritagenepal.com";
+const email = process.env.SEED_ADMIN_EMAIL ?? "hello.giftheritagenp@gmail.com";
 const password = process.env.SEED_ADMIN_PASSWORD ?? "Heritage@2026";
 
 const widths = [320, 390, 768, 1024, 1440, 1920, 2560];
