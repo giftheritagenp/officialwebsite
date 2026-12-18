@@ -12,12 +12,7 @@ export const navLinks: NavLink[] = [
   { label: "Shop", href: "/shop" },
   { label: "Collection", href: "/collection" },
   { label: "Occasions", href: "/occasions" },
-  { label: "Gifts", href: "/shop?filter=gift" },
   { label: "Journal", href: "/journal" },
-  { label: "About", href: "/about" },
-];
-
-export const navLinksRight: NavLink[] = [
   { label: "Help", href: "/help" },
 ];
 
