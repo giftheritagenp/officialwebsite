@@ -120,11 +120,15 @@ check("newsletter accepts a valid address", accepted);
 
 /* ---------- mobile menu ---------- */
 await page.setViewport({ width: 360, height: 780 });
-await page.goto(`${BASE}/lookbook`, { waitUntil: "networkidle2" });
+await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
 await page.click('button[aria-label="Open menu"]');
 await wait(400);
 const menuOpen = await page.$('[role="dialog"]');
 check("mobile menu opens on an inner page", !!menuOpen);
+const mobileLinks = await page.$$eval('[role="dialog"] a', (links) =>
+  links.map((link) => link.getAttribute("href"))
+);
+check("mobile menu links to both catalogue views", mobileLinks.includes("/collection") && mobileLinks.includes("/occasions"));
 
 const locked = await page.evaluate(() => getComputedStyle(document.body).overflow);
 check("background scroll locks", locked === "hidden", locked);
@@ -136,9 +140,50 @@ const focusBack = await page.evaluate(() => document.activeElement?.getAttribute
 check("Escape closes the menu", closed);
 check("focus returns to the trigger", /menu/i.test(focusBack ?? ""), focusBack ?? "");
 
+/* ---------- catalogue views ---------- */
+for (const [route, expected, active] of [
+  ["/collection", 16, "All"],
+  ["/collection?category=tableware", 3, "Bowls & Jars"],
+  ["/collection?category=lighting", 1, "Lights"],
+  ["/occasions", 16, "All occasions"],
+  ["/occasions?occasion=housewarming", 6, "Housewarming"],
+]) {
+  await page.goto(BASE + route, { waitUntil: "networkidle2" });
+  const cards = await page.$$eval('main article[data-variant="grid"]', (articles) =>
+    articles.map((article) => ({
+      href: article.querySelector('a[href^="/shop/"]')?.getAttribute("href"),
+      hasPrice: /Rs [\d,]+/.test(article.textContent ?? ""),
+    }))
+  );
+  const selected = await page.$eval('main nav[aria-label^="Filter by"] a[aria-current="page"]',
+    (link) => link.textContent.trim());
+  check(`${route} lists ${expected} shop product${expected === 1 ? "" : "s"}`, cards.length === expected &&
+    cards.every((card) => card.href && card.hasPrice), `${cards.length} card${cards.length === 1 ? "" : "s"}`);
+  check(`${route} selects ${active}`, selected === active, selected);
+}
+
+await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
+await page.click('main nav[aria-label="Filter by collection"] a[href*="category=lighting"]');
+await page.waitForFunction(() => document.querySelectorAll('main article[data-variant="grid"]').length === 1);
+check("collection filter works on click", (await page.$eval('main nav a[aria-current="page"]',
+  (link) => link.textContent.trim())) === "Lights");
+
+await page.goto(`${BASE}/occasions`, { waitUntil: "networkidle2" });
+await page.click('main nav[aria-label="Filter by occasion"] a[href*="occasion=tihar"]');
+await page.waitForFunction(() => document.querySelectorAll('main article[data-variant="grid"]').length === 6);
+check("occasion filter works on click", (await page.$eval('main nav a[aria-current="page"]',
+  (link) => link.textContent.trim())) === "Tihar");
+
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
+const desktopLinks = await page.$$eval('nav[aria-label="Primary"] ul a', (links) =>
+  links.filter((link) => getComputedStyle(link).display !== "none").map((link) => link.getAttribute("href"))
+);
+check("desktop navigation links to both catalogue views", desktopLinks.includes("/collection") && desktopLinks.includes("/occasions"));
+
 /* ---------- link integrity ---------- */
 const internal = new Set();
-for (const route of ["/", "/shop", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help", "/lookbook"]) {
+for (const route of ["/", "/shop", "/collection", "/collection?category=candles", "/occasions", "/occasions?occasion=tihar", "/shop/himalayan-cedar-candle", "/journal", "/about", "/help"]) {
   await page.goto(BASE + route, { waitUntil: "networkidle2" });
   const hrefs = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/"))

@@ -122,7 +122,7 @@ export const Products: CollectionConfig = {
               type: "relationship",
               relationTo: "occasions",
               label: "7 · Occasion",
-              admin: { description: "When this piece is given." },
+              admin: { description: "Primary admin occasion. Public gifting edits are curated in the storefront catalogue." },
             },
             {
               name: "collections",
@@ -130,7 +130,7 @@ export const Products: CollectionConfig = {
               relationTo: "product-collections",
               hasMany: true,
               label: "7 · Collections",
-              admin: { description: "Categories this product appears under in the storefront." },
+              admin: { description: "Admin categories; public browse filters currently follow the checked-in catalogue." },
             },
             // ---------- 8. bestseller flag ----------
             {

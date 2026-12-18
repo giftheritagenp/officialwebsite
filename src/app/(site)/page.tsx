@@ -6,7 +6,6 @@ import { Editorial } from "@/components/sections/Editorial";
 import { Bestsellers } from "@/components/sections/Bestsellers";
 import { Process } from "@/components/sections/Process";
 import { Reviews } from "@/components/sections/Reviews";
-import { Lookbook } from "@/components/sections/Lookbook";
 import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { NextDrop } from "@/components/sections/NextDrop";
@@ -26,7 +25,6 @@ export default async function Home() {
       <Bestsellers products={bestsellerProducts} />
       <Process />
       <Reviews />
-      <Lookbook />
       <Journal />
       <Instagram />
       <NextDrop />

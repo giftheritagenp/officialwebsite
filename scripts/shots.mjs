@@ -20,7 +20,6 @@ const NAMES = [
   "bestsellers",
   "process",
   "reviews",
-  "lookbook",
   "journal",
   "instagram",
   "next-drop",

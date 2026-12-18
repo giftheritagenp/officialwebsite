@@ -53,7 +53,7 @@ export function Editorial() {
                 {ed.title}
               </motion.h3>
               <motion.div variants={enterItem}>
-                <Button variant="secondary" href={i === 0 ? "/shop?drop=core-batch" : "/lookbook"}>
+                <Button variant="secondary" href={ed.href}>
                   {ed.cta}
                 </Button>
               </motion.div>

@@ -409,50 +409,6 @@
   color: var(--ink);
 }
 
-/* ---------- lookbook ---------- */
-
-.lookGrid {
-  padding-inline: var(--pad-x);
-  max-width: 1440px;
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(50px, 1fr));
-  gap: 8px;
-}
-
-.lookShot {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.lookShot img {
-  object-fit: cover;
-}
-
-.lookWide {
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 9;
-}
-
-.lookCaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0 40px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.lookCaption strong {
-  font-weight: 500;
-  color: var(--ink);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-size: 12px;
-}
-
 /* ---------- article cards ---------- */
 
 .cards {
@@ -604,9 +560,6 @@
     gap: 28px 8px;
   }
   .cards {
-    grid-template-columns: 1fr;
-  }
-  .lookGrid {
     grid-template-columns: 1fr;
   }
   .articleTitle {

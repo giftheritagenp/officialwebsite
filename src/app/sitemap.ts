@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site-url";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  const staticRoutes = ["", "/shop", "/lookbook", "/journal", "/about", "/help", "/bag"].map(
+  const staticRoutes = ["", "/shop", "/collection", "/occasions", "/journal", "/about", "/help", "/bag"].map(
     (path) => ({
       url: `${SITE_URL}${path}`,
       lastModified: now,

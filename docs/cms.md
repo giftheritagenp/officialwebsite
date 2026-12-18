@@ -116,13 +116,23 @@ there.
 | Collection | What it holds |
 |---|---|
 | **Products** | Everything sold, in the eight sections the brief specifies. |
-| **Collections** | Storefront categories (Candles, Bowls & Jars, Soaps, Lights, Apparel). Improves product filtering. |
-| **Occasions** | Dashain, Tihar, weddings, housewarming, birthdays, corporate. |
+| **Collections** | Admin categories for products (Candles, Bowls & Jars, Soaps, Lights, Apparel). |
+| **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
 | **Discounts** | Codes validated server-side at checkout. |
 | **Announcements** | Messages for the sliding bar above the header. |
 | **Media** | Images and video, auto-resized to thumbnail/card/wide. |
 | **Users** | Admin accounts. |
+
+### Storefront browsing
+
+`/shop`, `/collection` and `/occasions` use the same checked-in product catalogue
+and card grid. Collection uses the categories in `src/data/home.ts`, with the
+same filters as Shop. Occasions uses the curated product-slug lists in
+`src/data/occasions.ts`; one product can appear under several occasions. Changing
+an admin relationship alone does **not** change these storefront lists: Shop's
+prices, product pages and cart also come from the checked-in catalogue. Update
+the catalogue or occasion list and deploy when changing public listings.
 
 ### The product form, in order
 

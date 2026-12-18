@@ -195,7 +195,6 @@ ones, all now corrected:
 | category grid at phone | snap scroller | single column, gap 12 |
 | editorial duo | 24 px gap, pad 40 | **1 px seam**, pad 24 / 20 / 16 |
 | editorial heights | 860 / 680 / 560 | 860 / 580 / 540 |
-| lookbook at phone | 560 px | 640 px |
 | instagram tiles | square | 300 / 338 / 244 px, cols 6 / 3 / 2 |
 | review cards | bone bg, `ink-16` border, 460 min | transparent, 1 px ink border, 515 / 323 px |
 | new arrivals at phone | snap scroller | 2 columns, gap 28 / 8 |
@@ -262,12 +261,13 @@ it survived four visual passes.
 
 | route | contents |
 |---|---|
-| `/` | the homepage, unchanged |
-| `/shop` | 14 products, category + "new in" filters — `?category=`, `?filter=new`, `?drop=core-batch` |
-| `/shop/[slug]` | 14 prerendered product pages: gallery, size picker, specs, related |
-| `/lookbook` | 5-shot editorial spread |
-| `/journal`, `/journal/[slug]` | index + 3 prerendered articles |
-| `/about` | brand story, stats, stockists table |
+| `/` | homepage with product and editorial sections |
+| `/shop` | 16 products, category + "new in" + gift filters — `?category=`, `?filter=new`, `?filter=gift` |
+| `/collection` | the same product cards, filterable by collection via `?category=` |
+| `/occasions` | the same product cards, filterable by gifting edit via `?occasion=` |
+| `/shop/[slug]` | 16 product pages: gallery, size picker, specs, related |
+| `/journal`, `/journal/[slug]` | index + 3 articles |
+| `/about` | brand story and studio details |
 | `/help` | size guide (table), shipping, contact — deep-linked by the footer |
 | `/legal/privacy`, `/legal/terms` | prerendered legal pages |
 | `/bag` | cart contents, quantity controls, subtotal, shipping threshold |
@@ -369,7 +369,7 @@ visuals are illustrative concepts, not confirmed product photographs.
 - **Catalogue**: 16 products with slugs, per-category copy, specs and prices in
   **NPR** (`Rs 1,850`), replacing £ pricing.
 - **Copy**: hero ("Crafted for Giving"), announcements, marquee, editorial duo,
-  process ("Made by hand"), reviews (Nepali names and cities), lookbook, journal
+  process ("Made by hand"), reviews (Nepali names and cities), journal
   (3 new articles), Instagram, next drop, newsletter, footer, about, help,
   legal and 404.
 - **Help**: delivery and returns rewritten for Kathmandu Valley (free over

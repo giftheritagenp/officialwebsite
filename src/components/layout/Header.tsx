@@ -14,7 +14,7 @@ import { useCart } from "@/lib/cart";
 /**
  * Fixed chrome: 32px announcement marquee + 56px nav (z-10, bone bg),
  * split nav — left links, centered wordmark, right links + bag.
- * Below 810px: hamburger opens a full-screen menu panel.
+ * Below 1024px: hamburger opens a full-screen menu panel.
  */
 export type HeaderAnnouncement = { message: string; link?: string | null };
 
