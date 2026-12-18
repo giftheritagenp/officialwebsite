@@ -343,11 +343,11 @@
     padding-top: 0;
   }
 
-  /* Only the homepage Bestsellers grid adopts the reference's unframed
-     4:5 images and compact name / price / category stack on smaller screens.
-     Shop and collection cards keep their framed catalogue treatment. */
+  /* Only the homepage Bestsellers grid adopts compact 4:5 imagery and a
+     name / price / category stack on smaller screens. Keep its desktop 1px
+     border; all other mobile styling and Shop/Collection cards stay as-is. */
   .card[data-mobile-editorial="true"] {
-    border: 0;
+    border-width: 1px;
     padding: 0;
     background: transparent;
     height: auto;

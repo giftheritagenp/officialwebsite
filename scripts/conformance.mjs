@@ -38,7 +38,6 @@ for (const width of WIDTHS) {
 
     const h1 = q("h1");
     const h2 = q("main section h2");
-    const h3 = q('main section[aria-label="Editorial"] h3');
     const featureTitle = q('main section[aria-label="New arrivals"] article[data-variant="feature"] h3');
     const wrap = q("main .wrap") ?? q(".wrap");
     const section = q('main section[aria-label="New arrivals"]');
@@ -60,7 +59,6 @@ for (const width of WIDTHS) {
       h1LineHeight: h1 ? +(parseFloat(cs(h1).lineHeight) / parseFloat(cs(h1).fontSize)).toFixed(3) : null,
       h1Tracking: h1 ? cs(h1).letterSpacing : null,
       h2: h2 ? px(cs(h2).fontSize) : null,
-      h3: h3 ? px(cs(h3).fontSize) : null,
       featureTitleFamily: cs(featureTitle)?.fontFamily.split(",")[0].replace(/"/g, "") ?? null,
       wrapMax: wrap ? px(cs(wrap).maxWidth) : null,
       wrapPad: wrap ? px(cs(wrap).paddingLeft) : null,
@@ -97,10 +95,6 @@ for (const width of WIDTHS) {
       gridCols: (() => {
         const el = q('main section[aria-label="Bestsellers"] div[class*="grid"]');
         return el ? getComputedStyle(el).gridTemplateColumns.split(" ").length : null;
-      })(),
-      edPanelH: (() => {
-        const el = q('main section[aria-label="Editorial"] article');
-        return el ? Math.round(el.getBoundingClientRect().height) : null;
       })(),
       reviewW: (() => {
         const el = q('main section[aria-label="Reviews"] figure');
@@ -144,7 +138,6 @@ const row = (label, getter, expectedFor, tolerance = 1) => {
 console.log("\nwidth".padEnd(22) + results.map((r) => pad(r.width)).join(""));
 row("h1 font-size", (r) => r.h1, (w) => EXPECTED_H1(w));
 row("h2 font-size", (r) => r.h2, (w) => (w >= 1200 ? 64 : w >= 810 ? 48 : 36));
-row("h3 font-size", (r) => r.h3, (w) => (w >= 1200 ? 36 : w >= 810 ? 30 : 26));
 row("h1 line-height", (r) => r.h1LineHeight, () => 0.86, 0.01);
 row("h1 tracking (em)", (r) => (r.h1 && r.h1Tracking ? Number((parseFloat(r.h1Tracking) / r.h1).toFixed(3)) : null),
     () => -0.01, 0.002);
@@ -160,7 +153,6 @@ row("btn font-size", (r) => r.btnFont, () => 12);
 row("btn radius", (r) => r.btnRadius, () => "0px");
 console.log("");
 row("category card h", (r) => r.catCardH, (w) => (w >= 1200 ? 640 : w >= 810 ? 420 : 440));
-row("editorial panel h", (r) => r.edPanelH, (w) => (w >= 1200 ? 860 : w >= 810 ? 580 : 540));
 console.log("");
 row("review card w", (r) => r.reviewW, (w) => (w >= 1200 ? 340 : w >= 810 ? 340 : 260));
 row("review card h", (r) => r.reviewH, (w) => (w >= 1200 ? 515 : w >= 810 ? 515 : 323));
@@ -181,12 +173,12 @@ row("feature card h", (r) => r.featureCardH, (w) => {
   return w >= 810 ? 640 : Math.round(Math.max(460, Math.min(w * 0.65, 600)));
 });
 // Desktop Bestsellers keep the 425px framed photo. On smaller screens they
-// follow the new 4:5 editorial grid: two columns on phones, three on tablets.
+// use 4:5 images inside 1px borders: two columns on phones, three on tablets.
 row("grid card h", (r) => r.gridCardH, (w) => {
   if (w >= 810) return 425;
   const columns = w >= 600 ? 3 : 2;
   const gap = w >= 600 ? 12 : 8;
-  return Math.round(((w - 32 - (columns - 1) * gap) / columns) * 5 / 4);
+  return Math.round((((w - 32 - (columns - 1) * gap) / columns) - 2) * 5 / 4);
 });
 row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : w >= 600 ? 3 : 2));
 console.log("");

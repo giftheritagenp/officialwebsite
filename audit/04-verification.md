@@ -196,9 +196,9 @@ ones, all now corrected:
 | section padding at ≤809 | 64 px everywhere | 72 px (except first block, 48 px) |
 | first block under hero | 120 px | 64 px top only (48 px at phone) |
 | category cards | 640 / 520 / 460 | 640 / 420 / 440, pad 24 / 18 / 20 |
-| category grid at phone | snap scroller | single column, gap 12 |
-| editorial duo | 24 px gap, pad 40 | **1 px seam**, pad 24 / 20 / 16 |
-| editorial heights | 860 / 680 / 560 | 860 / 580 / 540 |
+| category grid at phone | snap scroller | Candles full width; Bowls & Jars / Soaps and Lights / Apparel in two-card rows, gap 12 |
+| editorial duo | 24 px gap, pad 40 | removed from homepage after the text marquee by request |
+| editorial heights | 860 / 680 / 560 | section no longer rendered |
 | instagram tiles | square | desktop 300 / 338 px, 6 / 3 columns; mobile now uses a looping single-row slider with 220–320 px square images and 12 px gaps |
 | review cards | bone bg, `ink-16` border, 460 min | transparent, 1 px ink border, 515 / 323 px |
 | new arrivals at phone | snap scroller | current: full-width feature above four cards in 2 columns, gap 28 / 8 |
@@ -228,7 +228,7 @@ A second pass closed the remaining card-level gaps:
 | item | was | now (reference) |
 |---|---|---|
 | new arrivals cards | `aspect-ratio: 2/3` (~1032 tall) | current: 688:976 desktop feature, 640px tablet / 460–600px phone; four 4:5 support cards |
-| bestsellers cards | 5 columns, 2:3 images | **4 desktop columns**, 342×425; the newer mobile reference uses borderless 4:5 images in two columns (three on small tablets) |
+| bestsellers cards | 5 columns, 2:3 images | **8 products max**, four desktop columns, 342×425; mobile keeps the compact 4:5 two-/three-column grid with the same 1 px slate border as desktop |
 | product meta block | one shared layout | framed grid cards keep `pad 14 14 18` and clamped names; mobile Bestsellers use the reference's compact name / price / category stack |
 | process stat cells | `padding-top: 24` | **`28 20 64 0`, gap 24** (810: 24 16 48 0; 390: 20 12 40 0) |
 
@@ -379,7 +379,7 @@ visuals are illustrative concepts, not confirmed product photographs.
   Tees / Longsleeves / Multipacks.
 - **Catalogue**: 16 products with slugs, per-category copy, specs and prices in
   **NPR** (`Rs 1,850`), replacing £ pricing.
-- **Copy**: hero ("Crafted for Giving"), announcements, marquee, editorial duo,
+- **Copy**: hero ("Crafted for Giving"), announcements, marquee,
   process ("Made by hand"), reviews (Nepali names and cities), journal
   (3 new articles), Instagram, gifting CTA, footer, about, help,
   legal and 404.
@@ -395,8 +395,9 @@ visuals are illustrative concepts, not confirmed product photographs.
   `FREE_SHIPPING_THRESHOLD` / `SHIPPING_FEE` live in `data/site.ts`; the bag no
   longer hard-codes `£`.
 - **Five category cards in a three-column grid** left an empty cell, so the grid
-  became 6 columns with spans: three across, then the final two widen. Spans are
-  reset below 810px where the cards stack.
+  became 6 columns with spans: three across, then the final two widen. Below
+  810px Candles leads at full width; Bowls & Jars / Soaps and Lights / Apparel
+  form two side-by-side rows.
 - **The footer wordmark is measured, not guessed.** Its `cqw` factor is derived
   from the rendered width of the string, so it still spans exactly 102% after
   changing from "BATCH" to "GIFT HERITAGE" (51.3cqw → 24.15cqw). It also needed

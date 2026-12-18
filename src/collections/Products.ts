@@ -140,7 +140,7 @@ export const Products: CollectionConfig = {
               defaultValue: false,
               admin: {
                 description:
-                  "Bestsellers on the homepage reads only from products with this checked.",
+                  "The homepage shows up to eight products with this checked (newest first).",
               },
             },
           ],

@@ -19,7 +19,7 @@ type Props = {
   variant?: "feature" | "arrival" | "grid";
   /** Uses the shared slate border and white image mat on Bestsellers/catalogue cards. */
   framed?: boolean;
-  /** Bestsellers becomes a borderless editorial card at phone/tablet widths only. */
+  /** Bestsellers uses compact editorial content at phone/tablet widths only. */
   mobileEditorial?: boolean;
 };
 

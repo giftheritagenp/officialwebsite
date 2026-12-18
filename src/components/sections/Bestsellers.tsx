@@ -13,7 +13,7 @@ import { enterContainer, enterItem } from "@/lib/motion";
  * build-time fallback when no database is reachable.
  */
 export function Bestsellers({ products }: { products?: Product[] } = {}) {
-  const list = products && products.length > 0 ? products : bestsellers;
+  const list = (products && products.length > 0 ? products : bestsellers).slice(0, 8);
 
   return (
     <section className={styles.section} aria-label="Bestsellers">
