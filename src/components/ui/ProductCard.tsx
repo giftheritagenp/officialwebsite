@@ -14,7 +14,8 @@ type Props = {
   /**
    * "feature" — the large New arrivals editorial image with overlaid details.
    * "arrival" — the four smaller New arrivals cards with compact details.
-   * "grid" — the catalogue and Bestsellers cards (425px image except mobile Bestsellers).
+   * "grid" — catalogue cards use 225px photos on phones, 425px otherwise;
+   * Bestsellers uses compact 4:5 photos on phones and tablets.
    */
   variant?: "feature" | "arrival" | "grid";
   /** Uses the shared slate border and white image mat on Bestsellers/catalogue cards. */
@@ -36,7 +37,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
     : variant === "arrival"
       ? "(max-width: 1023px) 50vw, (max-width: 1439px) 25vw, 336px"
       : mobileEditorial
-        ? "(max-width: 599px) calc((100vw - 40px) / 2), (max-width: 809px) calc((100vw - 56px) / 3), (max-width: 1199px) 33vw, (max-width: 1439px) 25vw, 342px"
+        ? "(max-width: 599px) calc((100vw - 84px) / 2), (max-width: 809px) calc((100vw - 122px) / 3), (max-width: 1199px) 33vw, (max-width: 1439px) 25vw, 342px"
         : "(max-width: 809px) 80vw, 33vw";
 
   return (

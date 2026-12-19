@@ -3,7 +3,7 @@
  *   cart: quick add from a card → header badge → /bag qty → remove → persistence
  *   mobile menu: opens, Esc closes, focus returns, scroll locks
  *   new arrivals: 1+4 layout at desktop and phone, all five in the shop edit
- *   product cards: framed catalogue, 35% shorter phone Shop cards, eight bordered Bestsellers
+ *   product cards: shared Shop/Collection/Occasions heights, padded Bestsellers on phones/tablets
  *   policies and contact: distinct legal copy, footer route and native FormSubmit fields
  *   category tiles: Candles full width, Bowls/Soaps and Lights/Apparel in mobile pairs
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
@@ -126,12 +126,17 @@ for (const [route, expected, active] of [
       hasPrice: /Rs [\d,]+/.test(article.textContent ?? ""),
       framed: article.dataset.framed === "true" &&
         getComputedStyle(article).borderColor === "rgb(76, 92, 104)",
+      imageHeight: article.querySelector('a[class*="media"]').getBoundingClientRect().height,
+      padding: getComputedStyle(article).padding,
+      infoPadding: getComputedStyle(article.querySelector('div[class*="info"]')).padding,
     }))
   );
   const selected = await page.$eval('main nav[aria-label^="Filter by"] a[aria-current="page"]',
     (link) => link.textContent.trim());
-  check(`${route} lists ${expected} framed shop product${expected === 1 ? "" : "s"}`,
-    cards.length === expected && cards.every((card) => card.href && card.hasPrice && card.framed),
+  check(`${route} lists ${expected} Shop-sized framed product${expected === 1 ? "" : "s"}`,
+    cards.length === expected && cards.every((card) =>
+      card.href && card.hasPrice && card.framed && card.imageHeight === 225 &&
+      card.padding === "10px" && card.infoPadding === "14px 14px 18px"),
     `${cards.length} card${cards.length === 1 ? "" : "s"}`);
   check(`${route} selects ${active}`, selected === active, selected);
 }
@@ -300,7 +305,22 @@ const cardAppearance = (card) => {
     metaColor: getComputedStyle(meta).color,
   };
 };
-for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
+const cardFrames = (cards) => cards.map((card) => {
+  const price = card.querySelector('span[class*="price"]')?.getBoundingClientRect();
+  const bounds = card.getBoundingClientRect();
+  return {
+    href: card.querySelector('a[class*="media"]')?.getAttribute("href"),
+    framed: card.dataset.framed,
+    borderColor: getComputedStyle(card).borderColor,
+    padding: getComputedStyle(card).padding,
+    infoPadding: getComputedStyle(card.querySelector('div[class*="info"]')).padding,
+    height: bounds.height,
+    imageHeight: card.querySelector('a[class*="media"]').getBoundingClientRect().height,
+    priceFits: Boolean(price && price.height < 20 &&
+      price.left >= bounds.left && price.right <= bounds.right),
+  };
+});
+for (const width of [1440, 810, 809, 768, 600, 599, 458, 390, 360, 320]) {
   await page.setViewport({ width, height: 900 });
   await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
   const bestsellerCard = await page.$eval(
@@ -335,12 +355,31 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
         rows: Math.abs(box(first).top - box(second).top) < 1 &&
           box(cards[columns]).top >= box(first).bottom + 27,
         imageRatio: box(media).width / box(media).height,
-        contentAligned: Math.abs(box(title).left - box(media).left) < 1 &&
-          box(title).top >= box(media).bottom + 8 &&
+        allPadded: cards.every((card) => {
+          const image = box(card.querySelector('a[class*="media"]'));
+          const frame = box(card);
+          return getComputedStyle(card).padding === "10px" &&
+            getComputedStyle(card).backgroundColor === "rgb(255, 255, 255)" &&
+            getComputedStyle(card.querySelector('div[class*="info"]')).padding === "14px 14px 18px" &&
+            image.left >= frame.left + 10 && image.right <= frame.right - 10 &&
+            image.top >= frame.top + 10;
+        }),
+        contentAligned: Math.abs(box(title).left - box(media).left - 14) < 1 &&
+          box(title).top >= box(media).bottom + 13 &&
           box(price).top >= box(title).bottom && box(category).top >= box(price).bottom,
-        titlesUnclipped: cards.every((card) => {
+        textFits: cards.every((card) => {
+          const frame = box(card);
           const name = card.querySelector('a[class*="name"]');
-          return name.scrollHeight <= name.clientHeight + 1;
+          const image = box(card.querySelector('a[class*="media"]'));
+          const pieces = [name, card.querySelector('span[class*="price"]'),
+            card.querySelector('span[class*="meta"]')].filter((el) => el.textContent.trim());
+          return card.scrollWidth <= card.clientWidth + 1 &&
+            name.scrollHeight <= name.clientHeight + 1 &&
+            pieces.every((el) => {
+              const rect = box(el);
+              return rect.left >= frame.left + 20 && rect.right <= frame.right - 20 &&
+                rect.top >= image.bottom && rect.bottom <= frame.bottom - 10;
+            });
         }),
         featuredHidden: cards.every((card) => {
           const badge = card.querySelector('span[class*="badge"]');
@@ -359,20 +398,7 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
     }) : null;
   await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
   const shopCard = await page.$eval('main article[data-variant="grid"]', cardAppearance);
-  const shopFrames = await page.$$eval('main article[data-variant="grid"]', (cards) =>
-    cards.map((card) => {
-      const price = card.querySelector('span[class*="price"]')?.getBoundingClientRect();
-      const bounds = card.getBoundingClientRect();
-      return {
-        framed: card.dataset.framed,
-        borderColor: getComputedStyle(card).borderColor,
-        height: Math.round(bounds.height),
-        imageHeight: Math.round(card.querySelector('a[class*="media"]').getBoundingClientRect().height),
-        priceFits: Boolean(price && price.height < 20 &&
-          price.left >= bounds.left && price.right <= bounds.right),
-      };
-    })
-  );
+  const shopFrames = await page.$$eval('main article[data-variant="grid"]', cardFrames);
   if (width >= 810) {
     check(`Bestsellers keeps the requested #4c5c68 border at ${width}px`,
       bestsellerCard.borderColor === "rgb(76, 92, 104)" && bestsellerCard.borderWidth === "1px");
@@ -382,18 +408,20 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
         card.framed === "true" && card.borderColor === "rgb(76, 92, 104)"),
       JSON.stringify(shopCard));
   } else {
-    check(`Bestsellers matches the compact editorial grid at ${width}px`,
+    check(`Bestsellers keeps padded, unclipped editorial cards at ${width}px`,
       mobileBestsellers.columns === (width >= 600 ? 3 : 2) &&
       mobileBestsellers.gap === (width >= 600 ? "32px 12px" : "28px 8px") &&
       mobileBestsellers.background === "rgb(241, 239, 234)" &&
       mobileBestsellers.allOutlines && bestsellerCard.borderWidth === "1px" &&
       bestsellerCard.borderStyle === "solid" &&
       bestsellerCard.borderColor === "rgb(76, 92, 104)" &&
-      bestsellerCard.padding === "0px" &&
-      bestsellerCard.background === "rgba(0, 0, 0, 0)" &&
+      bestsellerCard.padding === shopCard.padding &&
+      bestsellerCard.background === shopCard.background &&
+      bestsellerCard.infoPadding === shopCard.infoPadding &&
+      mobileBestsellers.allPadded &&
       Math.abs(mobileBestsellers.imageRatio - 4 / 5) < 0.01 &&
       mobileBestsellers.rows && mobileBestsellers.noScrolling &&
-      mobileBestsellers.contentAligned && mobileBestsellers.titlesUnclipped,
+      mobileBestsellers.contentAligned && mobileBestsellers.textFits,
       JSON.stringify(mobileBestsellers));
     check(`Bestsellers preserves product links and concept labels at ${width}px`,
       mobileBestsellers.allProducts && mobileBestsellers.featuredHidden &&
@@ -404,7 +432,7 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
       shopCard.padding === "10px" && shopCard.imageHeight === (width < 600 ? 225 : 425) &&
       shopCard.infoPadding === "14px 14px 18px", JSON.stringify(shopCard));
     if (width < 600) {
-      check(`Only phone Shop cards are about 35% shorter at ${width}px`,
+      check(`Phone catalogue cards retain Shop's 35% shorter photos at ${width}px`,
         shopFrames.every((card) => card.imageHeight === 225 &&
           Math.abs(card.height / (card.height + 200) - 0.65) < 0.012),
         shopFrames.slice(0, 4).map((card) => card.height).join(", "));
@@ -425,6 +453,18 @@ for (const width of [1440, 810, 768, 458, 390, 360, 320]) {
   });
   check(`Featured and illustrative-concept labels stay separate at ${width}px`,
     badges.separate && badges.contained, JSON.stringify(badges));
+
+  // The same products appear on both indexes. Compare every card's *actual*
+  // dimensions (not just a rounded sample) with Shop at each breakpoint.
+  for (const route of ["/collection", "/occasions"]) {
+    await page.goto(`${BASE}${route}`, { waitUntil: "networkidle2" });
+    const otherFrames = await page.$$eval('main article[data-variant="grid"]', cardFrames);
+    check(`${route} cards have exactly Shop's heights and spacing at ${width}px`,
+      JSON.stringify(otherFrames) === JSON.stringify(shopFrames),
+      otherFrames.length === shopFrames.length
+        ? `${otherFrames[0]?.height}px card, ${otherFrames[0]?.imageHeight}px image`
+        : `${otherFrames.length} cards vs ${shopFrames.length} in Shop`);
+  }
 }
 await page.setViewport({ width: 390, height: 900 });
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
@@ -567,7 +607,8 @@ for (const width of [1440, 810, 390, 320]) {
     check(`${landing.name} keeps its three framed products at ${width}px`,
       JSON.stringify(details.slugs) === JSON.stringify(landing.products) &&
       details.cardCount === 3 && JSON.stringify(categoryFrame) === JSON.stringify(shopFrame) &&
-      categoryImageHeight === 425 && shopImageHeight === (width < 600 ? 225 : 425),
+      categoryImageHeight === shopImageHeight &&
+      categoryImageHeight === (width < 600 ? 225 : 425),
       JSON.stringify(details.slugs));
     check(`${landing.name} concept disclosure stays readable at ${width}px`,
       details.badge === landing.concept && details.badgeSeparate &&
