@@ -124,6 +124,31 @@
   color: var(--muted);
 }
 
+/* Homepage benefits have a short heading and supporting sentence; collection
+   landing heroes keep their existing single-line, numbered meta labels. */
+.metaCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.metaHeading {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.metaDescription {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .collectionHero .eyebrow,
 .collectionHero .description,
 .collectionHero .metaIndex {

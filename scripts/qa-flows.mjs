@@ -292,6 +292,22 @@ check("apparel retains sizes and links to the remaining Help sections",
   apparelHelp.shippingLink === "Shipping details" && !apparelHelp.deadLink,
   JSON.stringify(apparelHelp));
 
+/* ---------- homepage hero benefits ---------- */
+await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const heroBenefits = await page.$$eval('main section[aria-label="Hero"] ul[class*="meta"] > li',
+  (items) => items.map((item) => ({
+    index: item.querySelector('span[class*="metaIndex"]')?.textContent?.trim(),
+    title: item.querySelector('strong[class*="metaHeading"]')?.textContent?.trim(),
+    description: item.querySelector('span[class*="metaDescription"]')?.textContent?.trim(),
+  })));
+check("homepage hero shows all four requested service benefits",
+  JSON.stringify(heroBenefits) === JSON.stringify([
+    { index: "01", title: "Fast Delivery", description: "Delivery within 2 business days" },
+    { index: "02", title: "Cash on Delivery Available", description: "Pay when your order arrives at your door" },
+    { index: "03", title: "100% Genuine Products", description: "Authentic items, quality checked before dispatch" },
+    { index: "04", title: "Dedicated Support", description: "Reach us anytime via call, WhatsApp, or email" },
+  ]), JSON.stringify(heroBenefits));
+
 /* ---------- shared product card styling ---------- */
 const cardAppearance = (card) => {
   const style = getComputedStyle(card);

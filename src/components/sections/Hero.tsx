@@ -13,7 +13,7 @@ type HeroCopy = {
   description: string;
   ctaPrimary: string;
   ctaSecondary: string;
-  meta: readonly string[];
+  meta: readonly (string | { title: string; description: string })[];
 };
 
 type Props = {
@@ -77,16 +77,21 @@ export function Hero({
         </div>
 
         <ul className={styles.meta}>
-          {content.meta.map((m, i) => (
+          {content.meta.map((item, i) => (
             <motion.li
-              key={m}
+              key={typeof item === "string" ? item : item.title}
               className={`label-mono ${styles.metaItem}`}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...enter, delay: 0.5 + i * 0.08 }}
             >
               <span className={styles.metaIndex}>0{i + 1}</span>
-              {m}
+              {typeof item === "string" ? item : (
+                <span className={styles.metaCopy}>
+                  <strong className={styles.metaHeading}>{item.title}</strong>
+                  <span className={styles.metaDescription}>{item.description}</span>
+                </span>
+              )}
             </motion.li>
           ))}
         </ul>
