@@ -7,7 +7,7 @@
  *   policies and contact: distinct legal copy, footer route and native FormSubmit fields
  *   category tiles: Candles full width, Bowls/Soaps and Lights/Apparel in mobile pairs
  *   collection landings: routes, hero, category-only Shop cards, responsive labels
- *   coming soon: two category URLs, exact strip imagery, leftward loop, reduced motion
+ *   coming soon: global chrome on both category URLs, strip imagery, leftward loop, reduced motion
  *   Instagram: desktop image grid, mobile looping slider, pause and reduced-motion swipe
  *   marquee: exact copy, equal groups, leftward motion, reduced-motion pause
  *   links: every internal href on every route resolves (no 404s, no "#")
@@ -690,6 +690,9 @@ for (const [width, height] of [[1568, 828], [1440, 900], [390, 844], [320, 780]]
       const bounds = (el) => el?.getBoundingClientRect();
       const heading = document.querySelector("main h1");
       const brand = document.querySelector("main a[href='/collection']");
+      const header = document.querySelector("body > header");
+      const footer = document.querySelector("body > footer");
+      const teaserPage = document.querySelector('main > div[class*="page"]');
       return {
         heading: heading?.textContent?.trim(),
         brand: brand?.textContent?.trim(),
@@ -705,8 +708,16 @@ for (const [width, height] of [[1568, 828], [1440, 900], [390, 844], [320, 780]]
         duplicateHidden: groups.slice(1).every((group) => group.getAttribute("aria-hidden") === "true"),
         groupWidths: groups.map((group) => group.getBoundingClientRect().width),
         animationName: track && getComputedStyle(track).animationName,
-        bodyBackground: getComputedStyle(document.body).backgroundColor,
+        pageBackground: teaserPage && getComputedStyle(teaserPage).backgroundColor,
         mainPadding: getComputedStyle(document.querySelector("main")).paddingTop,
+        headerHeight: bounds(header)?.height,
+        headerTop: bounds(header)?.top,
+        headerFixed: header && getComputedStyle(header).position === "fixed",
+        headerNav: Boolean(header?.querySelector('nav[aria-label="Primary"] a[href="/shop"]')),
+        footerTop: bounds(footer)?.top,
+        pageBottom: bounds(teaserPage)?.bottom,
+        footerHelp: Boolean(footer?.querySelector('nav[aria-label="Help"] a[href="/help"]')),
+        footerLegal: Boolean(footer?.querySelector('a[href="/legal/privacy"]')),
         headers: document.querySelectorAll("body > header").length,
         footers: document.querySelectorAll("body > footer").length,
         forms: document.querySelectorAll("main form").length,
@@ -715,16 +726,19 @@ for (const [width, height] of [[1568, 828], [1440, 900], [390, 844], [320, 780]]
     });
     const expectedImages = Array.from({ length: 5 }, (_, i) =>
       `/images/coming-soon/look-${String(i + 1).padStart(2, "0")}.jpg`);
-    check(`${category} matches the reference's chrome-free composition at ${width}px`,
+    check(`${category} uses the global Header and Footer around Coming Soon at ${width}px`,
       [200, 304].includes(response.status()) && teaser.heading === "Coming Soon" &&
       teaser.brand === "Gift Heritage Nepal" && teaser.brandHref === "/collection" &&
-      teaser.firstTop === 10 && teaser.titleTop > height * 0.6 &&
-      teaser.titleTop > teaser.stripBottom && teaser.titleBottom < height &&
-      Math.abs(teaser.titleCenter - width / 2) < 1 &&
-      teaser.bodyBackground === "rgb(255, 255, 255)" && teaser.mainPadding === "0px" &&
-      teaser.headers === 0 && teaser.footers === 0 && teaser.forms === 0 &&
-      teaser.scrollWidth === width,
-      `strip y=${teaser.firstTop}–${Math.round(teaser.stripBottom)}, heading y=${Math.round(teaser.titleTop)}–${Math.round(teaser.titleBottom)}`);
+      teaser.headers === 1 && teaser.footers === 1 && teaser.headerFixed &&
+      teaser.headerTop === 0 && teaser.headerHeight === 88 && teaser.headerNav &&
+      teaser.footerHelp && teaser.footerLegal &&
+      teaser.mainPadding === "88px" && teaser.firstTop === teaser.headerHeight + 10 &&
+      teaser.titleTop > height * 0.6 && teaser.titleTop > teaser.stripBottom &&
+      teaser.titleBottom < height && Math.abs(teaser.titleCenter - width / 2) < 1 &&
+      teaser.pageBackground === "rgb(255, 255, 255)" &&
+      Math.abs(teaser.footerTop - teaser.pageBottom) < 1 &&
+      teaser.forms === 0 && teaser.scrollWidth === width,
+      `header ${teaser.headerHeight}px, strip y=${teaser.firstTop}–${Math.round(teaser.stripBottom)}, heading y=${Math.round(teaser.titleTop)}–${Math.round(teaser.titleBottom)}, footer y=${Math.round(teaser.footerTop)}`);
     check(`${category} slider repeats the five supplied photos seamlessly at ${width}px`,
       teaser.photoSets.length === 6 &&
       teaser.photoSets.every((set) => JSON.stringify(set) === JSON.stringify(expectedImages)) &&
@@ -734,28 +748,41 @@ for (const [width, height] of [[1568, 828], [1440, 900], [390, 844], [320, 780]]
       `groups=${teaser.photoSets.length}, loaded=${teaser.firstSetLoaded}, duplicate hidden=${teaser.duplicateHidden}`);
   }
 }
+await page.setViewport({ width: 390, height: 844 });
+await page.goto(`${BASE}/collections/lights`, { waitUntil: "networkidle2" });
+await page.click('body > header button[aria-label="Open menu"]');
+const comingSoonMenu = await page.waitForSelector('[role="dialog"] a[href="/shop"]');
+check("Coming Soon uses the working global mobile menu", Boolean(comingSoonMenu));
+await page.click('[role="dialog"] a[href="/shop"]');
+await page.waitForFunction(() => location.pathname === "/shop");
+check("Coming Soon header navigation opens Shop", new URL(page.url()).pathname === "/shop");
+await page.goto(`${BASE}/collections/apparel`, { waitUntil: "networkidle2" });
+await page.click('body > footer a[href="/legal/privacy"]');
+await page.waitForFunction(() => location.pathname === "/legal/privacy");
+check("Coming Soon footer legal link opens Privacy", new URL(page.url()).pathname === "/legal/privacy");
+
 await page.setViewport({ width: 1568, height: 828 });
 await page.goto(`${BASE}/collections/lights`, { waitUntil: "networkidle2" });
 await page.mouse.move(700, 400); // outside the image strip, so hover cannot pause it
-const stripLeft = () => page.$eval('[role="region"] [class*="group"]',
+const stripLeft = () => page.$eval('main [role="region"] [class*="group"]',
   (group) => group.getBoundingClientRect().left);
 const startX = await stripLeft();
 await wait(450);
 const endX = await stripLeft();
 check("Coming Soon photo strip travels right to left", endX < startX - 5, `${startX}px → ${endX}px`);
-await page.hover('[role="region"] [class*="frame"]');
+await page.hover('main [role="region"] [class*="frame"]');
 await wait(80);
 const pausedX = await stripLeft();
 await wait(250);
 check("hover pauses the photo strip", Math.abs((await stripLeft()) - pausedX) < 1);
 await page.mouse.move(700, 400);
-await page.focus('[role="region"]');
-const keyboardPause = await page.$eval('[role="region"] [class*="track"]',
+await page.focus('main [role="region"]');
+const keyboardPause = await page.$eval('main [role="region"] [class*="track"]',
   (track) => getComputedStyle(track).animationPlayState);
 check("keyboard focus pauses the photo strip", keyboardPause === "paused", keyboardPause);
 await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 await page.goto(`${BASE}/collections/apparel`, { waitUntil: "networkidle2" });
-const reducedSlider = await page.$eval('[role="region"] [class*="track"]', (track) => ({
+const reducedSlider = await page.$eval('main [role="region"] [class*="track"]', (track) => ({
   animation: getComputedStyle(track).animationName,
   groups: track.querySelectorAll('[class*="group"]').length,
 }));
