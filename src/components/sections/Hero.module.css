@@ -169,6 +169,14 @@
   }
 }
 
+@media (min-width: 1200px) {
+  @supports (height: 100svh) {
+    .hero {
+      height: calc(100svh - var(--header-h));
+    }
+  }
+}
+
 @media (max-width: 809.98px) {
   .hero {
     min-height: 600px;
