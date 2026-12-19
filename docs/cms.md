@@ -406,9 +406,14 @@ checks the admin itself is untouched, then restores the previous values.
 
 - `/api/discount` validates a code against the CMS (active, expiry, minimum
   spend, usage limit) and returns the amount to deduct.
-- `/api/checkout` re-prices the bag from the catalogue, re-validates the code,
-  applies delivery, writes the order and increments the code's redemption count.
-  Client prices are never trusted.
+- `/api/checkout` re-prices the bag from the catalogue, re-validates the code and
+  guest delivery fields, applies delivery, writes the order and increments the
+  code's redemption count. Client prices are never trusted. Guests supply a
+  name, email, reachable phone, city/district, preferred delivery location and
+  full address; nearby landmark and delivery instructions are offered too.
+  There is no account requirement. These delivery fields remain staff-only on
+  the Order, not in marketing emails or CRM Person fields; anonymization clears
+  them and the private payment proof.
 - The order appears immediately in `Admin → Orders` and on the dashboard's
   “Recent orders” table. The Orders REST collection is staff-only for reads and
   writes (anonymous requests receive 403); guest checkout creates orders only
@@ -420,33 +425,44 @@ Checkout offers two methods, and the order stores which one was used:
 
 | Method | What happens |
 |---|---|
-| **Online payment** | The page shows the bank QR and account details, and the customer must attach a receipt (image or PDF, max 8 MB) before the order can be placed. |
-| **Cash on delivery** | Nothing to upload. The page says “Keep Rs … ready at your pickup location” and the order is placed straight away. |
+| **Online payment (bank transfer)** | Available only after staff upload a real bank QR and replace the demo account number. The page shows the QR and account details; the customer transfers the displayed total and must attach a receipt (image or PDF, max 8 MB) before placing an order. No card is charged by the website. Transfer is **not verified** until staff confirm it. |
+| **Cash on delivery** | Always available. Nothing to upload. The page says “Keep Rs … ready at your delivery location” and the order is placed straight away, with payment still pending collection. |
 
 The receipt is stored in the **Payment proofs** collection (`Admin → Sales →
 Payment proofs`), which lives outside `public/` and is staff-only — an anonymous
 request gets a 403. Open the order, check the amount on the receipt, then tick
 **Payment verified**.
 
-**Delivery charge:** the total is always shown as *Product price* + *Delivery
-charge* = *Total amount*. Delivery is Rs 150, waived once the product value is
-**over** Rs 5,000 (exactly Rs 5,000 still pays the fee, matching the announcement
-bar). The rule lives in `deliveryChargeFor()` in `src/data/site.ts` and is applied
-by the API, not the browser.
+**Delivery charge:** the total shows *Product price* − *discount* + *Delivery
+charge* = *Total amount*. At Rs 1,000 product value this is **Rs 1,150** before
+any discount. Delivery is Rs 150 for product value **through** Rs 5,000 (exactly
+Rs 5,000 → Rs 5,150), and free **above** Rs 5,000. Decide shipping from the
+pre-discount product subtotal. Both browser and API use `deliveryChargeFor()`
+in `src/data/site.ts`; the server re-prices every item. The legacy delivery
+fields under Store settings are not the checkout pricing source.
 
-**Replacing the QR:** `Admin → Storefront → Store settings → Payment — bank
-transfer`. Upload the QR from your bank and set the account fields; until then
-the checkout falls back to `public/images/payment-qr.png` (regenerate it with
-`node scripts/make-payment-qr.mjs`).
-
-The checkout page asks `/api/payment-info` for the QR and bank lines, so changing
-them in the admin needs no redeploy.
+**Activating bank transfer:** in `Admin → Storefront → Store settings → Payment —
+bank transfer`, upload the QR **from your real bank**, enter its matching bank,
+account name and account number, and verify the recipient before accepting a
+customer transfer. The checked-in `public/images/payment-qr.png`, the original
+account number `0123456789012`, and `scripts/make-payment-qr.mjs` are **demo
+material, not a payment destination**. They are never displayed at checkout.
+Until a valid uploaded QR and a replacement account are configured, checkout
+offers COD and displays bank transfer as unavailable. The API rejects forged
+bank-transfer orders even when a receipt is supplied. There is no card-payment
+gateway. `/api/payment-info` supplies the QR and account lines once configured;
+changes in the admin need no redeploy. Proofs stay private; staff must verify
+the receipt against the bank statement before marking **Payment verified**.
+A placed order, verified payment and optional marketing consent are distinct.
 
 ## Store settings
 
 `Storefront → Store settings` controls the announcement bar (on/off, slide or
-marquee, seconds per message), the free-delivery threshold, delivery fee and
-support email.
+marquee, seconds per message), support email and bank QR/account details.
+The existing free-delivery threshold and delivery-fee fields are legacy settings;
+checkout and bag currently use the shared fixed Rs 5,000/Rs 150 rule in
+`src/data/site.ts`. Do not promise customers a new shipping rate by editing
+those legacy fields alone.
 
 ## Admin design notes
 
@@ -499,7 +515,8 @@ support email.
 | `npm run qa` | Sitemap routes × 4 widths: overflow, console, failed requests, titles, OG, axe |
 | `npm run qa:flows` | Menu, filters, bag, policies, contact form, catalogue and link checks |
 | `npm run qa:contact` | No-JavaScript form validation and intercepted FormSubmit POST (no email sent) |
-| `npm run qa:commerce` | Bag → checkout → discount, saved-order totals and private CMS access |
+| `npm run qa:checkout` | Delivery fields, bank-QR gating, Rs 1,000 / Rs 5,000 / over Rs 5,000 pricing unit tests |
+| `npm run qa:commerce` | Bag → guest checkout → discount, COD or configured bank-proof upload, saved-order totals and private CMS access. Use `QA_CHECKOUT_FIXTURES=1 QA_CHECKOUT_DB=file:./.arena/checkout-qa/payload.db` against a **disposable** local demo database for API price-boundary and persistence checks. `scripts/qa-checkout-fixtures.mjs` adds QA-only products; `--bank` opts into a visibly fake bank QR/account for receipt testing. **Never run it against live orders, copied production customer records, or a real payment destination.** |
 | `npm run cms:verify` | head/body/footer snippet placement |
 | `npm run qa:social-schema` | Read-only rendered Open Graph, Twitter and JSON-LD sweep across sitemap, filtered and noindex routes |
 | `npm run qa:seo` | Local-only dashboard save/CMS creation tests; mutates and then restores/deletes temporary fixtures |

@@ -85,6 +85,12 @@
   min-height: 96px;
 }
 
+.fieldHint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .field input:focus-visible,
 .field textarea:focus-visible {
   outline: 2px solid var(--ink);
@@ -321,6 +327,15 @@
 
 .payOption:hover {
   border-color: var(--ink);
+}
+
+.payOptionUnavailable {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.payOptionUnavailable:hover {
+  border-color: #c9c4ba;
 }
 
 .payOptionActive {

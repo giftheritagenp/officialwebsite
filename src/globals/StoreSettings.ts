@@ -38,7 +38,7 @@ export const StoreSettings: GlobalConfig = {
     {
       type: "collapsible",
       label: "Payment — bank transfer",
-      admin: { description: "Shown at checkout when a customer chooses online payment." },
+      admin: { description: "Bank transfer remains disabled until you upload a verified bank QR and replace the sample account number. Confirm both destinations match before accepting payments." },
       fields: [
         {
           name: "paymentQr",
@@ -48,14 +48,14 @@ export const StoreSettings: GlobalConfig = {
           filterOptions: { mimeType: { contains: "image/" } },
           admin: {
             description:
-              "Upload the QR from your bank. Leave empty to use the default at /images/payment-qr.png.",
+              "Upload your bank-issued PNG, JPEG or WEBP QR and enter its matching account. Replace the sample account number before bank transfer becomes available; otherwise only COD is offered.",
           },
         },
         {
           type: "row",
           fields: [
             { name: "bankName", type: "text", label: "Bank", defaultValue: "Nabil Bank" },
-            { name: "bankBranch", type: "text", label: "Branch", defaultValue: "Jhamsikhel, Lalitpur" },
+            { name: "bankBranch", type: "text", label: "Branch" },
           ],
         },
         {
@@ -70,7 +70,7 @@ export const StoreSettings: GlobalConfig = {
           type: "textarea",
           label: "Note under the QR",
           defaultValue:
-            "Add your order number as the reference, then upload the receipt below. We confirm the transfer before dispatch.",
+            "Transfer the displayed total, then upload your payment receipt. We verify the transfer before dispatch.",
         },
       ],
     },

@@ -2,7 +2,9 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
-import { deliveryChargeFor, getProduct, parsePrice } from "@/data/site";
+import { deliveryChargeFor, FREE_SHIPPING_THRESHOLD, getProduct, parsePrice, SHIPPING_FEE } from "@/data/site";
+import { bankPaymentInfo } from "@/lib/checkout/bank-payment";
+import { validateCheckoutCustomer } from "@/lib/checkout/customer-details";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { resolveDiscount } from "@/lib/discounts";
 import { deliveryDates } from "@/lib/delivery-estimate";
@@ -12,7 +14,6 @@ import { completeSavedCart } from "@/lib/crm/saved-cart";
 type IncomingItem = { slug: string; size?: string; qty: number };
 type PaymentMethod = "online" | "cod";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_PROOF_BYTES = 8 * 1024 * 1024;
 const PROOF_TYPES = [
   "image/jpeg",
@@ -24,7 +25,7 @@ const PROOF_TYPES = [
 ];
 
 type OrderBody = {
-  customer?: { name?: string; email?: string; phone?: string; city?: string; address?: string };
+  customer?: unknown;
   items?: IncomingItem[];
   discountCode?: string;
   paymentMethod?: PaymentMethod;
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
   const { body, proof, problem } = await readBody(request);
   if (problem) return NextResponse.json({ ok: false, message: problem }, { status: 400 });
 
-  if (!body?.customer || !Array.isArray(body.items) || body.items.length === 0) {
+  if (!body || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ ok: false, message: "Your bag is empty." }, { status: 400 });
   }
   // Loops' repeatable transactional-email items block supports at most 100
@@ -80,15 +81,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "Your bag has too many different items." }, { status: 400 });
   }
 
-  const paymentMethod: PaymentMethod = body.paymentMethod === "online" ? "online" : "cod";
-
-  const { name = "", email = "", phone = "", city = "", address = "" } = body.customer;
-  if (!name.trim() || !EMAIL.test(email) || !city.trim() || !address.trim()) {
-    return NextResponse.json(
-      { ok: false, message: "Name, a valid email, city and address are required." },
-      { status: 400 },
-    );
+  if (body.paymentMethod !== "online" && body.paymentMethod !== "cod") {
+    return NextResponse.json({ ok: false, message: "Choose bank transfer or cash on delivery." }, { status: 400 });
   }
+  const paymentMethod: PaymentMethod = body.paymentMethod;
+  const details = validateCheckoutCustomer(body.customer);
+  if (!details.ok) return NextResponse.json({ ok: false, message: details.message }, { status: 400 });
+  const { name, email, phone, city, preferredDeliveryLocation, address,
+    nearbyLandmark, deliveryInstructions } = details.customer;
 
   const lines = [];
   for (const item of body.items) {
@@ -143,13 +143,20 @@ export async function POST(request: Request) {
 
   try {
     const payload = await getPayload({ config });
+    if (paymentMethod === "online") {
+      const settings = await payload.findGlobal({ slug: "store-settings", depth: 1 });
+      if (!bankPaymentInfo(settings).available) {
+        return NextResponse.json({ ok: false,
+          message: "Bank transfer is not available right now. Choose cash on delivery." }, { status: 503 });
+      }
+    }
 
     let proofId: number | undefined;
     if (paymentMethod === "online" && proof) {
       const buffer = Buffer.from(await proof.arrayBuffer());
       const uploaded = await payload.create({
         collection: "payment-proofs",
-        data: { note: `Order receipt from ${email.trim().toLowerCase()}` },
+        data: { note: `Order receipt from ${email}` },
         file: {
           data: buffer,
           mimetype: proof.type,
@@ -166,15 +173,13 @@ export async function POST(request: Request) {
       collection: "orders",
       overrideAccess: true,
       data: {
-        customerName: name.trim(),
-        customerEmail: email.trim().toLowerCase(),
+        customerName: name,
+        customerEmail: email,
         marketingConsent: body.marketingConsent === true,
         ...(body.marketingConsent === true ? {
           consentCapturedAt: new Date().toISOString(), consentVersion: CONSENT_VERSION,
         } : {}),
-        phone: phone.trim(),
-        city: city.trim(),
-        address: address.trim(),
+        phone, city, preferredDeliveryLocation, address, nearbyLandmark, deliveryInstructions,
         items: lines.map((line) => ({
           title: line.title,
           variant: line.variant,
@@ -230,7 +235,7 @@ export async function POST(request: Request) {
       paymentMethod,
       message:
         paymentMethod === "cod"
-          ? `Keep Rs ${total.toLocaleString("en-IN")} ready at your pickup location.`
+          ? `Keep Rs ${total.toLocaleString("en-IN")} ready at your delivery location.`
           : "We will confirm your transfer before dispatch.",
     });
   } catch {
@@ -247,7 +252,7 @@ export async function POST(request: Request) {
 /** Exposed so the checkout page can show the same numbers the API uses. */
 export async function GET() {
   return NextResponse.json({
-    freeShippingThreshold: 5000,
-    shippingFee: deliveryChargeFor(0),
+    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    shippingFee: SHIPPING_FEE,
   });
 }
