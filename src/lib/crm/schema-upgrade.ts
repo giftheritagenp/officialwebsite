@@ -2,13 +2,16 @@ import type { SQLiteAdapter } from "@payloadcms/db-sqlite";
 
 /** Additive production upgrade matching a fresh Payload SQLite schema. Payload
  * performs dev-only schema push; never run a destructive push on a live DB.
- * Back up the SQLite DB before upgrading. No existing rows are rewritten. */
+ * Back up the SQLite DB before upgrading. Existing journeys are recalculated
+ * once; any noncanonical historic order emails are normalized (no order totals
+ * or statuses are rewritten). Colliding customer identities stop the upgrade. */
 export async function upgradeCrmSchema(adapter: SQLiteAdapter): Promise<void> {
   const tx = await adapter.client.transaction("write");
   try {
     if (!(await tx.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='orders'")).rows.length) {
       throw new Error("An existing Payload database is required before upgrading CRM.");
     }
+    const hadCustomers = (await tx.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='customers'")).rows.length > 0;
     await tx.execute(`CREATE TABLE IF NOT EXISTS customers (
       id integer PRIMARY KEY NOT NULL,
       email text NOT NULL,
@@ -20,6 +23,8 @@ export async function upgradeCrmSchema(adapter: SQLiteAdapter): Promise<void> {
       last_order_at text,
       eligible_order_count numeric DEFAULT 0,
       lifetime_value_npr numeric DEFAULT 0,
+      journey_segment text,
+      journey_order_count numeric DEFAULT 0,
       updated_at text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
       created_at text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL
     )`);
@@ -147,6 +152,43 @@ export async function upgradeCrmSchema(adapter: SQLiteAdapter): Promise<void> {
       if (!orderColumns.has(name)) await tx.execute(`ALTER TABLE orders ADD COLUMN ${name} ${definition}`);
     }
     await tx.execute("CREATE INDEX IF NOT EXISTS orders_customer_idx ON orders (customer_id)");
+
+    const customerColumns = await columns("customers");
+    const journeyColumnsAdded = !customerColumns.has("journey_segment") || !customerColumns.has("journey_order_count");
+    if (!customerColumns.has("journey_segment")) await tx.execute("ALTER TABLE customers ADD COLUMN journey_segment text");
+    if (!customerColumns.has("journey_order_count")) await tx.execute("ALTER TABLE customers ADD COLUMN journey_order_count numeric DEFAULT 0");
+    await tx.execute("CREATE INDEX IF NOT EXISTS customers_journey_segment_idx ON customers (journey_segment)");
+    if (!hadCustomers || journeyColumnsAdded) {
+      // Checkout always canonicalizes email. Align any historical staff/imported
+      // orders with that identity key before computing counts or running a
+      // Twenty backfill. Do not merge duplicate customer profiles silently.
+      const duplicates = await tx.execute(`SELECT 1 FROM customers WHERE email IS NOT NULL
+        GROUP BY lower(trim(email)) HAVING count(*) > 1 LIMIT 1`);
+      if (duplicates.rows.length) throw new Error("CRM customer emails collide after normalization; resolve duplicate profiles before upgrading.");
+      await tx.execute("UPDATE customers SET email=lower(trim(email)) WHERE email != lower(trim(email))");
+      if (orderColumns.has("customer_email")) {
+        await tx.execute("UPDATE orders SET customer_email=lower(trim(customer_email)) WHERE customer_email != lower(trim(customer_email))");
+      }
+    }
+    if (orderColumns.has("customer_email")) {
+      await tx.execute("CREATE INDEX IF NOT EXISTS orders_customer_email_idx ON orders (customer_email)");
+    }
+    if (journeyColumnsAdded) {
+      // Resegment existing profiles from their saved orders, including those
+      // whose last order was cancelled. Queue only Twenty Person updates: no
+      // historic receipts, marketing events, or Loops contacts are emitted.
+      await tx.execute(`UPDATE customers SET journey_order_count = (
+        SELECT COUNT(*) FROM orders WHERE customer_email = customers.email
+          AND coalesce(personal_data_erased, 0) = 0 AND coalesce(status, 'pending') != 'cancelled'
+      )`);
+      await tx.execute(`UPDATE customers SET journey_segment = CASE
+        WHEN journey_order_count = 0 THEN NULL
+        WHEN journey_order_count < 3 THEN 'acquisition'
+        ELSE 'retention' END`);
+      await tx.execute(`INSERT OR IGNORE INTO crm_events (event_key, kind, reference_id, state, next_attempt_at, attempts)
+        SELECT 'twenty:journey:v1:customer:' || id, 'twenty-customer', id, 'pending',
+          strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 0 FROM customers`);
+    }
 
     if (!(await tx.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='payload_locked_documents_rels'")).rows.length) {
       throw new Error("Payload document locks table missing; upgrade the base CMS first.");

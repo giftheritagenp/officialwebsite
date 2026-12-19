@@ -36,6 +36,10 @@ test("disabled CRM never queues old email; standalone mode queues only new trans
     process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "false";
     process.env.CRM_ENABLED = "true";
     kinds.length = 0;
+    await enqueueCustomer(payload, { id: 8, updatedAt: "2026-12-18T12:02:00Z", marketingStatus: "granted" },
+      { context: { skipLoopsContact: true } });
+    assert.deepEqual(kinds, ["twenty-customer"]); // resegmenting never starts a marketing workflow
+    kinds.length = 0;
     await enqueueOrder(payload, { id: 5, updatedAt: "2026-12-18T12:01:00Z", marketingConsent: false }, true);
     assert.deepEqual(kinds, ["twenty-order", "loops-receipt"]);
     kinds.length = 0;

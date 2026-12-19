@@ -1,4 +1,5 @@
 import { countsTowardsRevenue, type MarketingStatus } from "./consent";
+import { journeyLabel, type JourneySegment } from "./journey";
 import type { ReceiptVariables } from "./order-confirmation";
 
 /** All provider credentials are held by server/worker code, never client code.
@@ -83,6 +84,8 @@ export type CustomerSnapshot = {
   lastOrderAt?: string | null;
   eligibleOrderCount: number;
   lifetimeValueNpr: number;
+  journeySegment: JourneySegment | null;
+  journeyOrderCount: number;
 };
 export type OrderSnapshot = {
   id: number;
@@ -128,6 +131,8 @@ export class TwentyClient {
       ghnLastOrderAt: customer.lastOrderAt ?? null,
       ghnEligibleOrderCount: customer.eligibleOrderCount,
       ghnLifetimeValueNpr: customer.lifetimeValueNpr,
+      ghnJourneySegment: journeyLabel(customer.journeySegment),
+      ghnJourneyOrderCount: customer.journeyOrderCount,
     };
     const existing = await this.findPerson(customer.id);
     if (existing) {

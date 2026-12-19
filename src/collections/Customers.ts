@@ -12,8 +12,8 @@ export const Customers: CollectionConfig = {
   admin: {
     group: "CRM",
     useAsTitle: "email",
-    defaultColumns: ["email", "fullName", "marketingStatus", "eligibleOrderCount", "lifetimeValueNpr"],
-    description: "Payload-owned buyer identity and marketing consent. Never copy this into staff Users.",
+    defaultColumns: ["email", "fullName", "journeySegment", "journeyOrderCount", "marketingStatus", "eligibleOrderCount", "lifetimeValueNpr"],
+    description: "Payload-owned buyer identity, automatic order journey and separate marketing consent. Never copy this into staff Users.",
   },
   access: {
     read: ({ req }) => Boolean(req.user),
@@ -39,6 +39,18 @@ export const Customers: CollectionConfig = {
     { name: "marketingConsentSource", type: "text" },
     { name: "firstOrderAt", type: "date" },
     { name: "lastOrderAt", type: "date" },
+    {
+      name: "journeySegment", type: "select", label: "Customer funnel", index: true,
+      options: [
+        { label: "Acquisition Funnel", value: "acquisition" },
+        { label: "Retention Funnel", value: "retention" },
+      ],
+      admin: { readOnly: true, description: "Automatically calculated from non-cancelled orders. Empty before the first order." },
+    },
+    {
+      name: "journeyOrderCount", type: "number", defaultValue: 0, label: "Non-cancelled orders",
+      admin: { readOnly: true, description: "Counts distinct placed orders, even when payment is pending; never counts item quantity." },
+    },
     { name: "eligibleOrderCount", type: "number", defaultValue: 0 },
     { name: "lifetimeValueNpr", type: "number", defaultValue: 0 },
   ],
@@ -48,6 +60,12 @@ export const Customers: CollectionConfig = {
       return data;
     }],
     beforeChange: [({ data, originalDoc, req }) => {
+      // The journey is derived from Orders, not an editable staff dropdown or
+      // marketing audience. Only the trusted reconciler can change it.
+      if (data && req.context?.crmJourneyReconcile !== true) {
+        data.journeySegment = originalDoc?.journeySegment ?? null;
+        data.journeyOrderCount = originalDoc?.journeyOrderCount ?? 0;
+      }
       // An admin edit cannot clear or downgrade a provider opt-out, including
       // a bounce/spam suppression changed to an ordinary unsubscribe. Verified
       // re-consent needs a separate deliberately recorded staff process.

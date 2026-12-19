@@ -73,7 +73,8 @@ export async function enqueueCustomer(payload: Payload, customer: { id: number |
   const id = Number(customer.id);
   if (!Number.isSafeInteger(id)) return;
   await queueCrmEvent(payload, { kind: "twenty-customer", referenceId: id, eventKey: `twenty:customer:${id}:${customer.updatedAt}`, req });
-  if (fullCrmEnabled() && customer.marketingStatus && customer.marketingStatus !== "unknown") {
+  if (fullCrmEnabled() && req?.context?.skipLoopsContact !== true
+    && customer.marketingStatus && customer.marketingStatus !== "unknown") {
     await queueCrmEvent(payload, { kind: "loops-contact", referenceId: id, eventKey: `loops:contact:${id}:${customer.updatedAt}`, req });
   }
 }

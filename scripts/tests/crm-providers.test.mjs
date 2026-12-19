@@ -25,6 +25,7 @@ const customer = {
   id: 8, email: "ada@example.com", fullName: "Ada Sharma", marketingStatus: "granted",
   firstOrderAt: "2026-12-01T10:00:00.000Z", lastOrderAt: "2026-12-18T10:00:00.000Z",
   eligibleOrderCount: 2, lifetimeValueNpr: 5800,
+  journeySegment: "acquisition", journeyOrderCount: 2,
 };
 const order = {
   id: 32, orderNumber: "GHN-32", status: "pending", total: 3900,
@@ -65,7 +66,16 @@ test("Twenty upsert is source-ID keyed, relates orders, and reflects status upda
     assert.equal(orders[0].ghnCustomerId, "person-id-8");
     assert.equal(orders[0].ghnEligibleRevenueNpr, 0);
     assert.equal(orders[0].ghnCurrencyCode, "NPR");
-    assert.equal(await api.upsertPerson({ ...customer, lifetimeValueNpr: 6000 }), "person-id-8");
+    assert.equal(people[0].ghnJourneySegment, "Acquisition Funnel");
+    assert.equal(people[0].ghnJourneyOrderCount, 2);
+    assert.equal(await api.upsertPerson({ ...customer, lifetimeValueNpr: 6000,
+      journeySegment: "retention", journeyOrderCount: 3 }), "person-id-8");
+    assert.equal(people[0].ghnJourneySegment, "Retention Funnel");
+    assert.equal(people[0].ghnJourneyOrderCount, 3);
+    assert.equal(await api.upsertPerson({ ...customer, journeySegment: null,
+      journeyOrderCount: 0 }), "person-id-8");
+    assert.equal(people[0].ghnJourneySegment, null);
+    assert.equal(people[0].ghnJourneyOrderCount, 0);
     assert.equal(await api.upsertOrder({ ...order, status: "paid" }, "person-id-8"), "order-id-32");
     assert.equal(orders[0].ghnEligibleRevenueNpr, 3900);
     assert.equal(orders.length, 1);
