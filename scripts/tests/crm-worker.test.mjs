@@ -22,6 +22,7 @@ async function fixture() {
     id: 7, orderNumber: "GHN-7", customerEmail: buyer, customerName: "Local Worker",
     marketingConsent: false, total: 2400, status: "paid", createdAt: now, customer: null,
   };
+  const orders = [order];
   const customers = [];
   const savedCarts = [];
   const payload = {
@@ -33,11 +34,16 @@ async function fixture() {
         return { docs: rows.rows.map((row) => ({ id: row.id, eventKey: row.event_key, kind: row.kind, referenceId: row.reference_id, state: row.state, attempts: row.attempts })) };
       }
       if (collection === "orders") {
-        return { docs: where?.id && where.id.equals !== order.id ? [] : [order], hasNextPage: false };
+        return { docs: orders.filter((item) =>
+          (where?.id?.equals == null || item.id === where.id.equals)
+          && (where?.customerEmail?.equals == null || item.customerEmail === where.customerEmail.equals)),
+        hasNextPage: false };
       }
       if (collection === "customers") {
         const id = where?.id?.equals;
-        return { docs: customers.filter((c) => id == null || id === c.id), hasNextPage: false };
+        const email = where?.email?.equals;
+        return { docs: customers.filter((c) => (id == null || id === c.id)
+          && (email == null || email === c.email)), hasNextPage: false };
       }
       if (collection === "saved-carts") return { docs: savedCarts, hasNextPage: false };
       throw new Error(`Unexpected collection ${collection}`);
@@ -48,9 +54,9 @@ async function fixture() {
       customers.push(created);
       return created;
     },
-    async findByID({ collection }) {
+    async findByID({ collection, id }) {
       if (collection !== "orders") throw new Error(`Unexpected findByID ${collection}`);
-      return order;
+      return orders.find((item) => item.id === id);
     },
     async update({ collection, id, data }) {
       if (collection === "crm-events") {
@@ -60,7 +66,7 @@ async function fixture() {
         });
         return { id, ...data };
       }
-      if (collection === "orders") return Object.assign(order, data);
+      if (collection === "orders") return Object.assign(orders.find((item) => item.id === id), data);
       if (collection === "customers") return Object.assign(customers.find((item) => item.id === id), data);
       if (collection === "saved-carts") return Object.assign(savedCarts.find((item) => item.id === id), data);
       throw new Error(`Unexpected update ${collection}`);
@@ -70,10 +76,10 @@ async function fixture() {
       savedCarts.splice(savedCarts.findIndex((item) => item.id === id), 1);
     },
   };
-  return { client, payload, order, customers, savedCarts, async close() { client.close(); await rm(dir, { recursive: true, force: true }); } };
+  return { client, payload, order, orders, customers, savedCarts, async close() { client.close(); await rm(dir, { recursive: true, force: true }); } };
 }
 
-test("Payload outbox job claims idempotently, reconciles CLV, and upserts Twenty records", async () => {
+test("outbox reconciles first, second and third orders into Twenty funnels, including cancellation", async () => {
   const f = await fixture();
   const calls = [];
   const people = [];
@@ -83,17 +89,26 @@ test("Payload outbox job claims idempotently, reconciles CLV, and upserts Twenty
     calls.push(`${req.method} ${url.pathname}`);
     let data;
     if (req.method === "GET") {
-      data = url.pathname === "/rest/people" ? { data: { people } } : { data: { giftOrders } };
+      const sourceId = url.searchParams.get("filter")?.split(":")[1];
+      data = url.pathname === "/rest/people"
+        ? { data: { people: people.filter((person) => person.ghnCustomerId === sourceId) } }
+        : { data: { giftOrders: giftOrders.filter((item) => item.ghnOrderId === sourceId) } };
     } else {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const body = JSON.parse(Buffer.concat(chunks).toString());
-      if (url.pathname === "/rest/people") {
-        data = { data: { createPerson: { id: "p-1", ...body } } };
+      if (req.method === "POST" && url.pathname === "/rest/people") {
+        data = { data: { createPerson: { id: `p-${body.ghnCustomerId}`, ...body } } };
         people.push(data.data.createPerson);
-      } else if (url.pathname === "/rest/giftOrders") {
-        data = { data: { createGiftOrder: { id: "o-7", ...body } } };
+      } else if (req.method === "PATCH" && url.pathname.startsWith("/rest/people/")) {
+        const person = people.find((item) => item.id === url.pathname.split("/").at(-1));
+        data = { data: { updatePerson: Object.assign(person, body) } };
+      } else if (req.method === "POST" && url.pathname === "/rest/giftOrders") {
+        data = { data: { createGiftOrder: { id: `o-${body.ghnOrderId}`, ...body } } };
         giftOrders.push(data.data.createGiftOrder);
+      } else if (req.method === "PATCH" && url.pathname.startsWith("/rest/giftOrders/")) {
+        const saved = giftOrders.find((item) => item.id === url.pathname.split("/").at(-1));
+        data = { data: { updateGiftOrder: Object.assign(saved, body) } };
       } else throw new Error(`Unexpected API ${url.pathname}`);
     }
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -118,8 +133,37 @@ test("Payload outbox job claims idempotently, reconciles CLV, and upserts Twenty
     assert.equal(f.order.customer, 1);
     assert.equal(giftOrders[0].ghnCustomerId, "p-1");
     assert.equal(giftOrders[0].ghnEligibleRevenueNpr, 2400);
+    assert.equal(people[0].ghnJourneySegment, "Acquisition Funnel");
+    assert.equal(people[0].ghnJourneyOrderCount, 1);
     assert.equal((await f.client.execute("SELECT state FROM crm_events WHERE id=1")).rows[0].state, "delivered");
     assert.equal(calls.filter((call) => call.startsWith("POST")).length, 2);
+    for (const id of [8, 9]) {
+      f.orders.push({ ...f.order, id, orderNumber: `GHN-${id}`, status: "pending", customer: null });
+      await f.client.execute({
+        sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(?,?, 'twenty-order', ?, 'pending', 0, ?)",
+        args: [id, `twenty:order:${id}:initial`, id, now],
+      });
+      assert.equal(await dispatchCrmEvents(f.payload), 1);
+      assert.equal(f.customers[0].journeyOrderCount, id === 8 ? 2 : 3);
+      assert.equal(people[0].ghnJourneySegment, id === 8 ? "Acquisition Funnel" : "Retention Funnel");
+      assert.equal(people[0].ghnJourneyOrderCount, id === 8 ? 2 : 3);
+      assert.equal(people[0].ghnEligibleOrderCount, 1); // pending orders are not paid
+      assert.equal(f.customers.length, 1);
+    }
+    f.orders[2].status = "cancelled";
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(10,'twenty:order:9:cancelled','twenty-order',9,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    assert.equal(f.customers[0].journeySegment, "acquisition");
+    assert.equal(f.customers[0].journeyOrderCount, 2);
+    assert.equal(people[0].ghnJourneySegment, "Acquisition Funnel");
+    assert.equal(people[0].ghnJourneyOrderCount, 2);
+    assert.equal(giftOrders.length, 3); // no duplicate People or Gift Orders
+    assert.equal(people.length, 1);
+    assert.equal(calls.filter((call) => call.startsWith("POST")).length, 4);
+    assert.ok(calls.every((call) => call.startsWith("GET") || call.startsWith("POST") || call.startsWith("PATCH")));
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await f.close();

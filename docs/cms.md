@@ -141,7 +141,7 @@ there.
 | **Collections** | Admin categories for products (Candles, Bowls & Jars, Soaps, Lights, Apparel). |
 | **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
-| **Customers** | Guest buyer identity, consent status and eligible-order totals; not staff Users. See [CRM operations](crm.md) and [order confirmations](order-confirmations.md). |
+| **Customers** | Guest buyer identity, automatic [Acquisition/Retention segments](customer-journey.md), consent and eligible-order totals; not staff Users. See [CRM operations](crm.md) and [order confirmations](order-confirmations.md). |
 | **Saved carts** | Explicitly opted-in, expiring bag snapshots only. |
 | **CRM events** | Durable provider delivery/outbox status; no external call in checkout. |
 | **Discounts** | Codes validated server-side at checkout. |

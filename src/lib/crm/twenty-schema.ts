@@ -18,6 +18,8 @@ export const PERSON_FIELDS = [
   { name: "ghnLastOrderAt", label: "Last order at", type: "DATE_TIME" },
   { name: "ghnEligibleOrderCount", label: "Eligible order count", type: "NUMBER" },
   { name: "ghnLifetimeValueNpr", label: "Lifetime value NPR", type: "NUMBER" },
+  { name: "ghnJourneySegment", label: "Customer funnel (Payload)", type: "TEXT" },
+  { name: "ghnJourneyOrderCount", label: "Non-cancelled orders", type: "NUMBER" },
 ] as const;
 
 export const ORDER_FIELDS = [

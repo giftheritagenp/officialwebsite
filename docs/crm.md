@@ -8,8 +8,10 @@ The checked-in Compose and provider clients do **not** create an account, buy a
 plan, deploy Twenty, publish Loops workflows or prove live-provider delivery.
 Enable the integration only after the checks below. Transactional order emails
 can also run **without Twenty or marketing**, using the separate
-[order-confirmation guide](order-confirmations.md). Do not activate a paid Loops
-plan without the owner's approval; check the current Free-plan audience/send
+[order-confirmation guide](order-confirmations.md). The automatic
+[Acquisition/Retention journey](customer-journey.md) is a People segment in
+Twenty, independent of marketing consent and payment verification. Do not
+activate a paid Loops plan without the owner's approval; check the Free-plan audience/send
 limits before onboarding (at the time of implementation: 1,000 subscribed
 marketing contacts and 4,000 emails in a rolling 30 days).
 
@@ -26,6 +28,12 @@ marketing contacts and 4,000 emails in a rolling 30 days).
    release, run `DATABASE_URI=file:/absolute/path/payload.db npm run
    cms:crm:upgrade`. This additive upgrade preserves orders and adds customer,
    cart, outbox, Payload Jobs and keyed bookkeeping tables. It can be rerun.
+   For the new customer-journey columns, it canonicalizes historical order
+   emails, recalculates existing customer segments once and queues Twenty
+   **Person-only** refreshes (not Loops sends). A conflicting case-insensitive
+   customer identity stops the upgrade for safe review. If CRM is already
+   running, pause its runner, provision the new Twenty fields, upgrade/deploy,
+   then resume it so provider writes do not fail on missing fields.
    Production startup also runs it; production builds do not perform a schema
    push. Keep the existing SEO/testimonial upgrades in your release procedure
    (see [CMS deployment](cms.md)). Development's two private bookkeeping tables
@@ -36,7 +44,11 @@ marketing contacts and 4,000 emails in a rolling 30 days).
    `npm run crm:provision` is a no-network preview; after reviewing the live
    workspace, run `npm run crm:provision -- --apply`. Verify the unique Payload
    source IDs on People/Gift Orders and the Gift Order → Person relation in the
-   workspace API/admin. Revoke the provisioning key; supply a separate,
+   workspace API/admin. Provisioning also creates the `ghnJourneySegment`
+   and `ghnJourneyOrderCount` People fields for the two automatic, filterable
+   [customer funnels](customer-journey.md). Existing Twenty workspaces should
+   rerun the idempotent provisioner before syncing the upgraded Payload data.
+   Revoke the provisioning key; supply a separate,
    least-privileged Core key as `TWENTY_API_KEY`. Do not put any key in
    `NEXT_PUBLIC_*` or a browser request. A schema mismatch stops provisioning;
    resolve it manually rather than deleting a workspace field.
@@ -115,6 +127,8 @@ Useful private SQLite inspection (run on a backup or read-only replica):
 SELECT kind, state, error_code, count(*) AS n
 FROM crm_events GROUP BY kind, state, error_code ORDER BY kind, state;
 SELECT count(*) FROM crm_events WHERE state='pending' AND datetime(next_attempt_at) < datetime('now');
+SELECT journey_segment, count(*) AS customers
+FROM customers GROUP BY journey_segment ORDER BY journey_segment;
 ```
 
 `error_code` contains redacted codes only. Inspect the `crm-events` admin
@@ -230,7 +244,8 @@ restore the key from secure backup before restarting any sync.
 
 ## Local validation (never against production)
 
-`npm run qa:crm` exercises schema upgrades, consent, Nepal-time receipt dates,
+`npm run qa:crm` exercises schema upgrades, automatic first/second/third-order
+journeys and cancellation demotion, consent, Nepal-time receipt dates,
 itemized Loops variables, tokens, provider stubs, signatures and worker claims. In a disposable local database, verify save →
 restore → COD checkout → no reminder; test a signed Loops unsubscribe and
 replay; run `crm:tick` against a deliberately due Payload job; and exercise

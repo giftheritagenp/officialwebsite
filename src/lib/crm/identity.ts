@@ -1,6 +1,7 @@
 import type { Payload } from "payload";
 
 import { countsTowardsRevenue, nextMarketingStatus, normalizedEmail, type MarketingStatus } from "./consent";
+import { customerJourney } from "./journey";
 import { enqueueCustomer } from "./outbox";
 import { isErased } from "./privacy";
 import type { CustomerSnapshot, OrderSnapshot } from "./providers";
@@ -36,6 +37,9 @@ export function customerSnapshot(value: unknown): CustomerSnapshot {
     lastOrderAt: typeof customer.lastOrderAt === "string" ? customer.lastOrderAt : null,
     eligibleOrderCount: typeof customer.eligibleOrderCount === "number" ? customer.eligibleOrderCount : 0,
     lifetimeValueNpr: typeof customer.lifetimeValueNpr === "number" ? customer.lifetimeValueNpr : 0,
+    journeySegment: customer.journeySegment === "acquisition" || customer.journeySegment === "retention"
+      ? customer.journeySegment : null,
+    journeyOrderCount: typeof customer.journeyOrderCount === "number" ? customer.journeyOrderCount : 0,
   };
 }
 
@@ -82,6 +86,7 @@ export async function reconcileCustomer(payload: Payload, email: string, cartOpt
   const consentAt = existing?.marketingConsentAt ?? optedOrder?.consentCapturedAt ?? cartOptInAt;
   const status = nextMarketingStatus(statusOf(existing?.marketingStatus), Boolean(optedOrder || cartOptInAt));
   const eligible = orders.filter((order) => countsTowardsRevenue(order.status));
+  const journey = customerJourney(orders);
   const data = {
     email: normalized,
     fullName: last?.customerName ?? existing?.fullName ?? "",
@@ -92,10 +97,12 @@ export async function reconcileCustomer(payload: Payload, email: string, cartOpt
     lastOrderAt: last?.createdAt ?? null,
     eligibleOrderCount: eligible.length,
     lifetimeValueNpr: eligible.reduce((sum, order) => sum + order.total, 0),
+    ...journey,
   };
   if (!existing) {
     try {
-      return await payload.create({ collection: "customers", data, overrideAccess: true });
+      return await payload.create({ collection: "customers", data, overrideAccess: true,
+        context: { crmJourneyReconcile: true } });
     } catch {
       // Another worker may have created the unique email concurrently.
       const raced = await findCustomer(payload, normalized);
@@ -107,8 +114,19 @@ export async function reconcileCustomer(payload: Payload, email: string, cartOpt
     && existing.marketingConsentAt === data.marketingConsentAt
     && existing.eligibleOrderCount === data.eligibleOrderCount
     && existing.lifetimeValueNpr === data.lifetimeValueNpr
+    && existing.journeySegment === data.journeySegment
+    && existing.journeyOrderCount === data.journeyOrderCount
+    && existing.marketingConsentSource === data.marketingConsentSource
     && existing.firstOrderAt === data.firstOrderAt && existing.lastOrderAt === data.lastOrderAt) return existing;
-  return payload.update({ collection: "customers", id: existing.id, data, overrideAccess: true });
+  // Moving between CRM funnels must never trigger a Loops contact update (or
+  // an account-level "contact updated" marketing workflow). Still sync real
+  // changes to the contact's consent or name as before.
+  const contactChanged = existing.fullName !== data.fullName
+    || existing.marketingStatus !== data.marketingStatus
+    || existing.marketingConsentAt !== data.marketingConsentAt
+    || existing.marketingConsentSource !== data.marketingConsentSource;
+  return payload.update({ collection: "customers", id: existing.id, data, overrideAccess: true,
+    context: { crmJourneyReconcile: true, skipLoopsContact: !contactChanged } });
 }
 
 /** Link historic guest orders without changing their public checkout behavior.

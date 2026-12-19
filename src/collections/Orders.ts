@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 
+import { normalizedEmail } from "@/lib/crm/consent";
 import { enqueueOrder } from "@/lib/crm/outbox";
 
 /** Orders placed from the storefront checkout. */
@@ -32,7 +33,7 @@ export const Orders: CollectionConfig = {
       type: "row",
       fields: [
         { name: "customerName", type: "text", required: true, label: "Customer name" },
-        { name: "customerEmail", type: "email", required: true, label: "Email" },
+        { name: "customerEmail", type: "email", required: true, index: true, label: "Email" },
       ],
     },
     // Guest checkout has no account login. The optional relationship is filled
@@ -121,6 +122,11 @@ export const Orders: CollectionConfig = {
       async ({ data }) => {
         if (data && !data.orderNumber) {
           data.orderNumber = `GHN-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+        }
+        // Guest checkout already does this; apply the same identity key to
+        // staff/imported order edits before the automatic funnel reconciliation.
+        if (data && typeof data.customerEmail === "string") {
+          data.customerEmail = normalizedEmail(data.customerEmail);
         }
         return data;
       },
