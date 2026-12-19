@@ -1,5 +1,7 @@
 import type { Payload, PayloadRequest } from "payload";
 
+import { fullCrmEnabled, orderConfirmationEnabled } from "./settings";
+
 export type CrmEventKind =
   | "twenty-customer"
   | "twenty-order"
@@ -56,12 +58,12 @@ export async function enqueueOrder(payload: Payload, order: { id: number | strin
   const id = Number(order.id);
   if (!Number.isSafeInteger(id)) return;
   await queueCrmEvent(payload, { kind: "twenty-order", referenceId: id, eventKey: `twenty:order:${id}:${order.updatedAt}`, req });
-  // Leave Twenty history repairable while the integration is off, but never
-  // queue an email to be sent retroactively on a later CRM activation.
-  if (process.env.CRM_ENABLED !== "true") return;
-  if (isNew && process.env.LOOPS_ORDER_RECEIPT_ID) {
+  // Email-only mode can confirm a new order without activating Twenty or
+  // marketing. Never backfill old receipts when either switch is turned on.
+  if (isNew && orderConfirmationEnabled() && process.env.LOOPS_ORDER_RECEIPT_ID) {
     await queueCrmEvent(payload, { kind: "loops-receipt", referenceId: id, eventKey: `loops:receipt:${id}`, req });
   }
+  if (!fullCrmEnabled()) return;
   if (isNew && order.marketingConsent === true && process.env.LOOPS_ORDER_EVENT_NAME) {
     await queueCrmEvent(payload, { kind: "loops-order", referenceId: id, eventKey: `loops:order:${id}`, req });
   }
@@ -71,7 +73,7 @@ export async function enqueueCustomer(payload: Payload, customer: { id: number |
   const id = Number(customer.id);
   if (!Number.isSafeInteger(id)) return;
   await queueCrmEvent(payload, { kind: "twenty-customer", referenceId: id, eventKey: `twenty:customer:${id}:${customer.updatedAt}`, req });
-  if (process.env.CRM_ENABLED === "true" && customer.marketingStatus && customer.marketingStatus !== "unknown") {
+  if (fullCrmEnabled() && customer.marketingStatus && customer.marketingStatus !== "unknown") {
     await queueCrmEvent(payload, { kind: "loops-contact", referenceId: id, eventKey: `loops:contact:${id}:${customer.updatedAt}`, req });
   }
 }

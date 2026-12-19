@@ -3,8 +3,10 @@ import type { Payload } from "payload";
 
 import { findCustomer, findOrdersByEmail, linkOrderToCustomer, orderSnapshot, reconcileCustomer, setProviderOptOut, customerSnapshot, type SourceOrder } from "./identity";
 import { hasValidLoopsSigningSecret } from "./loops-webhook";
+import { orderReceiptVariables } from "./order-confirmation";
 import { LoopsClient, ProviderFailure, TwentyClient } from "./providers";
 import { isErased } from "./privacy";
+import { fullCrmEnabled, orderConfirmationEnabled } from "./settings";
 import { reminderIsDue } from "./saved-cart";
 import { cartToken, cartTokenHash } from "./tokens";
 
@@ -62,16 +64,22 @@ async function handleEvent(payload: Payload, event: { kind: string; referenceId:
   }
   if (event.kind === "loops-receipt") {
     const order = await orderById(payload, event.referenceId);
-    if (!order || order.personalDataErased || await isErased(payload, order.customerEmail)) return;
+    if (!order || order.personalDataErased || order.status === "cancelled"
+      || await isErased(payload, order.customerEmail)) return;
+    // After a day-long outage the first estimated delivery date may already
+    // have passed. Flag stale confirmations for staff instead of claiming an
+    // imminent arrival; never backfill historical transactional emails.
+    const placedAt = new Date(order.createdAt).getTime();
+    if (!Number.isFinite(placedAt)) throw new ProviderFailure("loops", "BAD_RECEIPT_DATA");
+    if (Date.now() - placedAt > 24 * 3_600_000) throw new ProviderFailure("loops", "RECEIPT_TOO_LATE");
     const customer = await findCustomer(payload, order.customerEmail);
     // An unsubscribe only affects marketing; a hard bounce/spam suppression
     // means even a transactional message should not be retried to that address.
     if (customer?.marketingStatus === "bounced" || customer?.marketingStatus === "suppressed") return;
     const transactionalId = process.env.LOOPS_ORDER_RECEIPT_ID;
     if (!transactionalId) throw new ProviderFailure("loops", "NO_RECEIPT_TEMPLATE");
-    await loops().sendReceipt(order.customerEmail, transactionalId, {
-      orderNumber: order.orderNumber, totalNpr: order.total, fullName: order.customerName,
-    }, event.eventKey);
+    await loops().sendReceipt(order.customerEmail, transactionalId,
+      orderReceiptVariables(order), event.eventKey);
     return;
   }
   if (event.kind === "loops-order") {
@@ -139,7 +147,7 @@ async function handleEvent(payload: Payload, event: { kind: string; referenceId:
 
 function retryPlan(attempts: number, error: unknown): { state: "pending" | "blocked"; nextAttemptAt: string; errorCode: string } {
   const code = error instanceof ProviderFailure ? error.code : "LOCAL_ERROR";
-  const nonRetryable = ["NOT_CONFIGURED", "NO_KEY", "NO_RECEIPT_TEMPLATE", "NO_ORDER_EVENT", "NO_CART_WORKFLOW", "BAD_RESTORE_ORIGIN", "BAD_RESPONSE", "DUPLICATE_SOURCE_ID", "REJECTED", "HTTPS_REQUIRED"].includes(code)
+  const nonRetryable = ["NOT_CONFIGURED", "NO_KEY", "NO_RECEIPT_TEMPLATE", "BAD_RECEIPT_DATA", "RECEIPT_TOO_LATE", "NO_ORDER_EVENT", "NO_CART_WORKFLOW", "BAD_RESTORE_ORIGIN", "BAD_RESPONSE", "DUPLICATE_SOURCE_ID", "REJECTED", "HTTPS_REQUIRED"].includes(code)
     || /^HTTP_40[0134]$/.test(code);
   const state = attempts >= MAX_ATTEMPTS || nonRetryable ? "blocked" : "pending";
   const backoff = Math.min(6 * 3_600_000, 30_000 * 2 ** Math.min(attempts, 9));
@@ -151,16 +159,19 @@ function retryPlan(attempts: number, error: unknown): { state: "pending" | "bloc
  * processing across multiple Payload runners. Claims after crashes are reset
  * after 20 min; the external effects remain at-least-once (see docs). */
 export async function dispatchCrmEvents(payload: Payload): Promise<number> {
-  if (process.env.CRM_ENABLED !== "true" || process.env.CRM_ERASURE_WINDOW === "true") return 0;
+  if (!orderConfirmationEnabled() || process.env.CRM_ERASURE_WINDOW === "true") return 0;
+  const receiptsOnly = !fullCrmEnabled();
   const client = (payload.db as unknown as SQLiteAdapter).client;
   const now = new Date().toISOString();
   await client.execute({
-    sql: "UPDATE crm_events SET state='pending', processing_at=NULL WHERE state='processing' AND processing_at < ?",
+    sql: `UPDATE crm_events SET state='pending', processing_at=NULL WHERE state='processing'
+      AND processing_at < ? ${receiptsOnly ? "AND kind='loops-receipt'" : ""}`,
     args: [new Date(Date.now() - STALE_LEASE_MS).toISOString()],
   });
   const due = await payload.find({
     collection: "crm-events", where: { and: [
       { state: { equals: "pending" } }, { nextAttemptAt: { less_than_equal: now } },
+      ...(receiptsOnly ? [{ kind: { equals: "loops-receipt" as const } }] : []),
     ] }, limit: MAX_EVENTS_PER_RUN, sort: "nextAttemptAt", depth: 0, overrideAccess: true,
   });
   let count = 0;

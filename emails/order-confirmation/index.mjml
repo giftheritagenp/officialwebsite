@@ -1,0 +1,43 @@
+<mjml>
+  <mj-head>
+    <mj-title>Your Gift Heritage Nepal order</mj-title>
+    <mj-preview>Itemized order summary and estimated delivery</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Arial, Helvetica, sans-serif" color="#27251f" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f5f2ed">
+    <mj-section background-color="#ffffff" padding="28px 24px 8px">
+      <mj-column>
+        <mj-text font-size="12px" letter-spacing="2px" color="#705b45">GIFT HERITAGE NEPAL</mj-text>
+        <mj-text font-size="24px" font-weight="bold" line-height="30px">Thank you for your order</mj-text>
+        <mj-text font-size="15px" line-height="23px">Hi {DATA_VARIABLE:customerName}, we have received order <b>{DATA_VARIABLE:orderNumber}</b> on {DATA_VARIABLE:orderDate}.</mj-text>
+        <mj-text font-size="15px" line-height="23px"><b>Estimated delivery:</b> {DATA_VARIABLE:deliveryFrom} – {DATA_VARIABLE:deliveryTo} (Nepal time, 1–2 days after ordering). This is an estimate, not a guaranteed arrival date. Bank-transfer verification and courier routes may take longer, especially outside Kathmandu Valley.</mj-text>
+        <mj-divider border-color="#e6ded5" />
+        <mj-text font-size="18px" font-weight="bold">Your items</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding="0 24px">
+      <mj-column>
+        <loops-array variable="items" variable-type="DATA_VARIABLE">
+          <mj-text font-size="14px" line-height="22px" padding="8px 0">
+            <b>{DATA_VARIABLE:items[].name}</b> {DATA_VARIABLE:items[].variant}<br />
+            {DATA_VARIABLE:items[].quantity} × {DATA_VARIABLE:items[].unitPrice} = {DATA_VARIABLE:items[].lineTotal}
+          </mj-text>
+        </loops-array>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding="8px 24px 24px">
+      <mj-column>
+        <mj-divider border-color="#e6ded5" />
+        <mj-text font-size="14px">Items subtotal: {DATA_VARIABLE:subtotal}</mj-text>
+        <mj-text font-size="14px">{DATA_VARIABLE:discountLabel} (deducted): {DATA_VARIABLE:discount}</mj-text>
+        <mj-text font-size="14px">Delivery charge: {DATA_VARIABLE:shipping}</mj-text>
+        <mj-text font-size="18px" font-weight="bold">Order total: {DATA_VARIABLE:total}</mj-text>
+        <mj-text font-size="14px"><b>Payment method:</b> {DATA_VARIABLE:paymentMethod}<br />{DATA_VARIABLE:paymentStatus}</mj-text>
+        <mj-divider border-color="#e6ded5" />
+        <mj-text font-size="13px" line-height="20px" color="#655b50">This is your itemized order summary, not a confirmation of payment or a tax invoice. We will contact you if your order or delivery estimate changes.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

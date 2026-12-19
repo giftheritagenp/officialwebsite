@@ -15,17 +15,25 @@ test("cron trigger requires an exact independent server-side bearer", () => {
   assert.equal(validRunnerToken("Bearer short", "short"), false);
 });
 
-test("disabled CRM never queues delayed historical Loops receipts or marketing", async () => {
-  const old = Object.fromEntries(["CRM_ENABLED", "LOOPS_ORDER_RECEIPT_ID", "LOOPS_ORDER_EVENT_NAME"].map((key) => [key, process.env[key]]));
+test("disabled CRM never queues old email; standalone mode queues only new transactional orders", async () => {
+  const old = Object.fromEntries(["CRM_ENABLED", "ORDER_CONFIRMATION_EMAIL_ENABLED", "LOOPS_ORDER_RECEIPT_ID", "LOOPS_ORDER_EVENT_NAME"].map((key) => [key, process.env[key]]));
   const kinds = [];
   const payload = { async create({ data }) { kinds.push(data.kind); return { id: kinds.length }; } };
   try {
     process.env.CRM_ENABLED = "false";
+    process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "false";
     process.env.LOOPS_ORDER_RECEIPT_ID = "published-template";
     process.env.LOOPS_ORDER_EVENT_NAME = "order_paid";
     await enqueueOrder(payload, { id: 4, updatedAt: "2026-12-18T12:00:00Z", marketingConsent: true }, true);
     await enqueueCustomer(payload, { id: 7, updatedAt: "2026-12-18T12:00:00Z", marketingStatus: "granted" });
     assert.deepEqual(kinds, ["twenty-order", "twenty-customer"]);
+    process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "true";
+    kinds.length = 0;
+    await enqueueOrder(payload, { id: 8, updatedAt: "2026-12-18T12:00:00Z", marketingConsent: true }, true);
+    await enqueueOrder(payload, { id: 8, updatedAt: "2026-12-18T12:01:00Z", marketingConsent: true }, false);
+    await enqueueCustomer(payload, { id: 8, updatedAt: "2026-12-18T12:01:00Z", marketingStatus: "granted" });
+    assert.deepEqual(kinds, ["twenty-order", "loops-receipt", "twenty-order", "twenty-customer"]);
+    process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "false";
     process.env.CRM_ENABLED = "true";
     kinds.length = 0;
     await enqueueOrder(payload, { id: 5, updatedAt: "2026-12-18T12:01:00Z", marketingConsent: false }, true);

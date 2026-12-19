@@ -3,7 +3,7 @@ import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
 
 import { findCustomer, type SourceOrder } from "@/lib/crm/identity";
-import { isErased, suppressErasedEmail } from "@/lib/crm/privacy";
+import { isErased, suppressErasedEmail, twentySyncAttempted } from "@/lib/crm/privacy";
 import { LoopsClient, TwentyClient } from "@/lib/crm/providers";
 import { normalizedEmail } from "@/lib/crm/consent";
 import { matchesOrigin } from "@/lib/crm/request-security";
@@ -84,9 +84,16 @@ export async function POST(request: Request) {
     if (localOnly && (process.env.TWENTY_API_KEY || process.env.LOOPS_API_KEY)) {
       return respond({ ok: false, message: "Local-only erasure is not allowed while a provider is configured." }, 409);
     }
-    if (!localOnly && (!process.env.TWENTY_URL || !process.env.TWENTY_API_KEY || !process.env.LOOPS_API_KEY)) {
-      return respond({ ok: false, message: "Configure both providers or explicitly confirm local-only erasure if they were never enabled." }, 503);
+    const twentyConfigured = Boolean(process.env.TWENTY_URL && process.env.TWENTY_API_KEY);
+    if (!localOnly && !process.env.LOOPS_API_KEY) {
+      return respond({ ok: false, message: "Configure Loops or explicitly confirm local-only erasure if it was never used." }, 503);
     }
+    // Email-only mode never contacts Twenty. A partly configured integration
+    // or even one attempted Twenty sync makes skipping its erasure unsafe.
+    if (!localOnly && !twentyConfigured && (
+      process.env.CRM_ENABLED === "true" || process.env.TWENTY_URL || process.env.TWENTY_API_KEY
+      || await twentySyncAttempted(payload, customer ? Number(customer.id) : null, orders.map((order) => order.id))
+    )) return respond({ ok: false, message: "Twenty may have been used; restore both provider credentials before erasure." }, 503);
     // Tombstone first: pending backfills and retries must not recreate data.
     await suppressErasedEmail(payload, email, mode);
     const client = (payload.db as unknown as SQLiteAdapter).client;
@@ -104,9 +111,11 @@ export async function POST(request: Request) {
     // A previous partial attempt can safely retry: source-ID lookups and a
     // missing Loops contact are no-ops. We never delete by a broad CRM filter.
     if (!localOnly) {
-      const twenty = new TwentyClient(process.env.TWENTY_URL!, process.env.TWENTY_API_KEY!);
-      for (const order of orders) await twenty.eraseSourceOrder(order.id);
-      if (customer) await twenty.eraseSourcePerson(Number(customer.id));
+      if (twentyConfigured) {
+        const twenty = new TwentyClient(process.env.TWENTY_URL!, process.env.TWENTY_API_KEY!);
+        for (const order of orders) await twenty.eraseSourceOrder(order.id);
+        if (customer) await twenty.eraseSourcePerson(Number(customer.id));
+      }
       await new LoopsClient(process.env.LOOPS_API_KEY!).eraseContact(email);
     }
     for (const cart of carts) await payload.delete({ collection: "saved-carts", id: cart.id, overrideAccess: true });
@@ -132,7 +141,8 @@ export async function POST(request: Request) {
     if (customer) await payload.delete({ collection: "customers", id: customer.id, overrideAccess: true });
     return respond({ ok: true, mode, customerDeleted: Boolean(customer), ordersProcessed: orders.length,
       savedCartsDeleted: carts.length, sharedProofsNeedReview, localOnly,
-      notice: "Review shared proofs, external manual records and retained backups under your retention policy." });
+      twentySkipped: !localOnly && !twentyConfigured,
+      notice: "Review Loops sending history, shared proofs, external manual records and retained backups under your retention policy." });
   } catch {
     console.error("[crm] Privacy request incomplete; tombstone may remain. Admin must retry and audit providers/backups.");
     return respond({ ok: false, message: "Action incomplete. Retry after checking the CRM audit runbook." }, 503);

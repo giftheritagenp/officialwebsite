@@ -345,7 +345,7 @@ export const legalPages: Record<string, LegalPage> = {
       },
       {
         title: "How we use it",
-        text: "We use these details to process orders, check transfers, arrange delivery and respond to enquiries. We share delivery information with couriers when needed. If enabled, our separate Twenty CRM receives customer and order summaries for support and reporting; the storefront remains the source of truth. If you opt in, our email service Loops may send you marketing email and, if you save a bag and leave it, one reminder after 24 hours. Loops may also send transactional order emails without marketing enrollment. We do not send SMS. FormSubmit handles contact messages and may retain them for up to 30 days. We do not sell your information or use enquiries for marketing.",
+        text: "We use these details to process orders, check transfers, arrange delivery and respond to enquiries. We share delivery information with couriers when needed. If enabled, our separate Twenty CRM receives customer and order summaries for support and reporting; the storefront remains the source of truth. If you opt in, our email service Loops may send you marketing email and, if you save a bag and leave it, one reminder after 24 hours. Loops may also send a transactional order summary with item prices and estimated delivery dates without marketing enrollment. We do not send SMS. FormSubmit handles contact messages and may retain them for up to 30 days. We do not sell your information or use enquiries for marketing.",
       },
       {
         title: "Keeping your details",
@@ -365,7 +365,7 @@ export const legalPages: Record<string, LegalPage> = {
       },
       {
         title: "Payment & delivery",
-        text: "Pay by cash on delivery or bank transfer using the checkout QR. For transfers, upload a receipt; we check payment before dispatch. Delivery is Rs 150, or free when the product value is over Rs 5,000 before discounts. Delivery times are estimates and may vary by location.",
+        text: "Pay by cash on delivery or bank transfer using the checkout QR. For transfers, upload a receipt; we check payment before dispatch. Delivery is Rs 150, or free when the product value is over Rs 5,000 before discounts. We estimate delivery 1–2 days after your order date (Nepal time); payment verification and courier routes can take longer, especially outside Kathmandu Valley. This is not a guaranteed arrival date.",
       },
       {
         title: "Returns & problems",
@@ -380,7 +380,7 @@ export const helpSections = [
   {
     id: "shipping",
     title: "Shipping & returns",
-    body: "Delivery within Nepal is Rs 150, or free when the product value is over Rs 5,000. We aim to dispatch within two working days; courier times vary by location. Ask us about destinations outside Nepal before ordering. Contact us within seven days of delivery to return unused items, with clothing unworn and sealed goods unopened, in their original condition.",
+    body: "Delivery within Nepal is Rs 150, or free when the product value is over Rs 5,000. Our estimate is 1–2 days from the order date in Nepal time, subject to transfer verification and courier availability; destinations outside Kathmandu Valley can take longer. Ask us about destinations outside Nepal before ordering. Contact us within seven days of delivery to return unused items, with clothing unworn and sealed goods unopened, in their original condition.",
   },
   {
     id: "contact",
