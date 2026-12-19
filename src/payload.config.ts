@@ -8,6 +8,8 @@ import { buildConfig } from "payload";
 
 import { Announcements } from "./collections/Announcements";
 import { BlogPosts } from "./collections/BlogPosts";
+import { CrmEvents } from "./collections/CrmEvents";
+import { Customers } from "./collections/Customers";
 import { Discounts } from "./collections/Discounts";
 import { Media } from "./collections/Media";
 import { Occasions } from "./collections/Occasions";
@@ -15,11 +17,13 @@ import { Orders } from "./collections/Orders";
 import { PaymentProofs } from "./collections/PaymentProofs";
 import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
+import { SavedCarts } from "./collections/SavedCarts";
 import { Testimonials } from "./collections/Testimonials";
 import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
 import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
+import { upgradeCrmSchema } from "./lib/crm/schema-upgrade";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
 
@@ -65,6 +69,9 @@ export default buildConfig({
     Orders,
     PaymentProofs,
     Discounts,
+    Customers,
+    SavedCarts,
+    CrmEvents,
     Testimonials,
     Announcements,
     Media,
@@ -82,6 +89,7 @@ export default buildConfig({
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
+      await upgradeCrmSchema(payload.db as unknown as SQLiteAdapter);
     }
   },
   // No Sharp pipeline: Payload otherwise re-encodes animated GIF/WebP/TIFF

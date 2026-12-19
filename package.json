@@ -24,6 +24,8 @@
     "cms:verify": "node scripts/cms-verify.mjs",
     "cms:seo:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-seo.mjs",
     "cms:testimonials:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-testimonials.mjs",
+    "cms:crm:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-crm.mjs",
+    "qa:crm": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/tests/crm-*.test.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
     "qa:admin": "node scripts/admin-shots.mjs"
   },
