@@ -25,6 +25,13 @@ type Shot = {
 // records or an authenticated production session. No provider is enabled.
 const CRM_SHOTS: Shot[] = [
   {
+    src: "/admin-preview/16-sidebar-order.png",
+    title: "The backend sidebar order",
+    copy: "The twelve primary destinations run from Home through Products, Orders, Discounts, Collections, Occasions, Media, Payment Proofs, CRM, Announcements, Code Snippets and Users. CRM is collapsed here to show the whole sequence; less-used CMS screens remain under More tools.",
+    alt: "Backend CRM overview with the collapsed sidebar in order: Home, Products, Orders, Discounts, Collections, Occasions, Media, Payment Proofs, CRM, Announcements, Code Snippets and Users",
+    width: 1440, height: 1000,
+  },
+  {
     src: "/admin-preview/10-crm-overview.png",
     title: "CRM overview",
     copy: "The backend sidebar keeps every CRM feature under one dropdown. The overview shows automatic funnel counts, saved bags, outbox status and local readiness. These sample numbers are not live deliveries.",

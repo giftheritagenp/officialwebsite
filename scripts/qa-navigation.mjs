@@ -64,23 +64,48 @@ try {
   const nav = await page.evaluate(() => {
     const sidebar = document.querySelector(".nav__wrap");
     const crm = sidebar?.querySelector(".ghn-nav-crm");
-    const home = sidebar?.querySelector(".ghn-nav-home");
-    const firstCollection = sidebar?.querySelector(".nav-group");
+    const rows = [...(sidebar?.querySelector(".ghn-nav-menu")?.children ?? [])].filter(
+      (node) => node.matches(".nav__link, .ghn-nav-crm"));
     return {
       crmCount: sidebar?.querySelectorAll(".ghn-nav-crm").length,
       defaultRows: ["customers", "saved-carts", "crm-events"].filter((slug) =>
         sidebar?.querySelector(`#nav-${slug}`)),
+      nativeGroups: sidebar?.querySelectorAll(".nav-group").length,
       visible: crm && getComputedStyle(crm).display !== "none",
-      order: !!(home && crm && firstCollection &&
-        !!(home.compareDocumentPosition(crm) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-        !!(crm.compareDocumentPosition(firstCollection) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      labels: rows.map((row) => row.querySelector(".nav__link-label")?.textContent.trim()),
+      positions: rows.map((row) => row.getBoundingClientRect().top),
+      more: sidebar?.querySelector(".ghn-nav-more")?.open,
       open: crm?.open,
     };
   });
-  check("CRM dropdown visible under Home, without duplicate Payload rows",
-    nav.crmCount === 1 && nav.visible && nav.order && nav.defaultRows.length === 0 && !nav.open);
+  const expectedRows = ["Home", "Products", "Orders", "Discounts", "Collections", "Occasions",
+    "Media", "Payment Proofs", "CRM", "Announcements", "Code Snippets", "Users"];
+  check("backend has exactly twelve primary rows in DOM and visual order, with CRM ninth",
+    nav.labels.join("|") === expectedRows.join("|") &&
+    nav.positions.every((top, index) => index === 0 || top > nav.positions[index - 1]));
+  check("CRM is one collapsed disclosure; other CMS tools are secondary, not duplicate native rows",
+    nav.crmCount === 1 && nav.visible && nav.nativeGroups === 0 &&
+    nav.defaultRows.length === 0 && !nav.open && !nav.more);
+  await page.$eval("#nav-media", (node) => node.focus());
+  await page.keyboard.press("Tab");
+  check("keyboard order follows Media → Payment Proofs",
+    await page.evaluate(() => document.activeElement?.id === "nav-payment-proofs"));
+  await page.keyboard.press("Tab");
+  check("keyboard order follows Payment Proofs → CRM",
+    await page.evaluate(() => document.activeElement?.matches(".ghn-nav-crm__toggle")));
   check("pinned laptop sidebar is interactive, not Payload-inert",
     await page.$eval("aside.nav", (node) => !node.inert));
+  await page.click(".ghn-nav-more > summary");
+  check("unlisted CMS tools stay reachable under More tools",
+    await page.$eval(".ghn-nav-more", (node) => node.open) &&
+    (await page.$$eval(".ghn-nav-more__links a", (nodes) => nodes.map((node) => node.textContent.trim()))).join("|") ===
+    "Blog posts|Testimonials|Store settings|Collection page|Occasions page");
+  await page.click("#nav-blog-posts");
+  await page.waitForFunction(() => location.pathname === "/admin/collections/blog-posts");
+  check("an extra CMS route opens with its disclosure expanded",
+    await page.$eval(".ghn-nav-more", (node) => node.open));
+  await page.goto(`${base}/admin`, { waitUntil: "networkidle2" });
+  await pause(650);
   await page.click(".ghn-nav-crm > summary");
   check("CRM disclosure opens by click", await page.$eval(".ghn-nav-crm", (node) => node.open));
   await page.$eval(".ghn-nav-crm > summary", (node) => node.focus());
@@ -132,18 +157,22 @@ try {
   }
   await page.click("#nav-orders");
   await page.waitForFunction(() => location.pathname === "/admin/collections/orders");
-  check("existing non-CRM admin rows remain clickable", await page.$("#nav-orders") !== null);
+  check("Orders opens as the third primary row and stays selected",
+    await page.$('a#nav-orders[aria-current="page"]') !== null);
 
   // On a phone and tablet the admin sidebar is NOT pinned. Its real hamburger
   // must open the nav (and remove Payload's inert state) before CRM can be
   // operated. Clipping the open grid prevents it from scrolling offscreen.
-  for (const width of [375, 768, 1024]) {
+  for (const width of [320, 375, 768, 1024]) {
     await page.setViewport({ width, height: 900 });
     await page.goto(`${base}/admin`, { waitUntil: "networkidle2" });
     await page.waitForFunction(() => document.querySelector("aside.nav")?.inert);
     await page.click(width <= 768 ? ".app-header__mobile-nav-toggler" : ".template-default__nav-toggler");
     await page.waitForFunction(() => document.querySelector("aside.nav")?.inert === false);
     await pause(400); // wait for Payload's off-canvas grid transition
+    const mobileRows = await page.$$eval(".ghn-nav-menu > .nav__link, .ghn-nav-menu > .ghn-nav-crm",
+      (nodes) => nodes.map((node) => node.querySelector(".nav__link-label")?.textContent.trim()));
+    check(`${width}px: drawer preserves the twelve-row hierarchy`, mobileRows.join("|") === expectedRows.join("|"));
     await page.click(".ghn-nav-crm > summary");
     const state = await page.evaluate(() => {
       window.scrollTo({ left: 1000, top: 0, behavior: "instant" });
@@ -164,6 +193,10 @@ try {
       await pause(400);
       check("phone CRM view with drawer open passes axe accessibility rules",
         (await auditCrm(page)).length === 0);
+      await page.click("#nav-users"); // below the expanded CRM: the drawer must scroll to it
+      await page.waitForFunction(() => location.pathname === "/admin/collections/users");
+      check("phone can reach Users after scrolling past the CRM submenu",
+        await page.$('a#nav-users[aria-current="page"]') !== null);
     }
   }
 

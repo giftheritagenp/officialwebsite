@@ -5,9 +5,8 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
-/** Payload's default groups are hidden by the storefront-themed flat sidebar.
- * Keep CRM staff tools together in one accessible, native disclosure instead
- * of three stray collection links. This is mounted inside the ADMIN nav only. */
+/** CRM staff tools stay together in one accessible, native disclosure instead
+ * of three stray collection links. AdminNav places this after Payment Proofs. */
 export function NavCRM() {
   const { hydrated, navOpen, setNavOpen } = useNav();
   // The existing admin theme pins the left rail from 1025px, whereas Payload
@@ -44,7 +43,8 @@ export function NavCRM() {
   ];
 
   return (
-    <details className="ghn-nav-crm" key={inCRM ? "crm" : "other"} open={inCRM || undefined}>
+    <details className="ghn-nav-crm" data-active={inCRM ? "true" : undefined}
+      key={inCRM ? "crm" : "other"} open={inCRM || undefined}>
       <summary className="ghn-nav-crm__toggle" aria-label="CRM menu">
         <span className="nav__link-label">CRM</span>
         <span className="ghn-nav-crm__chevron" aria-hidden="true" />

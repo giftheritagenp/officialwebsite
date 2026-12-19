@@ -6,9 +6,8 @@ import { useEffect } from "react";
  * Count badges for the sidebar, in the shape the reference design uses: a small
  * circle at the far right of the row.
  *
- * Payload's nav renders labels only and offers no per-link slot, so this
- * component (mounted through admin.components.afterNavLinks) fetches the two
- * counts worth surfacing and appends a badge element to the rendered link. A
+ * The ordered admin nav renders labels only, so this component fetches the
+ * two counts worth surfacing and appends a badge to each rendered link. A
  * zero count removes the badge, so a quiet dashboard stays quiet.
  */
 
