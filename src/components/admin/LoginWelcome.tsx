@@ -12,6 +12,7 @@ export function LoginWelcome() {
           width={1122}
           height={1402}
           fetchPriority="high"
+          loading="eager"
           unoptimized
         />
       </div>
