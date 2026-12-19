@@ -5,12 +5,11 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { HeadSnippet, RawSnippet } from "@/components/system/CodeSnippet";
 import { getAnnouncements, getSnippets } from "@/lib/cms";
+import { SITE_URL } from "@/lib/site-url";
 
 import "../globals.css";
 
 const geistMono = GeistMono;
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

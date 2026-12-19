@@ -16,12 +16,15 @@
     "qa": "node scripts/qa.mjs",
     "qa:flows": "node scripts/qa-flows.mjs",
     "qa:grouped": "node scripts/qa-grouped-catalogue.mjs",
+    "qa:seo": "node scripts/qa-seo.mjs",
     "qa:contact": "node scripts/qa-contact.mjs",
     "cms:verify": "node scripts/cms-verify.mjs",
+    "cms:seo:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-seo.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
     "qa:admin": "node scripts/admin-shots.mjs"
   },
   "dependencies": {
+    "@libsql/client": "0.14.0",
     "@payloadcms/db-sqlite": "^3.97.0",
     "@payloadcms/next": "^3.97.0",
     "@payloadcms/richtext-lexical": "^3.97.0",

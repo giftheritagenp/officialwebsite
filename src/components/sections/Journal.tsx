@@ -4,13 +4,13 @@ import Image from "next/image";
 import styles from "./Journal.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { journal } from "@/data/home";
-import { articles } from "@/data/site";
+import type { JournalArticle } from "@/lib/seo-content";
 import { MotionLink } from "@/lib/motionLink";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
 /** Journal — 3-col cards (image 400×340 on bone, panel on surface bg). */
-export function Journal() {
+export function Journal({ articles }: { articles: JournalArticle[] }) {
   return (
     <section className={styles.section} aria-label="Journal">
       <div className="wrap">
@@ -23,10 +23,10 @@ export function Journal() {
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {journal.items.map((item, i) => (
+          {articles.slice(0, 3).map((item) => (
             <MotionLink
-              key={item.title}
-              href={`/journal/${articles[i]?.slug ?? ""}`}
+              key={item.slug}
+              href={`/journal/${item.slug}`}
               className={styles.card}
               variants={enterItem}
             >

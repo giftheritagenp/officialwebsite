@@ -6,7 +6,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
-import { allProducts, getProductDetail, legacyProducts, parsePrice } from "@/data/site";
+import { allProducts, articles, getProductDetail, legacyProducts, parsePrice, type Article } from "@/data/site";
 import { announcements, bestsellers, brand, categories } from "@/data/home";
 import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
 
@@ -34,6 +34,24 @@ const paragraph = (text: string) => ({
     ],
   },
 });
+
+function articleBody(article: Article) {
+  const node = (type: "heading" | "paragraph", text: string) => ({
+    type,
+    ...(type === "heading" && { tag: "h2" as const }),
+    format: "" as const, indent: 0, version: 1, direction: null as null,
+    children: [{ type: "text", version: 1, detail: 0, format: 0, mode: "normal", style: "", text }],
+  });
+  return {
+    root: {
+      ...paragraph("").root,
+      children: article.body.flatMap(({ heading, paragraphs }) => [
+        ...(heading ? [node("heading", heading)] : []),
+        ...paragraphs.map((text) => node("paragraph", text)),
+      ]),
+    },
+  };
+}
 
 const OCCASIONS = [
   ["dashain", "Dashain", "The biggest festival of the year — gifts that travel well."],
@@ -404,6 +422,38 @@ export async function POST(request: Request) {
   }
   report.products = productsCreated;
   report.productsUpdated = productsUpdated;
+
+  // ---- journal ----------------------------------------------------------
+  // Import checked-in articles once. Never overwrite a post (including its
+  // SEO, status, body or image) after an editor has saved it in the dashboard.
+  let postsCreated = 0;
+  for (const article of articles) {
+    const found = await payload.find({
+      collection: "blog-posts", where: { slug: { equals: article.slug } }, limit: 1,
+    });
+    if (found.totalDocs) continue;
+    await payload.create({
+      collection: "blog-posts",
+      data: {
+        title: article.title,
+        slug: article.slug,
+        category: article.category,
+        readTime: article.read,
+        publishedAt: new Date(article.date).toISOString(),
+        status: "published",
+        conceptImage: Boolean(article.conceptImage),
+        body: articleBody(article),
+        meta: {
+          metaTitle: `${article.title} — ${brand.name} Journal`,
+          metaDescription: article.excerpt.slice(0, 160),
+          excerpt: article.excerpt,
+          featuredImage: mediaByFile[path.basename(article.img)] ?? undefined,
+        },
+      },
+    });
+    postsCreated += 1;
+  }
+  report.blogPosts = postsCreated;
 
   // ---- announcements ----------------------------------------------------
   // Clean up the precise legacy seed item without touching staff-edited copy.

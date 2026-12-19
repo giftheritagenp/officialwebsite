@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { articles } from "@/data/site";
 import { brand } from "@/data/home";
+import { getJournalArticles } from "@/lib/seo-content";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   description: "Notes from the Bhaktapur studio: gifting well, caring for what you keep, and wearing heritage pieces three ways.",
 };
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  const articles = await getJournalArticles();
   return (
     <div className={styles.page}>
       <PageHead

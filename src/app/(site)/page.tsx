@@ -9,9 +9,10 @@ import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { GiftingCTA } from "@/components/sections/GiftingCTA";
 import { getBestsellerProducts } from "@/lib/cms";
+import { getJournalArticles } from "@/lib/seo-content";
 
 export default async function Home() {
-  const bestsellerProducts = await getBestsellerProducts();
+  const [bestsellerProducts, journalArticles] = await Promise.all([getBestsellerProducts(), getJournalArticles()]);
 
   return (
     <>
@@ -22,7 +23,7 @@ export default async function Home() {
       <Bestsellers products={bestsellerProducts} />
       <Process />
       <Reviews />
-      <Journal />
+      <Journal articles={journalArticles} />
       <Instagram />
       <GiftingCTA />
     </>

@@ -7,7 +7,9 @@ import { revalidatePath } from "next/cache";
  */
 export function revalidateStorefront() {
   try {
-    revalidatePath("/", "layout");
+    // Layout lives in a route group; Next requires that group for typed paths.
+    revalidatePath("/(site)", "layout");
+    revalidatePath("/sitemap.xml");
   } catch {
     // called outside a request (seed script, build) — nothing to revalidate
   }
