@@ -142,6 +142,57 @@
   color: #a32a17;
 }
 
+.consentOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 65ch;
+  font-size: 14px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.consentOption input {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+}
+
+.consentCopy,
+.saveBagRow span {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.consentCopy a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.saveBagRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.removeSavedBag {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 /* ---------- summary ---------- */
 
 .summary {

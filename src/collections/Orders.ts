@@ -42,6 +42,7 @@ export const Orders: CollectionConfig = {
     { name: "marketingConsent", type: "checkbox", defaultValue: false, admin: { position: "sidebar", readOnly: true } },
     { name: "consentCapturedAt", type: "date", admin: { position: "sidebar", readOnly: true } },
     { name: "consentVersion", type: "text", admin: { position: "sidebar", readOnly: true } },
+    { name: "personalDataErased", type: "checkbox", defaultValue: false, admin: { position: "sidebar", readOnly: true } },
     {
       type: "row",
       fields: [
@@ -125,7 +126,7 @@ export const Orders: CollectionConfig = {
       },
     ],
     afterChange: [async ({ doc, operation, req }) => {
-      if (req.context?.skipCrmHooks) return doc;
+      if (req.context?.skipCrmHooks || doc.personalDataErased) return doc;
       await enqueueOrder(req.payload, doc, operation === "create", req);
       return doc;
     }],

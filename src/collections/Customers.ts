@@ -31,6 +31,7 @@ export const Customers: CollectionConfig = {
         { label: "Opted in", value: "granted" },
         { label: "Unsubscribed", value: "unsubscribed" },
         { label: "Bounced", value: "bounced" },
+        { label: "Suppressed / spam report", value: "suppressed" },
       ],
       admin: { description: "Unsubscribed/bounced is sticky; do not re-enable via checkout." },
     },
@@ -44,6 +45,16 @@ export const Customers: CollectionConfig = {
   hooks: {
     beforeValidate: [({ data }) => {
       if (data?.email && typeof data.email === "string") data.email = normalizedEmail(data.email);
+      return data;
+    }],
+    beforeChange: [({ data, originalDoc, req }) => {
+      // An admin edit cannot clear or downgrade a provider opt-out, including
+      // a bounce/spam suppression changed to an ordinary unsubscribe. Verified
+      // re-consent needs a separate deliberately recorded staff process.
+      const severity: Record<string, number> = { unsubscribed: 1, bounced: 2, suppressed: 3 };
+      if (data?.marketingStatus && originalDoc?.marketingStatus
+        && (severity[originalDoc.marketingStatus] ?? 0) > (severity[data.marketingStatus] ?? 0)
+        && req.context?.verifiedReconsent !== true) data.marketingStatus = originalDoc.marketingStatus;
       return data;
     }],
     afterChange: [async ({ doc, req }) => {

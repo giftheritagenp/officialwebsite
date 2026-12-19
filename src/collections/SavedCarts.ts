@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "payload";
 
 /** Only explicitly consented checkout carts are stored, never anonymous browsing.
- * The public restore capability is a random token; only its HMAC is persisted. */
+ * The public restore capability is a keyed, unguessable token; only its HMAC is persisted. */
 export const SavedCarts: CollectionConfig = {
   slug: "saved-carts",
   admin: {

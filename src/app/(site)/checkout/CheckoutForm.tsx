@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { deliveryChargeFor, formatPrice } from "@/data/site";
 import { productForLine, useCart } from "@/lib/cart";
+import { recoveryToken, revokeRecoveryBag, saveRecoveryBag } from "@/lib/crm/cart-client";
 
 import styles from "./checkout.module.css";
 
@@ -39,6 +40,7 @@ export function CheckoutForm() {
     proof: useId(),
     online: useId(),
     cod: useId(),
+    marketing: useId(),
   };
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -53,6 +55,13 @@ export function CheckoutForm() {
   const [method, setMethod] = useState<PaymentMethod>("online");
   const [proof, setProof] = useState<File | null>(null);
   const [bank, setBank] = useState<BankInfo | null>(null);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [recoveryEnabled, setRecoveryEnabled] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [savingBag, setSavingBag] = useState(false);
+  const [hasSavedBag, setHasSavedBag] = useState(false);
+  const savedEmail = useRef("");
+  const consentChoice = useRef(false);
 
   const delivery = deliveryChargeFor(subtotal);
   const total = Math.max(0, subtotal - (discount?.amount ?? 0)) + delivery;
@@ -71,6 +80,66 @@ export function CheckoutForm() {
       alive = false;
     };
   }, [method, bank]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/crm/cart")
+      .then((res) => res.json())
+      .then((data: { enabled?: boolean }) => {
+        if (active) {
+          setRecoveryEnabled(data.enabled === true);
+          setHasSavedBag(Boolean(recoveryToken()));
+        }
+      })
+      .catch(() => { /* checkout works without CRM */ });
+    return () => { active = false; };
+  }, []);
+
+  async function saveBagForLater() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email) || !lines.length) {
+      setSaveMessage("Enter a valid email and add items before saving your bag.");
+      return;
+    }
+    setSavingBag(true);
+    setSaveMessage("");
+    try {
+      // A previous token might belong to a different email (e.g. another
+      // visitor on the same browser). Revoke it before minting a new one.
+      if (recoveryToken() && !(await revokeRecoveryBag(Boolean(savedEmail.current && savedEmail.current !== form.email.trim().toLowerCase())))) {
+        setSaveMessage("Could not replace the previously saved bag. Try again when connected.");
+        return;
+      }
+      setHasSavedBag(false);
+      const saved = await saveRecoveryBag(form.email, lines);
+      if (!saved) {
+        setSaveMessage("We couldn't save the bag. Your local bag still works normally.");
+        return;
+      }
+      if (!consentChoice.current) {
+        const revoked = await revokeRecoveryBag(true);
+        setSaveMessage(revoked ? "Saved bag removed; you won't get a reminder." : "Couldn't withdraw the saved bag yet. Please retry when connected.");
+        return;
+      }
+      savedEmail.current = form.email.trim().toLowerCase();
+      setHasSavedBag(true);
+      setSaveMessage("Bag saved. If you leave it, we may send one email reminder after 24 hours.");
+    } catch {
+      setSaveMessage("We couldn't save the bag. Please try again when connected.");
+    } finally { setSavingBag(false); }
+  }
+
+  async function changeMarketingConsent(checked: boolean) {
+    consentChoice.current = checked;
+    setMarketingConsent(checked);
+    if (!checked && recoveryToken()) {
+      const revoked = await revokeRecoveryBag(true);
+      setSaveMessage(revoked ? "Saved bag removed; you won't get a reminder." : "Couldn't withdraw the saved bag yet. Please retry when connected.");
+      if (revoked) {
+        savedEmail.current = "";
+        setHasSavedBag(false);
+      }
+    }
+  }
 
   async function applyCode(event: React.FormEvent) {
     event.preventDefault();
@@ -117,6 +186,8 @@ export function CheckoutForm() {
           items: lines.map((line) => ({ slug: line.slug, size: line.size, qty: line.qty })),
           discountCode: discount?.code,
           paymentMethod: method,
+          marketingConsent,
+          savedCartToken: recoveryToken(),
         }),
       );
       if (method === "online" && proof) body.append("proof", proof);
@@ -148,8 +219,8 @@ export function CheckoutForm() {
         <h2 className={styles.successTitle}>Thank you.</h2>
         <p className={styles.successBody}>
           Order <strong>{order.orderNumber}</strong> is confirmed for{" "}
-          <strong>{formatPrice(order.total)}</strong>. We will email {form.email} with delivery
-          details — everything leaves the workshop wrapped by hand.
+          <strong>{formatPrice(order.total)}</strong>. We have your contact email ({form.email})
+          for delivery updates — everything leaves the workshop wrapped by hand.
         </p>
         {order.paymentMethod === "cod" ? (
           <p className={styles.successCallout}>
@@ -158,8 +229,7 @@ export function CheckoutForm() {
           </p>
         ) : (
           <p className={styles.successCallout}>
-            Your receipt is with us. We check the transfer and email you a confirmation before the
-            order leaves the workshop.
+            Your receipt is with us. We check the transfer before the order leaves the workshop.
           </p>
         )}
         <div className={styles.successActions}>
@@ -386,6 +456,52 @@ export function CheckoutForm() {
               {codeMessage.text}
             </p>
           )}
+        </fieldset>
+
+        <fieldset className={styles.section}>
+          <legend className={styles.legend}>5 · Email preferences</legend>
+          <label htmlFor={ids.marketing} className={styles.consentOption}>
+            <input
+              id={ids.marketing}
+              name="marketingConsent"
+              type="checkbox"
+              checked={marketingConsent}
+              onChange={(event) => { void changeMarketingConsent(event.target.checked); }}
+            />
+            <span>
+              Email me occasional product news{recoveryEnabled ? " and one reminder if I save my bag and leave it" : ""}.
+              This is optional and unchecked by default. Order updates are separate.
+            </span>
+          </label>
+          <p className={styles.consentCopy}>
+            We record your choice for this checkout. You can unsubscribe using any marketing email.
+            Read our <Link href="/legal/privacy">privacy policy</Link>.
+          </p>
+          {recoveryEnabled && marketingConsent && (
+            <div className={styles.saveBagRow}>
+              <button type="button" className={styles.apply} disabled={savingBag || !ready || !lines.length}
+                onClick={() => { void saveBagForLater(); }}>
+                {savingBag ? "Saving…" : "Save this bag for later"}
+              </button>
+              <span>Only after you click Save do we store this bag on our server for 14 days.</span>
+            </div>
+          )}
+          {recoveryEnabled && hasSavedBag && (
+            <button type="button" className={styles.removeSavedBag} onClick={() => {
+              void revokeRecoveryBag(true).then((revoked) => {
+                setSaveMessage(revoked ? "Saved bag removed and reminder consent withdrawn." : "Couldn't remove the saved bag yet. Please retry when connected.");
+                if (revoked) {
+                  savedEmail.current = "";
+                  setHasSavedBag(false);
+                  consentChoice.current = false;
+                  setMarketingConsent(false);
+                }
+              });
+            }}>
+              Remove saved bag and withdraw marketing consent
+            </button>
+          )}
+          {saveMessage && <p className={styles.consentCopy} role="status">{saveMessage}</p>}
         </fieldset>
       </div>
 

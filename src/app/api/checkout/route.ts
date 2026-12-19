@@ -5,6 +5,8 @@ import { NextResponse } from "next/server";
 import { deliveryChargeFor, getProduct, parsePrice } from "@/data/site";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { resolveDiscount } from "@/lib/discounts";
+import { CONSENT_VERSION } from "@/lib/crm/consent";
+import { completeSavedCart } from "@/lib/crm/saved-cart";
 
 type IncomingItem = { slug: string; size?: string; qty: number };
 type PaymentMethod = "online" | "cod";
@@ -25,6 +27,8 @@ type OrderBody = {
   items?: IncomingItem[];
   discountCode?: string;
   paymentMethod?: PaymentMethod;
+  marketingConsent?: boolean;
+  savedCartToken?: string;
 };
 
 /** The form posts multipart when a receipt is attached and JSON otherwise. */
@@ -157,6 +161,10 @@ export async function POST(request: Request) {
       data: {
         customerName: name.trim(),
         customerEmail: email.trim().toLowerCase(),
+        marketingConsent: body.marketingConsent === true,
+        ...(body.marketingConsent === true ? {
+          consentCapturedAt: new Date().toISOString(), consentVersion: CONSENT_VERSION,
+        } : {}),
         phone: phone.trim(),
         city: city.trim(),
         address: address.trim(),
@@ -177,6 +185,14 @@ export async function POST(request: Request) {
         status: "pending",
       },
     });
+
+    // Never make the customer's successful checkout depend on a CRM/cart call.
+    // The worker additionally suppresses reminders for matching emails after a
+    // purchase, including when this token was lost or checkout uses another tab.
+    if (body.savedCartToken) {
+      try { await completeSavedCart(payload, body.savedCartToken, email); }
+      catch { console.error("[crm] Could not complete saved bag; worker will check the new order."); }
+    }
 
     // keep the redemption count honest for usage limits
     if (discount.ok) {

@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 
 import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { buildConfig } from "payload";
+import { buildConfig, type TaskConfig } from "payload";
 
 import { Announcements } from "./collections/Announcements";
 import { BlogPosts } from "./collections/BlogPosts";
@@ -23,7 +23,9 @@ import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
 import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
+import { preserveCrmBookkeepingTables } from "./lib/crm/raw-schema";
 import { upgradeCrmSchema } from "./lib/crm/schema-upgrade";
+import { dispatchCrmEvents } from "./lib/crm/worker";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
 
@@ -78,19 +80,42 @@ export default buildConfig({
     Users,
   ],
   globals: [CodeSnippets, StoreSettings, CollectionPage, OccasionsPage],
+  // Payload schedules a job every minute, but it runs only when the authenticated
+  // /api/crm/worker cron tick handles the `crm` queue (see docs/crm.md).
+  // Optional autorun is for a single long-lived Node server, never serverless.
+  jobs: {
+    access: {
+      run: ({ req }) => Boolean(req.user && "role" in req.user && req.user.role === "admin"),
+      queue: ({ req }) => Boolean(req.user && "role" in req.user && req.user.role === "admin"),
+      cancel: ({ req }) => Boolean(req.user && "role" in req.user && req.user.role === "admin"),
+    },
+    ...(process.env.CRM_WORKER_AUTORUN === "true" ? {
+      autoRun: [{ cron: "* * * * *", queue: "crm", limit: 1 }],
+    } : {}),
+    tasks: [{
+      slug: "dispatchCrmEvents",
+      label: "Deliver Twenty and Loops events",
+      schedule: [{ cron: "* * * * *", queue: "crm" }],
+      outputSchema: [{ name: "processed", type: "number", required: true }],
+      handler: async ({ req }) => ({ output: { processed: await dispatchCrmEvents(req.payload) } }),
+    } satisfies TaskConfig<{ input: Record<string, never>; output: { processed: number } }>],
+  },
   editor: lexicalEditor(),
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URI ?? "file:./payload.db" },
     busyTimeout: 5000,
+    afterSchemaInit: [preserveCrmBookkeepingTables],
   }),
-  // Dev uses Payload's schema push. In production, apply only this additive
-  // upgrade; never enable an unrestricted runtime schema push on live data.
+  // Dev uses Payload's schema push, including the two CRM bookkeeping tables
+  // above; without the hook a restart would propose deleting webhook receipts
+  // and privacy tombstones. Production uses additive SQL, never schema push.
   onInit: async (payload) => {
-    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
+    if (process.env.NEXT_PHASE === "phase-production-build") return;
+    if (process.env.NODE_ENV === "production") {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
-      await upgradeCrmSchema(payload.db as unknown as SQLiteAdapter);
     }
+    await upgradeCrmSchema(payload.db as unknown as SQLiteAdapter);
   },
   // No Sharp pipeline: Payload otherwise re-encodes animated GIF/WebP/TIFF
   // even when no resize is configured. Header probes still read dimensions;

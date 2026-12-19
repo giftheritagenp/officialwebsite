@@ -27,6 +27,9 @@
     "cms:crm:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-crm.mjs",
     "qa:crm": "node --import tsx --test scripts/tests/crm-*.test.mjs",
     "crm:provision": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/provision-crm.mjs",
+    "crm:backfill": "node scripts/backfill-crm.mjs",
+    "crm:retry": "node scripts/retry-crm-event.mjs",
+    "crm:tick": "node scripts/tick-crm.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
     "qa:admin": "node scripts/admin-shots.mjs"
   },
@@ -37,6 +40,7 @@
     "@payloadcms/richtext-lexical": "^3.97.0",
     "@payloadcms/ui": "^3.97.0",
     "clsx": "^2.1.1",
+    "drizzle-orm": "0.45.2",
     "framer-motion": "^15.0.3",
     "geist": "^1.10.0",
     "graphql": "^16.11.0",

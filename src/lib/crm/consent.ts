@@ -1,7 +1,7 @@
 /** Consent belongs to Payload, never inferred from placing an order. */
 export const CONSENT_VERSION = "checkout-2026-12-18";
 
-export type MarketingStatus = "unknown" | "granted" | "unsubscribed" | "bounced";
+export type MarketingStatus = "unknown" | "granted" | "unsubscribed" | "bounced" | "suppressed";
 
 export function normalizedEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -11,7 +11,7 @@ export function normalizedEmail(value: string): string {
  * Provider unsubscribes/bounces may only be lifted by a verified, separately
  * recorded re-consent process (not by a subsequent checkout checkbox). */
 export function nextMarketingStatus(current: MarketingStatus, optedIn: boolean): MarketingStatus {
-  if (current === "unsubscribed" || current === "bounced") return current;
+  if (current === "unsubscribed" || current === "bounced" || current === "suppressed") return current;
   return optedIn ? "granted" : current;
 }
 
