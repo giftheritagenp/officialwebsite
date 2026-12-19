@@ -7,6 +7,17 @@ import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
 
+const legalSeo: Record<string, { title: string; description: string }> = {
+  privacy: {
+    title: "Privacy Policy | Gift Heritage Nepal",
+    description: "Read how Gift Heritage Nepal collects, uses, stores and protects your personal information when you browse, shop or contact us.",
+  },
+  terms: {
+    title: "Terms & Conditions | Gift Heritage Nepal",
+    description: "Review the terms for shopping with Gift Heritage Nepal, including orders, payment, delivery, returns, product details and your responsibilities.",
+  },
+};
+
 export function generateStaticParams() {
   return Object.keys(legalPages).map((slug) => ({ slug }));
 }
@@ -18,8 +29,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const page = legalPages[slug];
+  const seo = legalSeo[slug];
   return page
-    ? pageMetadata({ path: `/legal/${slug}`, title: `${page.title} — ${brand.name}`, description: page.intro })
+    ? pageMetadata({
+        path: `/legal/${slug}`,
+        title: seo?.title ?? `${page.title} — ${brand.name}`,
+        description: seo?.description ?? page.intro,
+      })
     : { title: `Not found — ${brand.name}`, robots: { index: false } };
 }
 

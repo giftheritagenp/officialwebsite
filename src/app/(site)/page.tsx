@@ -16,8 +16,8 @@ import { homeGraph, JsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
-  description: "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped by hand.",
+  title: "Gift Heritage Nepal: Handcrafted Gifts Made With Love!",
+  description: "Buy gifts and souvenirs for every occasion at Gift Heritage Nepal. Discover thoughtful treasures that celebrate love, create memories and bring joy.",
 });
 
 export default async function Home() {
