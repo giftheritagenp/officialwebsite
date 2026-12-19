@@ -115,6 +115,72 @@
   gap: 48px 8px;
 }
 
+/* Backend-led Collection and Occasions directories: each category has its own
+   heading, description and Shop-style product grid. A product may belong to
+   several collections, but only its assigned occasion appears on that page. */
+.groupList {
+  display: grid;
+  gap: 72px;
+}
+
+.groupSection {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.groupHead {
+  max-width: 1440px;
+  margin: 0 auto 24px;
+  padding: 24px var(--pad-x) 0;
+  border-top: 1px solid var(--ink-16);
+  display: grid;
+  gap: 12px;
+}
+
+.groupHeadingRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.groupTitle {
+  font-family: var(--font-mona), var(--font-switzer);
+  font-variation-settings: "wdth" 75, "wght" 800;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.groupHeadingRow .count {
+  flex: 0 0 auto;
+}
+
+.groupDescription {
+  max-width: 64ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+.groupEmpty {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: var(--pad-x);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.groupEmpty a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- product ---------- */
 
 .product {
@@ -558,6 +624,23 @@
   .grid {
     grid-template-columns: repeat(2, minmax(50px, 1fr));
     gap: 28px 8px;
+  }
+  .groupList {
+    gap: 56px;
+  }
+  .groupHead {
+    padding-top: 20px;
+    margin-bottom: 20px;
+  }
+  .groupTitle {
+    font-size: clamp(26px, 6.5vw, 36px);
+  }
+  .groupHeadingRow {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .groupHeadingRow .count {
+    padding-top: 6px;
   }
   .cards {
     grid-template-columns: 1fr;

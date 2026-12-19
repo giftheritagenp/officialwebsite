@@ -59,7 +59,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
           <Image
             className={styles.img}
             src={product.img}
-            alt={product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
+            alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
             fill
             sizes={imageSizes}
             priority={priority}
@@ -86,7 +86,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
         <button
           type="button"
           className={styles.bar}
-          onClick={() => add(product.slug, size)}
+          onClick={() => add(product.slug, size, product)}
           aria-label={`Quick add ${product.name}${size === "M" ? " in size M" : ""}`}
         >
           <span className={styles.barLabel}>Quick add +</span>

@@ -7,6 +7,7 @@ import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { allProducts, getProduct, getProductDetail, legacyProducts } from "@/data/site";
 import { brand } from "@/data/home";
+import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -19,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = getProduct(slug) ?? (await getCmsOnlyProduct(slug))?.product;
   if (!product) return { title: `Not found — ${brand.name}` };
   return {
     title: `${product.name} — ${brand.name}`,
@@ -38,10 +39,12 @@ export default async function ProductPage({
   const legacy = legacyProducts[slug];
   if (legacy) permanentRedirect(`/shop/${legacy.slug}`);
 
-  const product = getProduct(slug);
+  const staticProduct = getProduct(slug);
+  const cmsItem = staticProduct ? null : await getCmsOnlyProduct(slug);
+  const product = staticProduct ?? cmsItem?.product;
   if (!product) notFound();
 
-  const detail = getProductDetail(product);
+  const detail = staticProduct ? getProductDetail(staticProduct) : cmsItem!.detail;
   const sku = detail.details.find((item) => item.label === "SKU")?.value;
   const related = allProducts.filter((p) => p.slug !== product.slug).slice(0, 4);
 
@@ -53,9 +56,11 @@ export default async function ProductPage({
             <div key={src} className={styles.shot}>
               <Image
                 src={src}
-                alt={product.conceptImage
-                  ? `Illustrative concept for ${product.name}`
-                  : i === 0 ? product.name : `${product.name} — alternate view`}
+                alt={product.imagePending
+                  ? `Photo coming soon for ${product.name}`
+                  : product.conceptImage
+                    ? `Illustrative concept for ${product.name}`
+                    : i === 0 ? product.name : `${product.name} — alternate view`}
                 fill
                 sizes="(max-width: 809px) 100vw, 60vw"
                 priority={i === 0}

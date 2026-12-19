@@ -1,9 +1,17 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import type { Product } from "@/data/home";
 import { getProduct } from "@/data/site";
 
-export type CartLine = { slug: string; size: string; qty: number };
+export type CartLine = { slug: string; size: string; qty: number; product?: Product };
+
+/** CMS-only products need a snapshot for the client-side bag after navigation.
+ * Existing Shop items still resolve from their checked-in catalogue entries.
+ * Checkout always re-resolves a CMS-only product and its price on the server. */
+export function productForLine(line: CartLine): Product | undefined {
+  return getProduct(line.slug) ?? (line.product?.slug === line.slug ? line.product : undefined);
+}
 
 const STORAGE_KEY = "batch.cart.v1";
 const EMPTY: CartLine[] = [];
@@ -62,14 +70,18 @@ function priceOf(price: string) {
   return Number(price.replace(/[^0-9.]/g, "")) || 0;
 }
 
-export function addToCart(slug: string, size: string) {
+export function addToCart(slug: string, size: string, product?: Product) {
+  const known = getProduct(slug);
+  const snapshot = !known && product?.slug === slug ? product : undefined;
+  if (!known && !snapshot) return;
+
   const i = lines.findIndex((l) => l.slug === slug && l.size === size);
   if (i === -1) {
-    commit([...lines, { slug, size, qty: 1 }]);
+    commit([...lines, { slug, size, qty: 1, ...(snapshot && { product: snapshot }) }]);
     return;
   }
   const next = [...lines];
-  next[i] = { ...next[i], qty: Math.min(next[i].qty + 1, 99) };
+  next[i] = { ...next[i], qty: Math.min(next[i].qty + 1, 99), ...(snapshot && { product: snapshot }) };
   commit(next);
 }
 
@@ -110,13 +122,13 @@ export function useCart() {
   const subtotal = useMemo(
     () =>
       current.reduce((n, l) => {
-        const product = getProduct(l.slug);
+        const product = productForLine(l);
         return n + (product ? priceOf(product.price) * l.qty : 0);
       }, 0),
     [current]
   );
 
-  const add = useCallback((slug: string, size: string) => addToCart(slug, size), []);
+  const add = useCallback((slug: string, size: string, product?: Product) => addToCart(slug, size, product), []);
   const setQty = useCallback(
     (slug: string, size: string, qty: number) => setLineQty(slug, size, qty),
     []

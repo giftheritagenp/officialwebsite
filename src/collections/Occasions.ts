@@ -2,7 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { revalidateStorefront } from "@/lib/revalidate";
 
-/** Occasions — Dashain, Tihar, weddings, housewarming. */
+/** Occasion categories shown as sections in the public gifting directory. */
 export const Occasions: CollectionConfig = {
   slug: "occasions",
   labels: { singular: "Occasion", plural: "Occasions" },
@@ -10,7 +10,7 @@ export const Occasions: CollectionConfig = {
     useAsTitle: "title",
     group: "Catalogue",
     defaultColumns: ["title", "slug", "updatedAt"],
-    description: "Gifting occasions a product can be filed under.",
+    description: "Each occasion appears as a section on the public Occasions page. Assign a product's occasion in its Gifting tab.",
   },
   access: { read: () => true },
   fields: [

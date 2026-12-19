@@ -7,9 +7,8 @@ import {
   FREE_SHIPPING_THRESHOLD,
   deliveryChargeFor,
   formatPrice,
-  getProduct,
 } from "@/data/site";
-import { useCart } from "@/lib/cart";
+import { productForLine, useCart } from "@/lib/cart";
 import styles from "../inner.module.css";
 import bag from "./bag.module.css";
 
@@ -42,14 +41,14 @@ export function BagView() {
         <div className={bag.wrap}>
           <ul className={bag.list}>
             {lines.map((line) => {
-              const product = getProduct(line.slug);
+              const product = productForLine(line);
               if (!product) return null;
               return (
                 <li key={`${line.slug}-${line.size}`} className={bag.line}>
                   <Link href={`/shop/${line.slug}`} className={bag.thumb}>
                     <Image
                       src={product.img}
-                      alt={product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
+                      alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
                       fill
                       sizes="120px"
                     />
