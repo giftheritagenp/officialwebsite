@@ -2,6 +2,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import { postgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
@@ -30,6 +31,12 @@ import { upgradeRedirectsSchema } from "./lib/redirects/schema-upgrade";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+const databaseURI = process.env.DATABASE_URI ?? "file:./payload.db";
+const usesPostgres = /^postgres(?:ql)?:\/\//i.test(databaseURI);
+const dbAdapter = usesPostgres
+  ? postgresAdapter({ pool: { connectionString: databaseURI } })
+  : sqliteAdapter({ client: { url: databaseURI }, busyTimeout: 5000 });
 
 const r2Vars = [
   process.env.R2_ACCOUNT_ID,
@@ -127,14 +134,11 @@ export default buildConfig({
       },
     }),
   ],
-  db: sqliteAdapter({
-    client: { url: process.env.DATABASE_URI ?? "file:./payload.db" },
-    busyTimeout: 5000,
-  }),
+  db: dbAdapter,
   // Production schema changes use additive SQL, never destructive schema push.
   onInit: async (payload) => {
     if (process.env.NEXT_PHASE === "phase-production-build") return;
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" && !usesPostgres) {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeCustomersSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);

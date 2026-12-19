@@ -9,7 +9,7 @@ Browser ──▶ Next.js (App Router)
               ├── /                 storefront (static, revalidated by admin hooks)
               ├── /api/*            checkout, discounts, seed, Payload REST
               └── /admin            Payload admin (dynamic, auth required)
-Payload ──▶ SQLite file (payload.db) + uploads in public/media
+Payload ──▶ SQLite file (payload.db) by default, or PostgreSQL (e.g. Neon) via DATABASE_URI; uploads in public/media
 ```
 
 ## First run
@@ -24,11 +24,29 @@ npm run dev                   # http://localhost:3000
 | Variable | Purpose |
 |---|---|
 | `PAYLOAD_SECRET` | Signs admin sessions. Use a long random string in production. |
-| `DATABASE_URI` | SQLite location, default `file:./payload.db`. |
+| `DATABASE_URI` | Defaults to SQLite at `file:./payload.db`. A `postgres://` or `postgresql://` URL selects Payload's PostgreSQL adapter (for example, a Neon connection string). |
 | `NEXT_PUBLIC_SITE_URL` | Public origin for canonical links and absolute Open Graph/Twitter image URLs. Default `https://giftheritagenepal.com`. |
 | `PAYLOAD_SERVER_URL` | Optional absolute Payload origin for emails; uploads are relative by default. |
 | `SEED_TOKEN` | Unique random secret of 32+ characters for one-time seeding and local snippets QA. Unset after onboarding. No default token is accepted. |
 | `SEED_ADMIN_PASSWORD` | Unique 20+ character admin password required when seeding a new database. Set `SEED_ADMIN_EMAIL` if the default shop contact address should not be used as the admin login. |
+
+### Using Neon / PostgreSQL
+
+Set `DATABASE_URI` in the deployment environment to Neon’s PostgreSQL connection
+string (`postgresql://…?sslmode=require`). This selects Payload's PostgreSQL
+adapter; a PostgreSQL URL alone is not enough if the adapter dependency/config
+is absent. Keep the URL secret. Use Neon’s pooled connection string for normal
+serverless runtime traffic. Local SQLite remains the default when `DATABASE_URI`
+is unset or uses a `file:` URL.
+
+**Do not point the live site at a new Neon database until its schema and data
+are ready.** SQLite contents are not copied to Neon automatically, and the
+existing production-only additive schema upgrades are SQLite-specific. PostgreSQL
+requires Payload migrations generated and applied for this app’s current
+collections/globals before production use. Back up the SQLite database and
+uploads, then plan/import the records and media separately; verify that the
+admin user exists in Neon before switching the live deployment. Do not set a
+schema-push or destructive database-reset flag in production.
 
 ### Seed the catalogue
 
