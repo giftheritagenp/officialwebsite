@@ -74,6 +74,21 @@
   }
 }
 
+/* Keep the storefront comfortably framed on high-density desktop and monitor
+   viewports without letting the content become too wide to scan. */
+@media (min-width: 1600px) {
+  :root {
+    --pad-x: clamp(32px, 3vw, 56px);
+    --maxw: 1600px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  :root {
+    --pad-x: 12px;
+  }
+}
+
 /* Visible keyboard focus everywhere. Default UA rings vanish on the ink
    panels, so the brand rust is used with a matching offset. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -93,6 +108,9 @@
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--header-h);
 }
 
 html,
@@ -113,11 +131,33 @@ figure {
 }
 
 body {
+  min-width: 320px;
+  overflow-x: clip;
   background: var(--bone);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: normal;
+}
+
+/* Native controls stay usable at touch sizes; grid and flex descendants are
+   allowed to shrink instead of widening the viewport around long content. */
+:where(main, header, footer, section, article, aside, nav, form, fieldset) {
+  min-width: 0;
+}
+
+:where(p, li, dd, dt, label, a, button, code, pre) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  body {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :where(button, [role="button"], input[type="submit"], input[type="button"]) {
+    touch-action: manipulation;
+  }
 }
 
 /* Keep heading typography separate from body copy, including headings on new

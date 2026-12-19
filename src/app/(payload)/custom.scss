@@ -1168,7 +1168,7 @@ body {
    open (Shopify behaviour) and the hamburger is redundant. */
 @media (min-width: 1025px) {
   .template-default {
-    grid-template-columns: 275px minmax(0, 1fr) !important;
+    grid-template-columns: clamp(240px, 19vw, 300px) minmax(0, 1fr) !important;
   }
 
   .template-default .nav {
@@ -1181,5 +1181,183 @@ body {
   .nav-toggler,
   .template-default__nav-toggler {
     display: none !important;
+  }
+}
+
+/* ============================================================
+   Responsive admin layouts: laptop, tablet, phone and wide monitors
+   ============================================================ */
+
+/* The admin remains readable on wide dashboards while its content areas can
+   shrink safely beside Payload's pinned sidebar. */
+.template-default__wrap,
+.collection-list__wrap,
+.collection-edit__main,
+.document-fields,
+.document-fields__main,
+.list-header,
+.doc-header {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field-type,
+.field-type > *,
+.field-type .rs__control,
+.rich-text-lexical,
+.lexical-rich-text {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.list-header,
+.doc-header,
+.list-header__title-and-actions,
+.list-controls,
+.doc-controls__controls,
+.doc-tabs__tabs-container,
+.doc-tabs__tabs {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.collection-list .table,
+.collection-list__wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 1600px) {
+  .template-default {
+    grid-template-columns: minmax(280px, 300px) minmax(0, 1fr) !important;
+  }
+
+  .nav__wrap {
+    padding-inline: 18px;
+  }
+
+  .template-default__wrap {
+    --gutter-h: clamp(32px, 3vw, 56px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .template-default__wrap,
+  .collection-list__wrap,
+  .collection-edit__main {
+    --gutter-h: clamp(20px, 4vw, 36px);
+  }
+
+  .doc-header__actions,
+  .doc-controls__controls,
+  .list-header__title-actions {
+    padding-left: 0;
+  }
+
+  .doc-header .list-create-new-doc {
+    margin-left: 0;
+  }
+
+  .collection-list .table {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-header__controls-wrapper,
+  .doc-header__controls,
+  .doc-controls,
+  .list-controls,
+  .list-controls__wrap,
+  .list-controls__buttons {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .template-default .gutter--left,
+  .template-default .gutter--right {
+    --gutter-h: clamp(16px, 4vw, 24px);
+  }
+
+  .doc-tabs__tabs-container,
+  .doc-tabs__tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    scrollbar-width: thin;
+  }
+
+  .doc-tabs__tabs > *,
+  .step-nav > * {
+    flex: 0 0 auto;
+  }
+
+  .login .template-minimal__wrap {
+    width: min(100% - 32px, 440px);
+    margin-inline: auto;
+    padding: clamp(20px, 6vw, 32px);
+  }
+}
+
+@media (max-width: 640px) {
+  .doc-header,
+  .list-header {
+    align-items: stretch;
+  }
+
+  .doc-header__actions,
+  .doc-header__actions > *,
+  .list-header__title-actions > *,
+  .list-create-new-doc,
+  .list-create-new-doc__actions {
+    max-width: 100%;
+  }
+
+  .doc-header__actions,
+  .list-create-new-doc__actions {
+    gap: 8px;
+  }
+
+  .doc-header__actions .btn,
+  .list-create-new-doc .btn,
+  .list-header__title-actions .btn {
+    min-height: 42px;
+  }
+
+  .doc-controls,
+  .list-controls {
+    padding-inline: 12px;
+  }
+
+  .collection-list__wrap {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .collection-list .table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .doc-controls__meta {
+    gap: 6px 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .doc-header__title,
+  .collection-list__title {
+    font-size: clamp(20px, 7vw, 26px);
+    overflow-wrap: anywhere;
+  }
+
+  .btn {
+    padding-inline: 12px;
+  }
+
+  .nav__wrap {
+    padding-inline: 10px;
   }
 }
