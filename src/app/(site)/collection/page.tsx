@@ -1,55 +1,34 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
-import { categories, brand } from "@/data/home";
-import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
-import { collectionHref } from "@/data/collection-pages";
+import { GroupedCatalogue } from "@/components/ui/GroupedCatalogue";
+import { brand } from "@/data/home";
+import { getProductGroups } from "@/lib/grouped-catalogue";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
   title: `Collection — ${brand.name}`,
-  description: "Shop candles, aesthetic bowls, premium candle jars, soaps, lights and apparel by collection at Gift Heritage Nepal.",
+  description: "Explore Gift Heritage Nepal products arranged by their collections, from gift bundles to handmade favourites.",
 };
 
 type Search = { category?: string | string[] };
 
 async function Results({ searchParams }: { searchParams: Promise<Search> }) {
-  const { category } = await searchParams;
-  const selected = categories.find((item) => item.slug === category);
-  const active = selected?.slug ?? "";
-  const products = active
-    ? allProducts.filter((product) => productCategorySlug(product) === active)
-    : allProducts;
+  const [{ category }, groups] = await Promise.all([searchParams, getProductGroups("collection")]);
+  const slug = Array.isArray(category) ? category[0] : category;
+  const selected = groups.find((group) => group.slug === slug);
+  const visible = selected ? [selected] : groups;
+  const total = new Set(visible.flatMap((group) => group.products.map((product) => product.slug))).size;
 
   return (
     <>
       <PageHead
         label="( Browse by collection )"
         title="Collection"
-        lead={selected?.desc ?? "Explore our candles, aesthetic bowls, premium candle jars, soaps, lighting and apparel. Choose a collection to narrow the catalogue."}
-        aside={<span className={styles.count}>{products.length} pieces</span>}
+        lead={selected?.description || "Discover every collection below. Each edit brings together the products filed in that collection."}
+        aside={<span className={styles.count}>{total} {total === 1 ? "piece" : "pieces"}</span>}
       />
-      <div className={styles.filterBar}>
-        <nav className={styles.chips} aria-label="Filter by collection">
-          {shopFilters.map((filter) => {
-            const on = active === filter.value;
-            return (
-              <Link
-                key={filter.label}
-                href={filter.value ? collectionHref(filter.value) : "/collection"}
-                className={`${styles.chip} ${on ? styles.chipOn : ""}`}
-                aria-current={on ? "page" : undefined}
-              >
-                {filter.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <span className={styles.count}>Free delivery over Rs 5,000</span>
-      </div>
-      <CatalogueGrid products={products} />
+      <GroupedCatalogue kind="collection" groups={groups} selected={selected} />
     </>
   );
 }

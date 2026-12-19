@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { deliveryChargeFor, formatPrice, getProduct } from "@/data/site";
-import { useCart } from "@/lib/cart";
+import { deliveryChargeFor, formatPrice } from "@/data/site";
+import { productForLine, useCart } from "@/lib/cart";
 
 import styles from "./checkout.module.css";
 
@@ -393,7 +393,7 @@ export function CheckoutForm() {
         <h2 className={styles.summaryTitle}>Order summary</h2>
         <ul className={styles.summaryList}>
           {lines.map((line) => {
-            const product = getProduct(line.slug);
+            const product = productForLine(line);
             if (!product) return null;
             return (
               <li key={`${line.slug}-${line.size}`} className={styles.summaryLine}>

@@ -1,60 +1,34 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
+import { GroupedCatalogue } from "@/components/ui/GroupedCatalogue";
 import { brand } from "@/data/home";
-import { occasions } from "@/data/occasions";
-import { allProducts } from "@/data/site";
+import { getProductGroups } from "@/lib/grouped-catalogue";
 import styles from "../inner.module.css";
 
 export const metadata: Metadata = {
   title: `Occasions — ${brand.name}`,
-  description: "Find considered gifts for Dashain, Tihar, weddings, housewarmings, birthdays and corporate occasions.",
+  description: "Discover thoughtful gifts grouped by occasion at Gift Heritage Nepal.",
 };
 
 type Search = { occasion?: string | string[] };
 
 async function Results({ searchParams }: { searchParams: Promise<Search> }) {
-  const { occasion } = await searchParams;
-  const selected = occasions.find((item) => item.slug === occasion);
-  const slugs = new Set((selected ? [selected] : occasions).flatMap((item) => item.productSlugs));
-  const products = allProducts.filter((product) => slugs.has(product.slug));
+  const [{ occasion }, groups] = await Promise.all([searchParams, getProductGroups("occasion")]);
+  const slug = Array.isArray(occasion) ? occasion[0] : occasion;
+  const selected = groups.find((group) => group.slug === slug);
+  const visible = selected ? [selected] : groups;
+  const total = new Set(visible.flatMap((group) => group.products.map((product) => product.slug))).size;
 
   return (
     <>
       <PageHead
         label="( Gift by occasion )"
         title="Occasions"
-        lead={selected?.description ?? "From celebrations to everyday gestures, find a gift for the moment. Choose an occasion to explore a considered edit."}
-        aside={<span className={styles.count}>{products.length} pieces</span>}
+        lead={selected?.description || "Find a gift for the moment. Products appear under the occasion assigned to them in the catalogue."}
+        aside={<span className={styles.count}>{total} {total === 1 ? "piece" : "pieces"}</span>}
       />
-      <div className={styles.filterBar}>
-        <nav className={styles.chips} aria-label="Filter by occasion">
-          <Link
-            href="/occasions"
-            className={`${styles.chip} ${selected ? "" : styles.chipOn}`}
-            aria-current={selected ? undefined : "page"}
-          >
-            All occasions
-          </Link>
-          {occasions.map((item) => {
-            const on = selected?.slug === item.slug;
-            return (
-              <Link
-                key={item.slug}
-                href={`/occasions?occasion=${item.slug}`}
-                className={`${styles.chip} ${on ? styles.chipOn : ""}`}
-                aria-current={on ? "page" : undefined}
-              >
-                {item.title}
-              </Link>
-            );
-          })}
-        </nav>
-        <span className={styles.count}>Free delivery over Rs 5,000</span>
-      </div>
-      <CatalogueGrid products={products} />
+      <GroupedCatalogue kind="occasion" groups={groups} selected={selected} />
     </>
   );
 }

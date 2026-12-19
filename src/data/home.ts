@@ -54,6 +54,8 @@ export type Product = {
   gift?: boolean;
   /** Concept art, not a photo of the actual item. */
   conceptImage?: boolean;
+  /** CMS product without a photo; show a neutral placeholder instead. */
+  imagePending?: boolean;
 };
 
 export const newArrivals: Product[] = [

@@ -58,7 +58,7 @@ export function BuyPanel({ product, sizes }: { product: Product; sizes: string[]
         disabled={sized && !size}
         onClick={() => {
           if (sized && !size) return;
-          add(product.slug, chosen ?? "One size");
+          add(product.slug, chosen ?? "One size", product);
           setAdded(true);
         }}
       >

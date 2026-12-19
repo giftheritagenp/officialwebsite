@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Product photo coming soon</title>
+  <desc id="desc">A neutral placeholder for an item without an uploaded product photo.</desc>
+  <rect width="800" height="1000" fill="#ece8e0"/>
+  <rect x="40" y="40" width="720" height="920" fill="none" stroke="#4c5c68" stroke-width="2"/>
+  <text x="400" y="466" text-anchor="middle" fill="#4c5c68" font-family="Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="12">GHN</text>
+  <line x1="314" y1="504" x2="486" y2="504" stroke="#4c5c68" stroke-width="2"/>
+  <text x="400" y="555" text-anchor="middle" fill="#4c5c68" font-family="Arial, sans-serif" font-size="21" letter-spacing="4">PHOTO COMING SOON</text>
+</svg>

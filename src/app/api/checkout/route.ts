@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
 import { deliveryChargeFor, getProduct, parsePrice } from "@/data/site";
+import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { resolveDiscount } from "@/lib/discounts";
 
 type IncomingItem = { slug: string; size?: string; qty: number };
@@ -81,7 +82,12 @@ export async function POST(request: Request) {
 
   const lines = [];
   for (const item of body.items) {
-    const product = getProduct(item.slug);
+    if (!item || typeof item.slug !== "string") {
+      return NextResponse.json({ ok: false, message: "An item in your bag is unavailable." }, { status: 400 });
+    }
+    // A client-side CMS card snapshot is only for display. Resolve new items
+    // and their prices from Payload here, never from localStorage or the POST.
+    const product = getProduct(item.slug) ?? (await getCmsOnlyProduct(item.slug))?.product;
     const qty = Math.floor(Number(item.qty));
     if (!product || !Number.isFinite(qty) || qty < 1 || qty > 20) {
       return NextResponse.json({ ok: false, message: "An item in your bag is unavailable." }, { status: 400 });

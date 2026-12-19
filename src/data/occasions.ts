@@ -1,7 +1,6 @@
 /**
- * Storefront gifting edits. The shop catalogue is the source of product cards;
- * these lists choose which of those products to show for each occasion.
- * Payload retains a single primary occasion per product for admin organization.
+ * Offline fallback for occasion groups. The public Occasions page normally
+ * reads the live Payload occasions and each product's assigned occasion.
  */
 export type Occasion = {
   slug: string;

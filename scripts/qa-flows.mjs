@@ -108,37 +108,48 @@ const focusBack = await page.evaluate(() => document.activeElement?.getAttribute
 check("Escape closes the menu", closed);
 check("focus returns to the trigger", /menu/i.test(focusBack ?? ""), focusBack ?? "");
 
-/* ---------- catalogue views ---------- */
-for (const [route, expected, active] of [
-  ["/collection", 16, "All"],
-  ["/collection?category=candles", 3, "Candles"],
-  ["/collection?category=soaps", 3, "Soaps"],
-  ["/collection?category=tableware", 3, "Bowls & Jars"],
-  ["/collection?category=lighting", 1, "Lights"],
-  ["/collection?category=apparel", 6, "Apparel"],
-  ["/occasions", 16, "All occasions"],
-  ["/occasions?occasion=housewarming", 6, "Housewarming"],
-]) {
+/* ---------- grouped Collection / Occasions and flat Shop views ---------- */
+for (const [route, label] of [["/collection", "collections"], ["/occasions", "occasions"]]) {
   await page.goto(BASE + route, { waitUntil: "networkidle2" });
-  const cards = await page.$$eval('main article[data-variant="grid"]', (articles) =>
-    articles.map((article) => ({
-      href: article.querySelector('a[href^="/shop/"]')?.getAttribute("href"),
-      hasPrice: /Rs [\d,]+/.test(article.textContent ?? ""),
-      framed: article.dataset.framed === "true" &&
-        getComputedStyle(article).borderColor === "rgb(76, 92, 104)",
-      imageHeight: article.querySelector('a[class*="media"]').getBoundingClientRect().height,
-      padding: getComputedStyle(article).padding,
-      infoPadding: getComputedStyle(article.querySelector('div[class*="info"]')).padding,
-    }))
-  );
-  const selected = await page.$eval('main nav[aria-label^="Filter by"] a[aria-current="page"]',
-    (link) => link.textContent.trim());
-  check(`${route} lists ${expected} Shop-sized framed product${expected === 1 ? "" : "s"}`,
-    cards.length === expected && cards.every((card) =>
-      card.href && card.hasPrice && card.framed && card.imageHeight === 225 &&
-      card.padding === "10px" && card.infoPadding === "14px 14px 18px"),
-    `${cards.length} card${cards.length === 1 ? "" : "s"}`);
-  check(`${route} selects ${active}`, selected === active, selected);
+  const overview = await page.evaluate(() => {
+    const groups = [...document.querySelectorAll('main section[class*="groupSection"]')];
+    const cards = [...document.querySelectorAll('main article[data-variant="grid"]')];
+    return {
+      titles: groups.map((group) => group.querySelector("h2")?.textContent?.trim()),
+      cards: cards.map((article) => ({
+        href: article.querySelector('a[href^="/shop/"]')?.getAttribute("href"),
+        price: article.querySelector('span[class*="price"]')?.textContent?.trim(),
+        framed: article.dataset.framed === "true" &&
+          getComputedStyle(article).borderColor === "rgb(76, 92, 104)",
+        imageHeight: article.querySelector('a[class*="media"]').getBoundingClientRect().height,
+        padding: getComputedStyle(article).padding,
+        infoPadding: getComputedStyle(article.querySelector('div[class*="info"]')).padding,
+      })),
+      nav: [...document.querySelectorAll('main nav[class*="chips"] a')].map((link) => ({
+        href: link.getAttribute("href"), title: link.textContent?.trim(),
+      })),
+      selected: document.querySelector('main nav a[aria-current="page"]')?.textContent?.trim(),
+    };
+  });
+  check(`${route} separates products under clearly titled backend sections`,
+    overview.titles.length === overview.nav.length - 1 &&
+    overview.titles.every((title, i) => title === overview.nav[i + 1].title) &&
+    overview.selected === `All ${label}` &&
+    overview.cards.every((card) => card.href?.startsWith("/shop/") &&
+      /^Rs [\d,]+$/.test(card.price ?? "") && card.framed &&
+      card.imageHeight === 225 && card.padding === "10px" &&
+      card.infoPadding === "14px 14px 18px"),
+    `${overview.titles.join(", ")} (${overview.cards.length} cards)`);
+  const first = overview.nav[1];
+  if (first) {
+    await page.click(`main nav a[href="${first.href}"]`);
+    await page.waitForFunction((title) =>
+      document.querySelectorAll('main section[class*="groupSection"]').length === 1 &&
+      document.querySelector('main section[class*="groupSection"] h2')?.textContent?.trim() === title,
+      {}, first.title);
+    check(`${route} navigation focuses one backend group`,
+      (await page.$eval('main nav a[aria-current="page"]', (link) => link.textContent.trim())) === first.title);
+  }
 }
 
 await page.goto(`${BASE}/shop`, { waitUntil: "networkidle2" });
@@ -146,12 +157,6 @@ await page.click('main a[href="/shop?category=lighting"]');
 await page.waitForFunction(() => document.querySelectorAll('main article[data-variant="grid"]').length === 1);
 check("Shop Lights filter still works on click", (await page.$eval('main a[aria-current="page"]',
   (link) => link.textContent.trim())) === "Lights");
-
-await page.goto(`${BASE}/occasions`, { waitUntil: "networkidle2" });
-await page.click('main nav[aria-label="Filter by occasion"] a[href*="occasion=tihar"]');
-await page.waitForFunction(() => document.querySelectorAll('main article[data-variant="grid"]').length === 6);
-check("occasion filter works on click", (await page.$eval('main nav a[aria-current="page"]',
-  (link) => link.textContent.trim())) === "Tihar");
 
 await page.setViewport({ width: 1440, height: 900 });
 await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
@@ -454,16 +459,19 @@ for (const width of [1440, 810, 809, 768, 600, 599, 458, 390, 360, 320]) {
   check(`Featured and illustrative-concept labels stay separate at ${width}px`,
     badges.separate && badges.contained, JSON.stringify(badges));
 
-  // The same products appear on both indexes. Compare every card's *actual*
-  // dimensions (not just a rounded sample) with Shop at each breakpoint.
+  // Group membership now comes from Payload, not the flat Shop list. Keep
+  // the shared card frame and image height while allowing longer CMS titles.
   for (const route of ["/collection", "/occasions"]) {
     await page.goto(`${BASE}${route}`, { waitUntil: "networkidle2" });
     const otherFrames = await page.$$eval('main article[data-variant="grid"]', cardFrames);
-    check(`${route} cards have exactly Shop's heights and spacing at ${width}px`,
-      JSON.stringify(otherFrames) === JSON.stringify(shopFrames),
-      otherFrames.length === shopFrames.length
-        ? `${otherFrames[0]?.height}px card, ${otherFrames[0]?.imageHeight}px image`
-        : `${otherFrames.length} cards vs ${shopFrames.length} in Shop`);
+    check(`${route} grouped cards keep Shop's sizing at ${width}px`,
+      otherFrames.every((card) => card.framed === "true" &&
+        card.borderColor === shopFrames[0].borderColor &&
+        card.padding === shopFrames[0].padding &&
+        card.infoPadding === shopFrames[0].infoPadding &&
+        card.imageHeight === (width < 600 ? 225 : 425) && card.priceFits) &&
+      (await page.$$('main section[class*="groupSection"]')).length > 0,
+      `${otherFrames.length} assigned products`);
   }
 }
 await page.setViewport({ width: 390, height: 900 });
@@ -489,18 +497,21 @@ const expectedCategoryLinks = [
   "/collections/lights", "/collections/apparel",
 ];
 await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
-const categoryChips = await page.$$eval('main nav[aria-label="Filter by collection"] a', (links) =>
-  links.slice(1).map((link) => link.getAttribute("href")));
-check("Collection index links to all five category routes",
-  JSON.stringify(categoryChips) === JSON.stringify(expectedCategoryLinks), categoryChips.join(", "));
-await page.click('main nav[aria-label="Filter by collection"] a[href="/collections/candles"]');
-await page.waitForFunction(() => location.pathname === "/collections/candles");
-check("Collection category chip opens its dedicated landing",
-  (await page.$eval("main h1", (heading) => heading.textContent.trim())) === "Candles");
-await page.goto(`${BASE}/collection`, { waitUntil: "networkidle2" });
-await page.click('main nav[aria-label="Filter by collection"] a[href="/collections/lights"]');
-await page.waitForFunction(() => location.pathname === "/collections/lights");
-check("Collection Lights chip opens the shared Coming Soon page",
+const categoryChips = await page.$$eval('main nav[aria-label="Browse collections"] a', (links) =>
+  links.slice(1).map((link) => ({ title: link.textContent?.trim(), href: link.getAttribute("href") })));
+check("Collection index links to its own backend-driven sections",
+  categoryChips.length > 0 && categoryChips.every((chip) =>
+    chip.href?.startsWith("/collection?category=") && chip.title),
+  categoryChips.map((chip) => chip.title).join(", "));
+await page.click(`main nav[aria-label="Browse collections"] a[href="${categoryChips[0].href}"]`);
+await page.waitForFunction((title) =>
+  document.querySelectorAll('main section[class*="groupSection"]').length === 1 &&
+  document.querySelector('main section[class*="groupSection"] h2')?.textContent?.trim() === title,
+  {}, categoryChips[0].title);
+check("Collection category chip opens its focused section",
+  (await page.$eval('main section[class*="groupSection"] h2', (heading) => heading.textContent.trim())) === categoryChips[0].title);
+await page.goto(`${BASE}/collections/lights`, { waitUntil: "networkidle2" });
+check("Dedicated Lights category route still shows Coming Soon",
   (await page.$eval("main h1", (heading) => heading.textContent.trim())) === "Coming Soon");
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
 const homeCategories = await page.$$eval('section[aria-label="Find your fit"] a[class*="card"]',

@@ -203,12 +203,12 @@
   gap: 12px;
 }
 
+/* Keep the familiar minimum title height, but let longer CMS titles wrap
+   rather than clipping them in two-column phone grids. */
 .card[data-variant="grid"] .name {
   min-height: 53px;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 /* Reference detail rhythm: product and price on the first line, category below.
