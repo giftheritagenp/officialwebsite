@@ -23,6 +23,7 @@ import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
 import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
+import { upgradeCustomersSchema } from "./lib/customers-schema-upgrade";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
 import { upgradeRedirectsSchema } from "./lib/redirects/schema-upgrade";
@@ -135,6 +136,7 @@ export default buildConfig({
     if (process.env.NEXT_PHASE === "phase-production-build") return;
     if (process.env.NODE_ENV === "production") {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
+      await upgradeCustomersSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeRedirectsSchema(payload.db as unknown as SQLiteAdapter);
     }

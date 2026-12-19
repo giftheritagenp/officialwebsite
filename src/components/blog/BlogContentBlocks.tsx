@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { JSXConverters } from "@payloadcms/richtext-lexical/react";
+import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import type { CSSProperties } from "react";
 
 import styles from "./BlogContentBlocks.module.css";
@@ -175,15 +175,17 @@ function BlogEmbedBlock({ node }: { node: BlockNode }) {
   );
 }
 
-export const blogContentConverters: JSXConverters = {
+export const blogContentConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
+  ...defaultConverters,
   blocks: {
-    blogImage: ({ node }) => <BlogImageBlock node={node as BlockNode} />,
-    blogGallery: ({ node }) => <BlogGalleryBlock node={node as BlockNode} />,
-    blogButton: ({ node }) => <BlogButtonBlock node={node as BlockNode} />,
-    blogColumns: ({ node }) => <BlogColumnsBlock node={node as BlockNode} />,
-    blogMediaText: ({ node }) => <BlogMediaTextBlock node={node as BlockNode} />,
-    blogSpacer: ({ node }) => <BlogSpacerBlock node={node as BlockNode} />,
-    blogSeparator: ({ node }) => <BlogSeparatorBlock node={node as BlockNode} />,
-    blogEmbed: ({ node }) => <BlogEmbedBlock node={node as BlockNode} />,
+    ...defaultConverters.blocks,
+    blogImage: ({ node }: { node: BlockNode }) => <BlogImageBlock node={node} />,
+    blogGallery: ({ node }: { node: BlockNode }) => <BlogGalleryBlock node={node} />,
+    blogButton: ({ node }: { node: BlockNode }) => <BlogButtonBlock node={node} />,
+    blogColumns: ({ node }: { node: BlockNode }) => <BlogColumnsBlock node={node} />,
+    blogMediaText: ({ node }: { node: BlockNode }) => <BlogMediaTextBlock node={node} />,
+    blogSpacer: ({ node }: { node: BlockNode }) => <BlogSpacerBlock node={node} />,
+    blogSeparator: ({ node }: { node: BlockNode }) => <BlogSeparatorBlock node={node} />,
+    blogEmbed: ({ node }: { node: BlockNode }) => <BlogEmbedBlock node={node} />,
   },
-};
+});

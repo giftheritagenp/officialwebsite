@@ -111,13 +111,13 @@ try {
       .map((link) => ({ href: link.getAttribute("href"), label: link.textContent.trim() })),
     fields: [...document.querySelectorAll('input[name],textarea[name]')].map((field) => field.name),
     formText: document.body.innerText,
+    testimonialsInMoreTools: Boolean(document.querySelector('.ghn-nav-more[open] #nav-testimonials')),
+    discountsInPrimaryMenu: Boolean(document.querySelector('.ghn-nav-menu > #nav-discounts')),
   }));
-  const discountIndex = admin.nav.findIndex((item) => item.href === "/admin/collections/discounts");
-  check("Testimonials is named correctly and immediately below Discounts in the admin menu",
-    discountIndex >= 0 && admin.nav[discountIndex + 1]?.href === "/admin/collections/testimonials" &&
-    admin.nav[discountIndex + 1]?.label === "Testimonials",
-    admin.nav.slice(Math.max(0, discountIndex), discountIndex + 3)
-      .map((item) => `${item.label}: ${item.href}`).join(", "));
+  check("Testimonials is named correctly and remains reachable from More tools",
+    admin.nav.some((item) => item.href === "/admin/collections/testimonials" && item.label === "Testimonials") &&
+    admin.testimonialsInMoreTools && admin.discountsInPrimaryMenu,
+    admin.nav.map((item) => `${item.label}: ${item.href}`).join(", "));
   check("admin form has the four requested fields without a customer image",
     ["customerName", "content", "boughtProduct"].every((name) => admin.fields.includes(name)) &&
     admin.formText.includes("Rating") && !admin.formText.includes("Customer photo") &&

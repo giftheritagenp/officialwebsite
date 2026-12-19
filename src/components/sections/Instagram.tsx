@@ -46,7 +46,7 @@ export function Instagram() {
                     src={tile.img}
                     alt={copy > 0 ? "" : tile.alt}
                     fill
-                    sizes="(max-width: 599px) 58vw, (max-width: 809px) 260px, 17vw"
+                    sizes="(max-width: 305px) 220px, (max-width: 444px) 72vw, (max-width: 809px) 320px, (max-width: 1199px) 33vw, 17vw"
                   />
                   <span className={styles.overlay}>
                     <span className={styles.handle}>{brand.instagramHandle}</span>

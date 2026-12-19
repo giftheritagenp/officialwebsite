@@ -149,8 +149,8 @@
   }
   .scroller {
     gap: 12px;
-    padding-inline: 16px;
-    margin-inline: -16px;
+    padding-inline: var(--pad-x);
+    margin-inline: calc(var(--pad-x) * -1);
   }
   .card {
     flex-basis: 260px;
