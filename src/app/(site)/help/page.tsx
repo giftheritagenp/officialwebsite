@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { helpSections } from "@/data/site";
-import { brand } from "@/data/home";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
 
 const lead = "Delivery, returns and getting in touch — the things people email about, answered without a chatbot.";
 export const metadata: Metadata = pageMetadata({
-  path: "/help", title: `Help — ${brand.name}`,
-  description: "Delivery, returns and contact details for Gift Heritage Nepal.",
+  path: "/help",
+  title: "Shipping & Returns | Gift Heritage Nepal",
+  description: "Find delivery rates and timing, free-shipping details, and how to request a return or report an issue with your Gift Heritage Nepal order.",
 });
 
 export default function HelpPage() {

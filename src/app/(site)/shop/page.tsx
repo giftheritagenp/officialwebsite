@@ -50,8 +50,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return pageMetadata({
     path: "/shop",
     socialPath: view.path,
-    title: `${view.selectedCategory ? `${view.selectedCategory.label} — ` : ""}${view.title} — ${brand.name}`,
-    description: view.lead,
+    title: "Shop Gifts & Crafts | Gift Heritage Nepal!",
+    description: "Browse decorative arts, crafts, and gift sets by category, occasion, NPR price range, and stock availability.",
   });
 }
 

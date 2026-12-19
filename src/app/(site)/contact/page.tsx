@@ -10,8 +10,9 @@ import styles from "./contact.module.css";
 
 const lead = "A question about a gift, your order or something we can make together? Write to the Bhaktapur studio.";
 export const metadata: Metadata = pageMetadata({
-  path: "/contact", title: `Contact — ${brand.name}`,
-  description: `Get in touch with the ${brand.name} studio about orders, gifting or anything else on your mind.`,
+  path: "/contact",
+  title: "Contact Gift Heritage Nepal | Orders & Gifting",
+  description: "Contact Gift Heritage Nepal for order help, gifting advice, product questions or support. Our team is happy to help you find a thoughtful gift.",
 });
 
 /** Native HTML POST keeps the form working even without JavaScript. FormSubmit
