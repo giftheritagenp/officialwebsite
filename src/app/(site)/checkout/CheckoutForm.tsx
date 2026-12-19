@@ -3,22 +3,16 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { deliveryChargeFor, formatPrice } from "@/data/site";
+import { deliveryChargeFor, formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/data/site";
 import { productForLine, useCart } from "@/lib/cart";
+import type { PaymentInfo } from "@/lib/checkout/bank-payment";
+import { CHECKOUT_FIELD_LIMITS, validateCheckoutCustomer, type CheckoutCustomer } from "@/lib/checkout/customer-details";
 import { recoveryToken, revokeRecoveryBag, saveRecoveryBag } from "@/lib/crm/cart-client";
 
 import styles from "./checkout.module.css";
 
 type AppliedDiscount = { code: string; amount: number; label: string };
 type PaymentMethod = "online" | "cod";
-type BankInfo = {
-  qrImage: string;
-  bankName: string;
-  bankBranch: string;
-  accountName: string;
-  accountNumber: string;
-  note: string;
-};
 type Placed = {
   orderNumber: string;
   total: number;
@@ -27,8 +21,6 @@ type Placed = {
   estimatedDelivery?: { ordered: string; from: string; to: string };
 };
 
-const PROOF_HINT = "A screenshot or PDF of the transfer — up to 8 MB.";
-
 export function CheckoutForm() {
   const { lines, subtotal, clear, ready } = useCart();
   const ids = {
@@ -36,7 +28,10 @@ export function CheckoutForm() {
     email: useId(),
     phone: useId(),
     city: useId(),
+    preferredDeliveryLocation: useId(),
     address: useId(),
+    nearbyLandmark: useId(),
+    deliveryInstructions: useId(),
     code: useId(),
     proof: useId(),
     online: useId(),
@@ -45,7 +40,10 @@ export function CheckoutForm() {
   };
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({ name: "", email: "", phone: "", city: "", address: "" });
+  const [form, setForm] = useState<CheckoutCustomer>({
+    name: "", email: "", phone: "", city: "", preferredDeliveryLocation: "",
+    address: "", nearbyLandmark: "", deliveryInstructions: "",
+  });
   const [code, setCode] = useState("");
   const [discount, setDiscount] = useState<AppliedDiscount | null>(null);
   const [codeMessage, setCodeMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
@@ -53,9 +51,9 @@ export function CheckoutForm() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<Placed | null>(null);
-  const [method, setMethod] = useState<PaymentMethod>("online");
+  const [method, setMethod] = useState<PaymentMethod>("cod");
   const [proof, setProof] = useState<File | null>(null);
-  const [bank, setBank] = useState<BankInfo | null>(null);
+  const [bank, setBank] = useState<PaymentInfo | null>(null);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [recoveryEnabled, setRecoveryEnabled] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
@@ -66,21 +64,19 @@ export function CheckoutForm() {
 
   const delivery = deliveryChargeFor(subtotal);
   const total = Math.max(0, subtotal - (discount?.amount ?? 0)) + delivery;
+  const bankReady = bank?.available === true;
   const needsProof = method === "online" && !proof;
 
   useEffect(() => {
-    if (method !== "online" || bank) return;
     let alive = true;
-    fetch("/api/payment-info")
+    fetch("/api/payment-info", { cache: "no-store" })
       .then((res) => res.json())
-      .then((data) => {
-        if (alive && data?.ok) setBank(data as BankInfo);
+      .then((data: PaymentInfo & { ok?: boolean }) => {
+        if (alive) setBank(data?.ok && data.available === true ? data : { available: false });
       })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [method, bank]);
+      .catch(() => { if (alive) setBank({ available: false }); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -170,7 +166,16 @@ export function CheckoutForm() {
   async function placeOrder(event: React.FormEvent) {
     event.preventDefault();
     setError("");
-
+    const checked = validateCheckoutCustomer(form);
+    if (!checked.ok) {
+      setError(checked.message);
+      document.getElementById(ids[checked.field])?.focus();
+      return;
+    }
+    if (method === "online" && !bank?.available) {
+      setError("Bank transfer is unavailable right now. Please choose cash on delivery.");
+      return;
+    }
     if (method === "online" && !proof) {
       setError("Attach your payment receipt before placing the order.");
       fileInput.current?.focus();
@@ -183,7 +188,7 @@ export function CheckoutForm() {
       body.append(
         "payload",
         JSON.stringify({
-          customer: form,
+          customer: checked.customer,
           items: lines.map((line) => ({ slug: line.slug, size: line.size, qty: line.qty })),
           discountCode: discount?.code,
           paymentMethod: method,
@@ -233,7 +238,7 @@ export function CheckoutForm() {
         )}
         {order.paymentMethod === "cod" ? (
           <p className={styles.successCallout}>
-            Keep <strong>{formatPrice(order.total)}</strong> ready at your pickup location. Our rider
+            Keep <strong>{formatPrice(order.total)}</strong> ready at your delivery location. Our rider
             collects it on delivery — no card, no transfer.
           </p>
         ) : (
@@ -270,7 +275,7 @@ export function CheckoutForm() {
     label: string,
     type: string,
     autoComplete: string,
-    extra?: { required?: boolean; placeholder?: string },
+    extra?: { required?: boolean; placeholder?: string; hint?: string },
   ) => (
     <div className={styles.field}>
       <label htmlFor={ids[key]}>{label}</label>
@@ -280,10 +285,13 @@ export function CheckoutForm() {
         type={type}
         autoComplete={autoComplete}
         required={extra?.required ?? true}
+        maxLength={CHECKOUT_FIELD_LIMITS[key]}
         placeholder={extra?.placeholder}
+        aria-describedby={extra?.hint ? `${ids[key]}-hint` : undefined}
         value={form[key]}
         onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))}
       />
+      {extra?.hint && <span id={`${ids[key]}-hint`} className={styles.fieldHint}>{extra.hint}</span>}
     </div>
   );
 
@@ -291,27 +299,57 @@ export function CheckoutForm() {
     <form className={styles.grid} onSubmit={placeOrder} noValidate>
       <div className={styles.form}>
         <fieldset className={styles.section}>
-          <legend className={styles.legend}>1 · Contact</legend>
+          <legend className={styles.legend}>1 · Contact (no account needed)</legend>
           <div className={styles.row}>
             {field("name", "Full name", "text", "name")}
             {field("email", "Email", "email", "email")}
           </div>
-          {field("phone", "Phone", "tel", "tel", { required: false })}
+          {field("phone", "Phone number", "tel", "tel", {
+            placeholder: "e.g. +977 98XXXXXXXX",
+            hint: "A reachable number for the delivery rider; include a country code if needed.",
+          })}
         </fieldset>
 
         <fieldset className={styles.section}>
           <legend className={styles.legend}>2 · Delivery</legend>
-          <div className={styles.row}>{field("city", "City", "text", "address-level2")}</div>
+          <div className={styles.row}>
+            {field("city", "City / district", "text", "address-level2", { placeholder: "e.g. Kathmandu" })}
+            {field("preferredDeliveryLocation", "Preferred delivery location", "text", "address-line2", {
+              placeholder: "e.g. Home in Baluwatar, or office in Thamel",
+              hint: "The neighbourhood, drop-off area or pickup point you prefer.",
+            })}
+          </div>
           <div className={styles.field}>
-            <label htmlFor={ids.address}>Address</label>
+            <label htmlFor={ids.address}>Full delivery address</label>
             <textarea
               id={ids.address}
               name="address"
               rows={3}
               autoComplete="street-address"
               required
+              maxLength={CHECKOUT_FIELD_LIMITS.address}
+              aria-describedby={`${ids.address}-hint`}
+              placeholder="Street, ward, municipality, and house or building"
               value={form.address}
               onChange={(event) => setForm((current) => ({ ...current, address: event.target.value }))}
+            />
+            <span id={`${ids.address}-hint`} className={styles.fieldHint}>
+              Include the ward and building/house details the rider will need.
+            </span>
+          </div>
+          {field("nearbyLandmark", "Nearby landmark (optional)", "text", "off", {
+            required: false, placeholder: "e.g. opposite the community hall",
+          })}
+          <div className={styles.field}>
+            <label htmlFor={ids.deliveryInstructions}>Delivery instructions (optional)</label>
+            <textarea
+              id={ids.deliveryInstructions}
+              name="deliveryInstructions"
+              rows={2}
+              maxLength={CHECKOUT_FIELD_LIMITS.deliveryInstructions}
+              placeholder="e.g. call before arriving, leave with reception"
+              value={form.deliveryInstructions}
+              onChange={(event) => setForm((current) => ({ ...current, deliveryInstructions: event.target.value }))}
             />
           </div>
         </fieldset>
@@ -320,8 +358,9 @@ export function CheckoutForm() {
           <legend className={styles.legend}>3 · Payment</legend>
           <div className={styles.payOptions}>
             <label
-              className={`${styles.payOption} ${method === "online" ? styles.payOptionActive : ""}`}
+              className={`${styles.payOption} ${method === "online" ? styles.payOptionActive : ""} ${!bankReady ? styles.payOptionUnavailable : ""}`}
               htmlFor={ids.online}
+              aria-disabled={!bankReady}
             >
               <input
                 id={ids.online}
@@ -329,12 +368,17 @@ export function CheckoutForm() {
                 name="paymentMethod"
                 value="online"
                 checked={method === "online"}
+                disabled={!bankReady}
                 onChange={() => setMethod("online")}
                 className={styles.payRadio}
               />
-              <span className={styles.payTitle}>Online payment</span>
+              <span className={styles.payTitle}>Online payment (bank QR)</span>
               <span className={styles.payCopy}>
-                Scan our bank QR, pay the total, then upload the receipt. No card is charged here.
+                {bankReady
+                  ? "Scan our bank QR, transfer the total, then upload your payment receipt. No card is charged here."
+                  : bank === null
+                    ? "Checking bank-transfer availability…"
+                    : "Bank transfer is currently unavailable. Please choose cash on delivery."}
               </span>
             </label>
 
@@ -358,12 +402,12 @@ export function CheckoutForm() {
             </label>
           </div>
 
-          {method === "online" ? (
+          {method === "online" && bank?.available === true ? (
             <div className={styles.payPanel}>
               <div className={styles.qrWrap}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={bank?.qrImage ?? "/images/payment-qr.png"}
+                  src={bank.qrImage}
                   alt="Bank QR code to pay Gift Heritage Nepal"
                   className={styles.qrImage}
                   width={220}
@@ -376,24 +420,24 @@ export function CheckoutForm() {
                   <div>
                     <dt>Bank</dt>
                     <dd>
-                      {bank?.bankName ?? "Nabil Bank"}
-                      {bank?.bankBranch ? ` · ${bank.bankBranch}` : ""}
+                      {bank.bankName}
+                      {bank.bankBranch ? ` · ${bank.bankBranch}` : ""}
                     </dd>
                   </div>
                   <div>
                     <dt>Account name</dt>
-                    <dd>{bank?.accountName ?? "Gift Heritage Nepal Pvt. Ltd."}</dd>
+                    <dd>{bank.accountName}</dd>
                   </div>
                   <div>
                     <dt>Account number</dt>
-                    <dd className={styles.accountNumber}>{bank?.accountNumber ?? "0123456789012"}</dd>
+                    <dd className={styles.accountNumber}>{bank.accountNumber}</dd>
                   </div>
                   <div>
                     <dt>Amount</dt>
                     <dd>{formatPrice(total)}</dd>
                   </div>
                 </dl>
-                <p className={styles.bankNote}>{bank?.note ?? PROOF_HINT}</p>
+                <p className={styles.bankNote}>{bank.note}</p>
 
                 <div className={styles.uploadField}>
                   <label htmlFor={ids.proof}>Proof of payment (required)</label>
@@ -427,7 +471,7 @@ export function CheckoutForm() {
           ) : (
             <div className={styles.codPanel}>
               <p className={styles.codHeadline}>
-                Keep <strong>{formatPrice(total)}</strong> ready at your pickup location.
+                Keep <strong>{formatPrice(total)}</strong> ready at your delivery location.
               </p>
               <p className={styles.codCopy}>
                 Nothing is charged now. The rider collects the full amount on delivery — exact change
@@ -552,7 +596,7 @@ export function CheckoutForm() {
             <dd>
               {delivery === 0 ? (
                 <>
-                  <s className={styles.struck}>Rs 150</s> Free
+                  <s className={styles.struck}>{formatPrice(SHIPPING_FEE)}</s> Free
                 </>
               ) : (
                 formatPrice(delivery)
@@ -565,7 +609,8 @@ export function CheckoutForm() {
           </div>
         </dl>
         <p className={styles.deliveryRule}>
-          Delivery is free on product orders over {formatPrice(5000)} — otherwise Rs 150.
+          Delivery is free on product orders over {formatPrice(FREE_SHIPPING_THRESHOLD)} (before discounts) —
+          otherwise {formatPrice(SHIPPING_FEE)}. At exactly {formatPrice(FREE_SHIPPING_THRESHOLD)}, the charge still applies.
         </p>
 
         {error && (
@@ -575,11 +620,7 @@ export function CheckoutForm() {
         )}
 
         <button type="submit" className={styles.submit} disabled={placing || !ready || lines.length === 0}>
-          {placing
-            ? "Placing order…"
-            : method === "online"
-              ? `Pay & place order — ${formatPrice(total)}`
-              : `Place order — ${formatPrice(total)}`}
+          {placing ? "Placing order…" : `Place order — ${formatPrice(total)}`}
         </button>
         <p className={styles.note}>
           {method === "online"

@@ -51,7 +51,11 @@ export const Orders: CollectionConfig = {
         { name: "city", type: "text" },
       ],
     },
-    { name: "address", type: "textarea", label: "Delivery address" },
+    { name: "preferredDeliveryLocation", type: "text", label: "Preferred delivery location",
+      admin: { description: "Area or pickup point requested by the buyer; use the full address and landmark to locate it." } },
+    { name: "address", type: "textarea", label: "Full delivery address" },
+    { name: "nearbyLandmark", type: "text", label: "Nearby landmark" },
+    { name: "deliveryInstructions", type: "textarea", label: "Delivery instructions" },
     {
       name: "items",
       type: "array",

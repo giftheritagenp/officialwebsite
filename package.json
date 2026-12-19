@@ -31,6 +31,7 @@
     "crm:retry": "node scripts/retry-crm-event.mjs",
     "crm:tick": "node scripts/tick-crm.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
+    "qa:checkout": "node --import tsx --test scripts/tests/checkout.test.mjs",
     "qa:admin": "node scripts/admin-shots.mjs"
   },
   "dependencies": {

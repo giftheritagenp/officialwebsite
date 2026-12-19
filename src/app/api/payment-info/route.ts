@@ -2,44 +2,18 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
-/** What the checkout shows when a customer chooses online payment. */
-const FALLBACK = {
-  qrImage: "/images/payment-qr.png",
-  bankName: "Nabil Bank",
-  bankBranch: "Jhamsikhel, Lalitpur",
-  accountName: "Gift Heritage Nepal Pvt. Ltd.",
-  accountNumber: "0123456789012",
-  note: "Add your order number as the reference, then upload the receipt below. We confirm the transfer before dispatch.",
-};
+import { bankPaymentInfo } from "@/lib/checkout/bank-payment";
 
-type QrDoc = { url?: string | null; mimeType?: string | null } | number | null;
-
-function qrUrl(value: QrDoc) {
-  if (!value || typeof value !== "object" || value.mimeType?.startsWith("video/")) return null;
-  return value.url ?? null;
-}
-
+/** Guest checkout shows bank transfer only with a real uploaded QR and account
+ * number. Sample/fallback bank details must never be offered for payment. */
 export async function GET() {
+  const headers = { "cache-control": "no-store" };
   try {
     const payload = await getPayload({ config });
-    const settings = await payload.findGlobal({ slug: "store-settings", depth: 1 }).catch(() => null);
-
-    const qr = qrUrl(settings?.paymentQr as QrDoc);
-
-    return NextResponse.json(
-      {
-        ok: true,
-        qrImage: qr ?? FALLBACK.qrImage,
-        bankName: settings?.bankName || FALLBACK.bankName,
-        bankBranch: settings?.bankBranch || FALLBACK.bankBranch,
-        accountName: settings?.accountName || FALLBACK.accountName,
-        accountNumber: settings?.accountNumber || FALLBACK.accountNumber,
-        note: settings?.paymentNote || FALLBACK.note,
-      },
-      { headers: { "cache-control": "no-store" } },
-    );
-  } catch (error) {
-    console.error("[payment-info] falling back to defaults:", error);
-    return NextResponse.json({ ok: true, ...FALLBACK }, { headers: { "cache-control": "no-store" } });
+    const settings = await payload.findGlobal({ slug: "store-settings", depth: 1 });
+    return NextResponse.json({ ok: true, ...bankPaymentInfo(settings) }, { headers });
+  } catch {
+    console.error("[payment-info] Bank transfer settings unavailable; COD remains available.");
+    return NextResponse.json({ ok: true, available: false }, { headers });
   }
 }

@@ -57,8 +57,11 @@ test("additive SQLite upgrade keeps existing orders and can safely rerun", async
     const order = await client.execute("SELECT order_number, customer_id, marketing_consent FROM orders WHERE id = 7");
     assert.equal(order.rows[0].order_number, "EXISTING-7");
     assert.equal(order.rows[0].marketing_consent, 0);
-    const erased = await client.execute("SELECT personal_data_erased FROM orders WHERE id=7");
+    const erased = await client.execute("SELECT personal_data_erased,preferred_delivery_location,nearby_landmark,delivery_instructions FROM orders WHERE id=7");
     assert.equal(erased.rows[0].personal_data_erased, 0);
+    assert.equal(erased.rows[0].preferred_delivery_location, null); // historical orders remain intact
+    assert.equal(erased.rows[0].nearby_landmark, null);
+    assert.equal(erased.rows[0].delivery_instructions, null);
     assert.ok((await client.execute("SELECT name FROM sqlite_master WHERE name='crm_erased_contacts'")).rows.length);
     await client.execute("INSERT INTO customers (email, marketing_status) VALUES ('ada@example.com', 'granted')");
     const duplicate = client.execute("INSERT INTO customers (email) VALUES ('ada@example.com')");

@@ -2,6 +2,7 @@ import type { SQLiteAdapter } from "@payloadcms/db-sqlite";
 import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
 
+import { erasedCheckoutDelivery } from "@/lib/checkout/customer-details";
 import { findCustomer, type SourceOrder } from "@/lib/crm/identity";
 import { isErased, suppressErasedEmail, twentySyncAttempted } from "@/lib/crm/privacy";
 import { LoopsClient, TwentyClient } from "@/lib/crm/providers";
@@ -128,7 +129,7 @@ export async function POST(request: Request) {
         collection: "orders", id: order.id, overrideAccess: true, context: { skipCrmHooks: true },
         data: {
           customer: null, customerEmail: `erased-${order.id}@example.invalid`, customerName: "Deleted customer",
-          phone: "", city: "", address: "", notes: "", paymentProof: null,
+          ...erasedCheckoutDelivery, notes: "", paymentProof: null,
           marketingConsent: false, consentCapturedAt: null, consentVersion: null, personalDataErased: true,
         },
       });

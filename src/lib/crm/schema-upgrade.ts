@@ -148,6 +148,9 @@ export async function upgradeCrmSchema(adapter: SQLiteAdapter): Promise<void> {
       consent_captured_at: "text",
       consent_version: "text",
       personal_data_erased: "integer DEFAULT false",
+      preferred_delivery_location: "text",
+      nearby_landmark: "text",
+      delivery_instructions: "text",
     })) {
       if (!orderColumns.has(name)) await tx.execute(`ALTER TABLE orders ADD COLUMN ${name} ${definition}`);
     }

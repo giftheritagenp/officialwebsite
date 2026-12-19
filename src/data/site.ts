@@ -341,7 +341,7 @@ export const legalPages: Record<string, LegalPage> = {
     sections: [
       {
         title: "What we collect",
-        text: "At checkout we collect your name, email, optional phone number, delivery address, order details, payment choice and your optional marketing-email choice. Bank-transfer orders also include the receipt you upload. Your bag normally stays in your browser. Only if you opt in and click Save this bag do we store its items and your email on our server for recovery; no payment or address details are stored with that saved bag. If you write to us, we receive the name, email, subject and message you provide.",
+        text: "At checkout we collect your name, email, phone number, city or district, preferred delivery location and full delivery address, plus a nearby landmark and delivery instructions if supplied. We also store your order details, payment choice and optional marketing-email choice. Bank-transfer orders include the receipt you upload. Your bag normally stays in your browser. Only if you opt in and click Save this bag do we store its items and your email on our server for recovery; no payment or address details are stored with that saved bag. If you write to us, we receive the name, email, subject and message you provide.",
       },
       {
         title: "How we use it",
@@ -365,7 +365,7 @@ export const legalPages: Record<string, LegalPage> = {
       },
       {
         title: "Payment & delivery",
-        text: "Pay by cash on delivery or bank transfer using the checkout QR. For transfers, upload a receipt; we check payment before dispatch. Delivery is Rs 150, or free when the product value is over Rs 5,000 before discounts. We estimate delivery 1–2 days after your order date (Nepal time); payment verification and courier routes can take longer, especially outside Kathmandu Valley. This is not a guaranteed arrival date.",
+        text: "Pay by cash on delivery, or by bank transfer when a bank QR is available at checkout. For transfers, upload a receipt; we check payment before dispatch. Delivery is Rs 150, or free when the product value is over Rs 5,000 before discounts. We estimate delivery 1–2 days after your order date (Nepal time); payment verification and courier routes can take longer, especially outside Kathmandu Valley. This is not a guaranteed arrival date.",
       },
       {
         title: "Returns & problems",
