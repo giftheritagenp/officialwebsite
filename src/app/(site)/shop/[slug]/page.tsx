@@ -8,6 +8,8 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { allProducts, getProduct, getProductDetail, legacyProducts } from "@/data/site";
 import { brand } from "@/data/home";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
+import { getProductSeo } from "@/lib/seo-content";
+import { pageMetadata } from "@/lib/seo-metadata";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -21,13 +23,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug) ?? (await getCmsOnlyProduct(slug))?.product;
-  if (!product) return { title: `Not found — ${brand.name}` };
-  return {
+  if (!product) return { title: `Not found — ${brand.name}`, robots: { index: false } };
+  return pageMetadata({
+    seo: await getProductSeo(slug),
+    path: `/shop/${slug}`,
     title: `${product.name} — ${brand.name}`,
     description: product.conceptImage
       ? `${product.name}, ${product.price}. Illustrative concept image; actual appearance and materials to be confirmed.`
       : `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Gift-wrapped by hand, ready to give.`,
-  };
+    image: product.imagePending ? null : product.img,
+  });
 }
 
 export default async function ProductPage({
@@ -45,6 +50,9 @@ export default async function ProductPage({
   if (!product) notFound();
 
   const detail = staticProduct ? getProductDetail(staticProduct) : cmsItem!.detail;
+  const seo = await getProductSeo(slug);
+  const excerpt = seo?.excerpt?.trim();
+  const showExcerpt = excerpt && !detail.description.includes(excerpt.replace(/\.$/, ""));
   const sku = detail.details.find((item) => item.label === "SKU")?.value;
   const related = allProducts.filter((p) => p.slug !== product.slug).slice(0, 4);
 
@@ -85,6 +93,7 @@ export default async function ProductPage({
               </Link>
             </p>
           )}
+          {showExcerpt && <p className={styles.copy}>{excerpt}</p>}
           <p className={styles.copy}>{detail.description}</p>
 
           <BuyPanel product={product} sizes={detail.sizes} />

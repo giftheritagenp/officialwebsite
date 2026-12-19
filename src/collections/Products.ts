@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 
+import { seoFields } from "@/fields/seo";
 import { revalidateStorefront } from "@/lib/revalidate";
 
 /**
@@ -33,12 +34,10 @@ export const Products: CollectionConfig = {
             {
               name: "meta",
               type: "group",
-              label: "1 · Meta & slug",
+              label: "1 · Meta, slug & on-page SEO",
               fields: [
-                { name: "metaTitle", type: "text", label: "Meta title" },
                 { name: "slug", type: "text", required: true, unique: true, index: true },
-                { name: "metaDescription", type: "textarea", label: "Meta description", maxLength: 160 },
-                { name: "excerpt", type: "textarea", label: "Excerpt", admin: { description: "Short summary used on cards and listings." } },
+                ...seoFields("Short on-page summary; used as the meta-description fallback. Product cards keep their existing compact design."),
               ],
             },
             {

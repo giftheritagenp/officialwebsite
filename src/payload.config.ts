@@ -1,12 +1,13 @@
 import path from "path";
 import { fileURLToPath } from "url";
 
-import { sqliteAdapter } from "@payloadcms/db-sqlite";
+import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 
 import { Announcements } from "./collections/Announcements";
+import { BlogPosts } from "./collections/BlogPosts";
 import { Discounts } from "./collections/Discounts";
 import { Media } from "./collections/Media";
 import { Occasions } from "./collections/Occasions";
@@ -16,7 +17,9 @@ import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
 import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
+import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
+import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -56,6 +59,7 @@ export default buildConfig({
     Products,
     ProductCollections,
     Occasions,
+    BlogPosts,
     Orders,
     PaymentProofs,
     Discounts,
@@ -63,11 +67,19 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [CodeSnippets, StoreSettings],
+  globals: [CodeSnippets, StoreSettings, CollectionPage, OccasionsPage],
   editor: lexicalEditor(),
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URI ?? "file:./payload.db" },
+    busyTimeout: 5000,
   }),
+  // Dev uses Payload's schema push. In production, apply only this additive
+  // upgrade; never enable an unrestricted runtime schema push on live data.
+  onInit: async (payload) => {
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
+      await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
+    }
+  },
   sharp,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
 });

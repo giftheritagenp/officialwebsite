@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { RichText } from "@payloadcms/richtext-lexical/react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { articles, getArticle } from "@/data/site";
+
+import { articles } from "@/data/site";
 import { brand } from "@/data/home";
+import { getJournalArticle } from "@/lib/seo-content";
+import { pageMetadata, uploadedImage } from "@/lib/seo-metadata";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -16,10 +20,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getJournalArticle(slug);
   return article
-    ? { title: `${article.title} — ${brand.name} Journal`, description: article.excerpt }
-    : { title: `Not found — ${brand.name}` };
+    ? pageMetadata({
+        seo: article.seo,
+        path: `/journal/${slug}`,
+        title: `${article.title} — ${brand.name} Journal`,
+        description: article.excerpt,
+        image: article.img.endsWith(".svg") ? null : article.img,
+        type: "article",
+      })
+    : { title: `Not found — ${brand.name}`, robots: { index: false } };
 }
 
 export default async function ArticlePage({
@@ -28,8 +39,11 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getJournalArticle(slug);
   if (!article) notFound();
+  const heroAlt = article.conceptImage
+    ? `Illustrative concept for ${article.title}`
+    : uploadedImage(article.seo?.featuredImage)?.alt || "";
 
   return (
     <div className={styles.page}>
@@ -49,7 +63,7 @@ export default async function ArticlePage({
       <div className={styles.articleHero}>
         <Image
           src={article.img}
-          alt={article.conceptImage ? `Illustrative concept for ${article.title}` : ""}
+          alt={heroAlt}
           fill
           sizes="100vw"
           priority
@@ -59,7 +73,7 @@ export default async function ArticlePage({
 
       <div className={styles.articleBody}>
         <div className={styles.prose}>
-          {article.body.map((block, i) => (
+          {article.richBody ? <RichText data={article.richBody} disableContainer /> : article.body?.map((block, i) => (
             <section key={i} style={{ display: "contents" }}>
               {block.heading && <h2>{block.heading}</h2>}
               {block.paragraphs.map((p) => (

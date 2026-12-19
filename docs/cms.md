@@ -24,7 +24,8 @@ npm run dev                   # http://localhost:3000
 |---|---|
 | `PAYLOAD_SECRET` | Signs admin sessions. Use a long random string in production. |
 | `DATABASE_URI` | SQLite location, default `file:./payload.db`. |
-| `NEXT_PUBLIC_SERVER_URL` | Public origin of the site (used by Payload, emails, media). |
+| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical links and absolute Open Graph/Twitter image URLs. Default `https://giftheritagenepal.com`. |
+| `PAYLOAD_SERVER_URL` | Optional absolute Payload origin for emails; uploads are relative by default. |
 | `SEED_TOKEN` | Shared secret for the seed/verification endpoints. |
 
 ### Seed the catalogue
@@ -37,9 +38,11 @@ curl -X POST http://localhost:3000/api/seed -H "x-seed-token: dev-seed-token"
 
 This creates the admin account, imports the product images, the five
 collections, six occasions, all 16 products (with variants and bestseller
-flags), the announcement messages and two demo discount codes. Concept listings
-are seeded without invented dimensions or manufacturer details. The seed is
-idempotent: running it again only tops up or refreshes recognized demo records.
+flags), **three editable journal posts**, the announcement messages and two demo
+discount codes. Concept listings are seeded without invented dimensions or
+manufacturer details. The seed is idempotent: existing journal posts, including
+their edited content and SEO, are never overwritten; product updates are limited
+to recognized demo records.
 The retired signup invitation is hidden from the storefront even in older CMS
 databases. If the catalogue seed is run again, it also deletes only that exact
 old announcement, leaving staff-edited announcement messages intact. There is
@@ -129,7 +132,8 @@ there.
 
 | Collection | What it holds |
 |---|---|
-| **Products** | Everything sold, in the eight sections the brief specifies. |
+| **Products** | Everything sold, in the eight sections the brief specifies; each product has its own SEO controls. |
+| **Blog posts** | Journal articles, rich-text body, publication status and per-post SEO. |
 | **Collections** | Admin categories for products (Candles, Bowls & Jars, Soaps, Lights, Apparel). |
 | **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
@@ -155,7 +159,7 @@ to Collection. The `/collection?category=` URLs and Shop filters still work.
 
 ### The product form, in order
 
-1. **Meta & slug** — meta title, slug, meta description, excerpt
+1. **Meta, slug & SEO** — slug, Meta Title/Description, Excerpt, Keywords, Canonical URL, Featured Image, noindex/nofollow and social overrides
 2. **Story & media** — rich-text story, photo/video gallery
 3. **Pricing & stock** — price, compare-at price, stock, SKU, low-stock threshold
 4. **Variants** — name, SKU, price, stock per variant
@@ -167,6 +171,83 @@ to Collection. The `/collection?category=` URLs and Shop filters still work.
 Products with the bestseller flag checked are the only thing the homepage
 “Bestsellers” grid reads (up to eight checked products, newest first). Unchecking it removes the product on the next admin
 save (the collection's afterChange hook revalidates the storefront).
+
+## On-page SEO and journal editing
+
+Four distinct admin forms own the requested SEO controls:
+
+| Public URL | Admin form |
+|---|---|
+| `/shop/[slug]` | **Catalogue → Products → product → Overview → Meta, slug & on-page SEO** |
+| `/journal/[slug]` | **Storefront → Blog posts → post → On-page SEO** |
+| `/collection` | **Storefront → Collection page** (a *global*, not a collection category) |
+| `/occasions` | **Storefront → Occasions page** (a *global*, not an occasion category) |
+
+**Catalogue → Collections** and **Catalogue → Occasions** are the *sections
+inside* those two directory pages. Their records intentionally have **no**
+Meta Title, Description, Excerpt, Keywords, Canonical URL or Featured Image
+controls. Their titles/descriptions continue to define section headings,
+without turning either directory into a Shop-style flat listing.
+
+All four SEO forms contain **Meta Title, Meta Description, Excerpt, Meta
+Keywords, Canonical URL, Featured Image, noindex, nofollow, Social Title and
+Social Description**. On save, the page produces `<title>`, description,
+comma-separated keywords, a canonical link, robots directives and matching
+Open Graph/Twitter tags. Meta Description falls back to the Excerpt, then the
+page's built-in summary; social copy falls back to the final Meta Title and
+Description. A blank Canonical URL uses `NEXT_PUBLIC_SITE_URL` plus the page
+path; category/occasion query filters canonicalise to their **parent** pages.
+A manual canonical must be an absolute http(s) URL without query/fragment.
+The selected Media **image** supplies the share preview with its Media alt
+text; leave it blank for a product's photo, a journal image or the branded
+fallback image. Video uploads are not used as SEO images.
+
+The Excerpt is also visible: on journal detail/cards/homepage cards, at the top
+of the parent directory (unless a category is selected), and on product pages
+when it adds something beyond the existing story. An uploaded blog Featured
+Image also becomes that post's hero and card image. Social Title/Description
+only override share previews, not the visible article heading. **noindex**
+removes that page from the sitemap; a canonical pointing to another URL also
+keeps the duplicate URL out. Edits revalidate the storefront and sitemap.
+
+The seed imports the three checked-in journal articles into **Blog posts** once.
+Rerunning `/api/seed` never overwrites their saved body, title, status, image
+or SEO. New published posts appear at `/journal/[slug]`, in the Journal
+listing, on the homepage editorial cards (most recent three) and in the
+sitemap. Drafts are not public; switch an imported post to Draft rather than
+deleting it if you need to hide its checked-in fallback. Until the articles
+are imported (or when the CMS is unavailable), the original three remain
+visible from checked-in data.
+
+### Existing production SQLite database
+
+Back up `payload.db` **and** `public/media` first. For an existing production
+database, run this additive, idempotent upgrade against the same `DATABASE_URI`
+**before the production build**, then build/start and run `/api/seed` once to
+import the three pre-existing articles. Do not use Payload's development schema
+push on live data. The upgrade also runs safely on production startup in case
+the pre-build step was missed; development performs the usual Payload schema
+push. It never alters existing product SEO values or category records.
+
+```bash
+DATABASE_URI=file:./payload.db npm run cms:seo:upgrade
+npm run build
+npm run start
+# then POST /api/seed with your private SEED_TOKEN to import the three posts
+```
+
+With a seeded **local** dev server running, verify the real dashboard controls,
+a Save-button round trip, all four sets of rendered metadata, sitemap, draft
+behaviour and cleanup:
+
+```bash
+BASE_URL=http://localhost:3000 npm run qa:seo
+# In this sandbox's Chromium only: LD_LIBRARY_PATH=/tmp/al2023/lib
+```
+
+The SEO QA uses a temporary test admin and temporarily edits content; it only
+runs against localhost and restores/deletes all its fixtures afterwards. Do
+not run it against a live shop.
 
 ## Code snippets (head / body / footer)
 
