@@ -140,23 +140,18 @@ there.
 
 ### Storefront browsing
 
-`/shop`, `/collection`, `/occasions` and the category landings use the same
-checked-in product catalogue and framed card grid. Collection uses the
-categories in `src/data/home.ts`. Candles, Soaps and Bowls & Jars have editorial
+`/shop` uses the checked-in catalogue. `/collection` and `/occasions` display
+sections from Payload, with products determined by their collection and occasion
+relationships; see `docs/grouped-catalogue.md`. Those three listings share
+the same framed card design. Candles, Soaps and Bowls & Jars also have editorial
 landing pages at `/collections/candles`, `/collections/soaps` and
 `/collections/bowls-jars` (copy and public slugs in `src/data/collection-pages.ts`).
-Lights and Apparel category links now open the shared Coming Soon design at
-`/collections/lights` and `/collections/apparel` (the user-supplied editorial
-photos are cropped into `public/images/coming-soon/`). These two routes have
-no storefront chrome so they match the reference image; the brand label links
-back to Collection. The original `/collection?category=` URLs still work, as do
-Shop's filters and the existing product listings. `/collections` redirects to
-the established `/collection` index.
-Occasions uses the curated product-slug lists in `src/data/occasions.ts`; one
-product can appear under several occasions. Changing an admin relationship
-alone does **not** change these storefront lists: Shop's prices, product pages
-and cart also come from the checked-in catalogue. Update the catalogue or
-occasion list and deploy when changing public listings.
+Lights and Apparel category links open the shared Coming Soon design at
+`/collections/lights` and `/collections/apparel` (the editorial photos are in
+`public/images/coming-soon/`). These pages use the **same global Header and
+Footer** as every other public storefront page; the brand label also links back
+to Collection. The `/collection?category=` URLs and Shop filters still work.
+`/collections` redirects to the `/collection` index.
 
 ### The product form, in order
 
