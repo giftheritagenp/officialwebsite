@@ -2,6 +2,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 
 import { validRunnerToken } from "@/lib/crm/runner-auth";
+import { orderConfirmationEnabled } from "@/lib/crm/settings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   if (process.env.CRM_ERASURE_WINDOW === "true" || process.env.CRM_WORKER_AUTORUN === "true") {
     return Response.json({ ok: false, message: "CRM runner paused or already automatic." }, { status: 409, headers });
   }
-  if (process.env.CRM_ENABLED !== "true") {
+  if (!orderConfirmationEnabled()) {
     return Response.json({ ok: false, disabled: true }, { status: 409, headers });
   }
   try {

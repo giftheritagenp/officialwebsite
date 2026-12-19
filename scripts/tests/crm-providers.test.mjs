@@ -104,9 +104,15 @@ test("Loops never enrolls unconsenting buyers, re-subscribes opt-outs or adds tr
     assert.equal(subscribed, true);
     const creation = calls.find((call) => call.method === "PUT");
     assert.equal(Object.hasOwn(creation.body, "subscribed"), false);
-    await api.sendReceipt("guest@example.com", "published-template", { orderNumber: "GHN-32" }, "receipt:32");
+    await api.sendReceipt("guest@example.com", "published-template", {
+      orderNumber: "GHN-32", deliveryFrom: "19 December 2026", deliveryTo: "20 December 2026",
+      items: [{ name: "Himalayan Cedar Candle", variant: "One size", quantity: 2,
+        unitPrice: "Rs 1,850", lineTotal: "Rs 3,700" }],
+    }, "receipt:32");
     const receipt = calls.find((call) => call.path === "/api/v1/transactional");
     assert.equal(receipt.body.addToAudience, false);
+    assert.equal(receipt.body.dataVariables.items[0].lineTotal, "Rs 3,700");
+    assert.equal(receipt.body.dataVariables.deliveryTo, "20 December 2026");
     assert.equal(receipt.idempotencyKey, "receipt:32");
     await api.sendEvent(customer.email, "order_placed", { orderNumber: "GHN-32" }, "order:32");
     assert.equal(calls.at(-1).idempotencyKey, "order:32");

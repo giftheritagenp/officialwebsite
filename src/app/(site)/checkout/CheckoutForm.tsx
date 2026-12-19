@@ -24,6 +24,7 @@ type Placed = {
   total: number;
   paymentMethod: PaymentMethod;
   shipping: number;
+  estimatedDelivery?: { ordered: string; from: string; to: string };
 };
 
 const PROOF_HINT = "A screenshot or PDF of the transfer — up to 8 MB.";
@@ -203,6 +204,7 @@ export function CheckoutForm() {
         total: data.total,
         shipping: data.shipping,
         paymentMethod: data.paymentMethod,
+        estimatedDelivery: data.estimatedDelivery,
       });
       clear();
     } catch {
@@ -218,10 +220,17 @@ export function CheckoutForm() {
         <p className={styles.successLabel}>Order placed</p>
         <h2 className={styles.successTitle}>Thank you.</h2>
         <p className={styles.successBody}>
-          Order <strong>{order.orderNumber}</strong> is confirmed for{" "}
+          Order <strong>{order.orderNumber}</strong> has been received for{" "}
           <strong>{formatPrice(order.total)}</strong>. We have your contact email ({form.email})
-          for delivery updates — everything leaves the workshop wrapped by hand.
+          if we need to update you about delivery.
         </p>
+        {order.estimatedDelivery && (
+          <p className={styles.successBody}>
+            Estimated delivery: <strong>{order.estimatedDelivery.from} – {order.estimatedDelivery.to}</strong>
+            {" "}(Nepal time, 1–2 days after your order). This is an estimate;
+            payment verification and courier times may affect it.
+          </p>
+        )}
         {order.paymentMethod === "cod" ? (
           <p className={styles.successCallout}>
             Keep <strong>{formatPrice(order.total)}</strong> ready at your pickup location. Our rider

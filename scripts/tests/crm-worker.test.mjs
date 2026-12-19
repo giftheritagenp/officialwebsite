@@ -28,7 +28,8 @@ async function fixture() {
     db: { client },
     async find({ collection, where }) {
       if (collection === "crm-events") {
-        const rows = await client.execute("SELECT * FROM crm_events WHERE state='pending' AND next_attempt_at<=? ORDER BY next_attempt_at LIMIT 12", [new Date().toISOString()]);
+        const receiptsOnly = where?.and?.some((clause) => clause.kind?.equals === "loops-receipt");
+        const rows = await client.execute(`SELECT * FROM crm_events WHERE state='pending' AND next_attempt_at<=? ${receiptsOnly ? "AND kind='loops-receipt'" : ""} ORDER BY next_attempt_at LIMIT 12`, [new Date().toISOString()]);
         return { docs: rows.rows.map((row) => ({ id: row.id, eventKey: row.event_key, kind: row.kind, referenceId: row.reference_id, state: row.state, attempts: row.attempts })) };
       }
       if (collection === "orders") {
@@ -121,6 +122,123 @@ test("Payload outbox job claims idempotently, reconciles CLV, and upserts Twenty
     assert.equal(calls.filter((call) => call.startsWith("POST")).length, 2);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test("receipt-only runner emails itemized confirmation without Twenty or marketing", async () => {
+  const f = await fixture();
+  const old = Object.fromEntries([
+    "CRM_ENABLED", "ORDER_CONFIRMATION_EMAIL_ENABLED", "CRM_HMAC_SECRET", "LOOPS_API_KEY",
+    "LOOPS_SIGNING_SECRET", "LOOPS_ORDER_RECEIPT_ID", "LOOPS_ORDER_EVENT_NAME",
+  ].map((key) => [key, process.env[key]]));
+  const fetchBefore = globalThis.fetch;
+  const sent = [];
+  try {
+    process.env.CRM_ENABLED = "false";
+    process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    process.env.LOOPS_API_KEY = "qa-only-not-a-live-key";
+    process.env.LOOPS_SIGNING_SECRET = `whsec_${Buffer.from("qa-only-webhook-signing-key-longer-than-16").toString("base64")}`;
+    process.env.LOOPS_ORDER_RECEIPT_ID = "qa-published-template";
+    process.env.LOOPS_ORDER_EVENT_NAME = "marketing-do-not-send";
+    f.order.status = "pending";
+    f.order.createdAt = new Date().toISOString();
+    f.order.items = [{ title: "Himalayan Cedar Candle", variant: "One size", price: 1850, quantity: 1 }];
+    Object.assign(f.order, { subtotal: 1850, discountAmount: 0, shipping: 150, total: 2000, paymentMethod: "cod" });
+    globalThis.fetch = async (url, options) => {
+      assert.equal(new URL(url).pathname, "/api/v1/transactional");
+      sent.push({ payload: JSON.parse(options.body), key: options.headers["Idempotency-Key"] });
+      return Response.json({ success: true, emailId: "qa-queued-id" });
+    };
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(1,'twenty:order:7:initial','twenty-order',7,'pending',0,?)",
+      args: [now],
+    });
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(2,'loops:receipt:7','loops-receipt',7,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    assert.equal((await f.client.execute("SELECT state FROM crm_events WHERE id=1")).rows[0].state, "pending");
+    assert.equal((await f.client.execute("SELECT state FROM crm_events WHERE id=2")).rows[0].state, "delivered");
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].key, "loops:receipt:7");
+    assert.equal(sent[0].payload.addToAudience, false);
+    assert.equal(sent[0].payload.email, buyer);
+    assert.equal(sent[0].payload.dataVariables.items[0].lineTotal, "Rs 1,850");
+    assert.equal(sent[0].payload.dataVariables.total, "Rs 2,000");
+    assert.ok(sent[0].payload.dataVariables.deliveryFrom);
+    assert.equal(await dispatchCrmEvents(f.payload), 0);
+    assert.equal(sent.length, 1);
+  } finally {
+    globalThis.fetch = fetchBefore;
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test("late confirmations are blocked rather than emailing an expired delivery estimate", async () => {
+  const f = await fixture();
+  const old = Object.fromEntries([
+    "CRM_ENABLED", "ORDER_CONFIRMATION_EMAIL_ENABLED", "CRM_HMAC_SECRET",
+  ].map((key) => [key, process.env[key]]));
+  try {
+    process.env.CRM_ENABLED = "false";
+    process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    f.order.createdAt = "2026-12-01T00:00:00.000Z";
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(3,'loops:receipt:7','loops-receipt',7,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    const row = (await f.client.execute("SELECT state,error_code FROM crm_events WHERE id=3")).rows[0];
+    assert.equal(row.state, "blocked");
+    assert.equal(row.error_code, "RECEIPT_TOO_LATE");
+  } finally {
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test("cancelled, erased, or bounced orders never send an order confirmation", async () => {
+  const f = await fixture();
+  const old = Object.fromEntries([
+    "CRM_ENABLED", "ORDER_CONFIRMATION_EMAIL_ENABLED", "CRM_HMAC_SECRET",
+  ].map((key) => [key, process.env[key]]));
+  const fetchBefore = globalThis.fetch;
+  try {
+    process.env.CRM_ENABLED = "false";
+    process.env.ORDER_CONFIRMATION_EMAIL_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    globalThis.fetch = () => { throw new Error("Email should not have been sent."); };
+    const enqueue = async (id) => f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(?,?,'loops-receipt',7,'pending',0,?)",
+      args: [id, `qa:receipt:7:${id}`, now],
+    });
+    f.order.status = "cancelled";
+    await enqueue(10);
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    f.order.status = "pending";
+    f.order.personalDataErased = true;
+    await enqueue(11);
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    f.order.personalDataErased = false;
+    f.customers.push({ id: 1, email: buyer, marketingStatus: "bounced" });
+    await enqueue(12);
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    const states = (await f.client.execute("SELECT state FROM crm_events ORDER BY id")).rows;
+    assert.ok(states.every((row) => row.state === "delivered")); // acknowledged without provider call
+  } finally {
+    globalThis.fetch = fetchBefore;
     await f.close();
     for (const [key, value] of Object.entries(old)) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;

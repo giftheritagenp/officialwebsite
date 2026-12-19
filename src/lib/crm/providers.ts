@@ -1,4 +1,5 @@
 import { countsTowardsRevenue, type MarketingStatus } from "./consent";
+import type { ReceiptVariables } from "./order-confirmation";
 
 /** All provider credentials are held by server/worker code, never client code.
  * Remote errors deliberately omit response bodies, PII and Authorization. */
@@ -230,7 +231,7 @@ export class LoopsClient {
     await jsonRequest("loops", this.url("events/send"), this.key, "POST",
       { email, eventName, eventProperties: properties }, key);
   }
-  async sendReceipt(email: string, transactionalId: string, dataVariables: Record<string, string | number>, key: string): Promise<void> {
+  async sendReceipt(email: string, transactionalId: string, dataVariables: ReceiptVariables, key: string): Promise<void> {
     await jsonRequest("loops", this.url("transactional"), this.key, "POST",
       { email, transactionalId, addToAudience: false, dataVariables }, key);
   }

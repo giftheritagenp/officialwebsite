@@ -6,7 +6,9 @@ workspace receives source-ID-keyed support/reporting summaries; Loops handles
 only approved email. Checkout never waits for either provider. SMS is deferred.
 The checked-in Compose and provider clients do **not** create an account, buy a
 plan, deploy Twenty, publish Loops workflows or prove live-provider delivery.
-Enable the integration only after the checks below. Do not activate a paid Loops
+Enable the integration only after the checks below. Transactional order emails
+can also run **without Twenty or marketing**, using the separate
+[order-confirmation guide](order-confirmations.md). Do not activate a paid Loops
 plan without the owner's approval; check the current Free-plan audience/send
 limits before onboarding (at the time of implementation: 1,000 subscribed
 marketing contacts and 4,000 emails in a rolling 30 days).
@@ -38,9 +40,13 @@ marketing contacts and 4,000 emails in a rolling 30 days).
    least-privileged Core key as `TWENTY_API_KEY`. Do not put any key in
    `NEXT_PUBLIC_*` or a browser request. A schema mismatch stops provisioning;
    resolve it manually rather than deleting a workspace field.
-4. Configure a Loops account and a verified sending domain. Treat an order
-   confirmation/receipt (if `LOOPS_ORDER_RECEIPT_ID` is published) as a
-   **transactional** message with no promotions and `addToAudience:false`.
+4. Configure a Loops account and a verified sending domain. The
+   [checked-in itemized order template](../emails/order-confirmation/index.mjml)
+   and [order-confirmation activation guide](order-confirmations.md) define the
+   exact fields and the 1–2 day estimated delivery window. Publish it as a
+   **transactional** message with no promotions and `addToAudience:false`;
+   provide its ID as `LOOPS_ORDER_RECEIPT_ID`. This acknowledges an order,
+   not a verified payment or a PDF invoice.
    Marketing order events (`LOOPS_ORDER_EVENT_NAME`) and saved-bag reminders
    (`LOOPS_CART_EVENT_NAME`) are **marketing workflows**, not transactional
    email. Publish and test only the intended one-send, immediate **Event
@@ -58,8 +64,9 @@ marketing contacts and 4,000 emails in a rolling 30 days).
    (up to eight attempts over about 28 hours); monitor failures in its Webhooks
    page and in the storefront logs.
 5. Set server-only env from [`.env.example`](../.env.example). Start with
-   `CRM_ENABLED=false`, `CRM_CART_RECOVERY_ENABLED=false`, and
-   `CRM_WORKER_AUTORUN=false`. Set `TWENTY_URL` (HTTPS), Core key,
+   `CRM_ENABLED=false`, `ORDER_CONFIRMATION_EMAIL_ENABLED=false`,
+   `CRM_CART_RECOVERY_ENABLED=false`, and `CRM_WORKER_AUTORUN=false`.
+   Set `TWENTY_URL` (HTTPS), Core key,
    `LOOPS_API_KEY`, stable random `CRM_HMAC_SECRET` (32+ characters), webhook
    secret, public HTTPS `NEXT_PUBLIC_SITE_URL`, and an **independent** random
    `CRM_RUNNER_TOKEN` (32+ characters). Start the site, run the backfill dry
@@ -75,7 +82,10 @@ marketing contacts and 4,000 emails in a rolling 30 days).
 ### Dedicated cron runner (Payload Jobs)
 
 Payload schedules `dispatchCrmEvents` on queue `crm` once per minute. Scheduling
-alone does not execute it. On a **long-lived Node storefront host**, arrange
+alone does not execute it. With `ORDER_CONFIRMATION_EMAIL_ENABLED=true` and
+`CRM_ENABLED=false`, this same runner processes **only** transactional order
+confirmations; Twenty and marketing remain off. On a **long-lived Node
+storefront host**, arrange
 one host cron entry per minute to call the authenticated POST endpoint through
 `npm run crm:tick`, for example:
 
@@ -94,7 +104,9 @@ tick may only queue the next minute's job. Keep the host clock synchronized.
 Cron should alert on non-2xx/tick errors; it returns 403 without a valid token,
 409 when disabled/paused, and 503 for schedule/task failures. Never expose the
 token in client code. A single run handles up to 12 outbox rows and retries
-transient failures with backoff. If a provider is unconfigured or rejects a
+transient failures with backoff. Email-only mode requires the same runner,
+`CRM_HMAC_SECRET`, valid Loops webhook key and published receipt template;
+it does **not** require Twenty. If a provider is unconfigured or rejects a
 request permanently, rows are **blocked**, not silently discarded.
 
 Useful private SQLite inspection (run on a backup or read-only replica):
@@ -141,7 +153,9 @@ DATABASE_URI=file:/absolute/path/payload.db npm run crm:retry -- --id=123 --appl
 
 The retry command refuses `ERASED` and non-blocked events. Never replay a
 marketing/receipt send based only on a timeout; the provider may have queued
-it. Fix missing templates or malformed schemas before retrying.
+it. Fix missing templates or malformed schemas before retrying. For a stale
+confirmation (`RECEIPT_TOO_LATE`), contact the buyer manually with an updated
+estimate instead of replaying the expired 1–2 day window.
 
 ## Retention, access and erasure
 
@@ -186,9 +200,13 @@ backups still require human review.
    erasure. Checkout remains available. Set a backup checkpoint and audit the
    change with a secure internal case ID (not in logs).
 3. Choose `delete` if legally permissible or `anonymize` to preserve required
-   financial records. For the full action keep both provider credentials set;
-   the endpoint refuses an incomplete provider configuration. `localOnly:true`
-   is an **exception** only when Twenty and Loops were never used for that
+   financial records. For a full CRM installation, keep **both** provider
+   credentials set. A Loops-only transactional installation can omit Twenty
+   credentials only if CRM sync is disabled and no Twenty outbox event for the
+   affected customer/orders was ever attempted (even a timeout could have
+   written to Twenty); the response reports `twentySkipped:true`. Review
+   manually created Twenty records as well. `localOnly:true` is an **exception**
+   only when Twenty and Loops were never used for that
    address; it requires the suffix `:local-only` in the confirm string and is
    refused while either provider key is configured. It never removes external
    records. Confirm the exact normalized email and chosen mode, then submit
@@ -212,8 +230,8 @@ restore the key from secure backup before restarting any sync.
 
 ## Local validation (never against production)
 
-`npm run qa:crm` exercises schema upgrades, consent, tokens, provider stubs,
-signatures and worker claims. In a disposable local database, verify save →
+`npm run qa:crm` exercises schema upgrades, consent, Nepal-time receipt dates,
+itemized Loops variables, tokens, provider stubs, signatures and worker claims. In a disposable local database, verify save →
 restore → COD checkout → no reminder; test a signed Loops unsubscribe and
 replay; run `crm:tick` against a deliberately due Payload job; and exercise
 admin export/erase only after quiescing the local runner. For full storefront

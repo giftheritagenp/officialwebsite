@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { deliveryChargeFor, getProduct, parsePrice } from "@/data/site";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { resolveDiscount } from "@/lib/discounts";
+import { deliveryDates } from "@/lib/delivery-estimate";
 import { CONSENT_VERSION } from "@/lib/crm/consent";
 import { completeSavedCart } from "@/lib/crm/saved-cart";
 
@@ -73,6 +74,11 @@ export async function POST(request: Request) {
   if (!body?.customer || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ ok: false, message: "Your bag is empty." }, { status: 400 });
   }
+  // Loops' repeatable transactional-email items block supports at most 100
+  // lines. Keep the order and its itemized confirmation in sync.
+  if (body.items.length > 100) {
+    return NextResponse.json({ ok: false, message: "Your bag has too many different items." }, { status: 400 });
+  }
 
   const paymentMethod: PaymentMethod = body.paymentMethod === "online" ? "online" : "cod";
 
@@ -86,7 +92,8 @@ export async function POST(request: Request) {
 
   const lines = [];
   for (const item of body.items) {
-    if (!item || typeof item.slug !== "string") {
+    if (!item || typeof item.slug !== "string" || (item.size != null
+      && (typeof item.size !== "string" || item.size.length > 80))) {
       return NextResponse.json({ ok: false, message: "An item in your bag is unavailable." }, { status: 400 });
     }
     // A client-side CMS card snapshot is only for display. Resolve new items
@@ -211,9 +218,11 @@ export async function POST(request: Request) {
       }
     }
 
+    const estimatedDelivery = deliveryDates(order.createdAt);
     return NextResponse.json({
       ok: true,
       orderNumber: order.orderNumber,
+      estimatedDelivery,
       total,
       subtotal,
       discount: discount.amount,
@@ -224,8 +233,10 @@ export async function POST(request: Request) {
           ? `Keep Rs ${total.toLocaleString("en-IN")} ready at your pickup location.`
           : "We will confirm your transfer before dispatch.",
     });
-  } catch (error) {
-    console.error("[checkout] order could not be saved:", error);
+  } catch {
+    // Payload errors may contain addresses or proof metadata; keep the public
+    // checkout log free of buyer data and never print provider/API responses.
+    console.error("[checkout] Order could not be saved; check validation and persistence logs.");
     return NextResponse.json(
       { ok: false, message: "We could not save your order. Please try again." },
       { status: 503 },
