@@ -279,7 +279,7 @@ export const editorials: { eyebrow: string; title: string; cta: string; href: st
 export const process = {
   label: "( Made by hand )",
   statement:
-    "Everything starts in our local workshop. Candles are poured by hand, aesthetic bowls and premium candle jars are selected for gifting, and apparel is cut from heavyweight cotton. Each order is wrapped in kraft paper and tied with jute before it leaves us — nothing arrives needing a gift bag.",
+    "Everything starts in our local workshop. Handmade candles, aesthetic bowls and premium candle jars are selected for gifting, and apparel is cut from heavyweight cotton. Each order is carefully packed before it leaves us - nothing arrives needing a gift bag.",
 };
 
 export const reviews = {
