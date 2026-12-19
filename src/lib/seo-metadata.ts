@@ -30,7 +30,7 @@ export function uploadedImage(value: unknown): { src: string; alt: string } | nu
   if (media.mimeType && !media.mimeType.startsWith("image/")) return null;
   if (!media.url) return null;
   const local = media.url.replace(/^https?:\/\/[^/]+/, "");
-  if (!local.startsWith("/")) return null;
+  if (!local.startsWith("/") || local.startsWith("//") || local.includes("\\")) return null;
   return { src: local, alt: media.alt?.trim() || "" };
 }
 
@@ -54,7 +54,7 @@ export function canonicalUrl(value: string | null | undefined, path: string): st
 }
 
 export function pageMetadata({
-  seo, path, title, description, image, type = "website",
+  seo, path, title, description, image, type = "website", socialPath, publishedTime,
 }: {
   seo?: SeoValues | null;
   path: string;
@@ -62,6 +62,10 @@ export function pageMetadata({
   description: string;
   image?: string | null;
   type?: "website" | "article";
+  /** Faceted listings canonicalize to their parent, but their shared URL
+   * should reopen the particular visible selection. */
+  socialPath?: string;
+  publishedTime?: string;
 }): Metadata {
   const pageTitle = text(seo?.metaTitle) ?? title;
   const pageDescription = text(seo?.metaDescription) ?? text(seo?.excerpt) ?? description;
@@ -85,10 +89,11 @@ export function pageMetadata({
       type,
       siteName: brand.name,
       locale: "en_GB",
-      url: canonical,
+      url: socialPath ? new URL(socialPath, SITE_URL).href : canonical,
       title: socialTitle,
       description: socialDescription,
       images,
+      ...(type === "article" && publishedTime ? { publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",

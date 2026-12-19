@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 
 import { PageHead } from "@/components/layout/PageHead";
+import { pageMetadata } from "@/lib/seo-metadata";
 
 import { CheckoutForm } from "./CheckoutForm";
 import styles from "./checkout.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  seo: { noIndex: true, noFollow: true }, path: "/checkout",
   title: "Checkout — Gift Heritage Nepal",
   description: "Complete your order. Delivery across Nepal, free over Rs 5,000.",
-  robots: { index: false, follow: false },
-};
+});
 
 export default function CheckoutPage() {
   return (

@@ -4,21 +4,31 @@ import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { brand } from "@/data/home";
 import { getJournalArticles } from "@/lib/seo-content";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { itemList, JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
 
-export const metadata: Metadata = {
+const lead = "Occasional notes on gifting, care and how to wear what we make — written in the studio, not by a marketing department.";
+export const metadata: Metadata = pageMetadata({
+  path: "/journal",
   title: `Journal — ${brand.name}`,
   description: "Notes from the Bhaktapur studio: gifting well, caring for what you keep, and wearing heritage pieces three ways.",
-};
+});
 
 export default async function JournalPage() {
   const articles = await getJournalArticles();
   return (
     <div className={styles.page}>
+      <JsonLd graph={pageGraph({
+        path: "/journal", name: "Journal", description: lead, kind: "CollectionPage",
+        mainEntity: itemList("/journal", articles.map((article) => ({
+          name: article.title, path: `/journal/${article.slug}`,
+        }))),
+      })} />
       <PageHead
         label="( The journal )"
         title="Journal"
-        lead="Occasional notes on gifting, care and how to wear what we make — written in the studio, not by a marketing department."
+        lead={lead}
         aside={<span className={styles.count}>{articles.length} entries</span>}
       />
 

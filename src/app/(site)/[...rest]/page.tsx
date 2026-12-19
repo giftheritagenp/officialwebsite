@@ -1,11 +1,4 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { brand } from "@/data/home";
-
-export const metadata: Metadata = {
-  title: `Page not found — ${brand.name}`,
-  robots: { index: false, follow: true },
-};
 
 /**
  * Every unmatched URL lands here and renders (site)/not-found.tsx with the

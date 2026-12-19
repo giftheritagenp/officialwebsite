@@ -6,32 +6,62 @@ import { brand } from "@/data/home";
 import { getProductGroups } from "@/lib/grouped-catalogue";
 import { getDirectorySeo } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
+import { itemList, JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
 
-export async function generateMetadata(): Promise<Metadata> {
+type Search = { occasion?: string | string[] };
+const fallbackLead = "Find a gift for the moment. Products appear under the occasion assigned to them in the catalogue.";
+
+function selection(occasion: Search["occasion"], groups: Awaited<ReturnType<typeof getProductGroups>>) {
+  const slug = Array.isArray(occasion) ? occasion[0] : occasion;
+  return groups.find((group) => group.slug === slug);
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
+  const [{ occasion }, groups, seo] = await Promise.all([
+    searchParams, getProductGroups("occasion"), getDirectorySeo("occasions"),
+  ]);
+  const selected = selection(occasion, groups);
   return pageMetadata({
-    seo: await getDirectorySeo("occasions"),
+    // A parent's featured photo may depict an entirely different occasion.
+    seo: selected ? {
+      canonicalUrl: seo?.canonicalUrl, noIndex: seo?.noIndex, noFollow: seo?.noFollow,
+    } : seo,
     path: "/occasions",
-    title: `Occasions — ${brand.name}`,
-    description: "Discover thoughtful gifts grouped by occasion at Gift Heritage Nepal.",
+    socialPath: selected ? `/occasions?occasion=${encodeURIComponent(selected.slug)}` : undefined,
+    title: selected ? `${selected.title} — Occasions — ${brand.name}` : `Occasions — ${brand.name}`,
+    description: selected
+      ? selected.description?.trim() || `Explore gifts for ${selected.title}.`
+      : "Discover thoughtful gifts grouped by occasion at Gift Heritage Nepal.",
   });
 }
 
-type Search = { occasion?: string | string[] };
-
 async function Results({ searchParams }: { searchParams: Promise<Search> }) {
-  const [{ occasion }, groups, seo] = await Promise.all([searchParams, getProductGroups("occasion"), getDirectorySeo("occasions")]);
-  const slug = Array.isArray(occasion) ? occasion[0] : occasion;
-  const selected = groups.find((group) => group.slug === slug);
+  const [{ occasion }, groups, seo] = await Promise.all([
+    searchParams, getProductGroups("occasion"), getDirectorySeo("occasions"),
+  ]);
+  const selected = selection(occasion, groups);
   const visible = selected ? [selected] : groups;
   const total = new Set(visible.flatMap((group) => group.products.map((product) => product.slug))).size;
+  const path = selected ? `/occasions?occasion=${encodeURIComponent(selected.slug)}` : "/occasions";
+  const lead = selected
+    ? selected.description?.trim() || `Explore gifts for ${selected.title}.`
+    : seo?.excerpt?.trim() || fallbackLead;
+  const links = selected
+    ? selected.products.map((product) => ({ name: product.name, path: `/shop/${product.slug}` }))
+    : groups.map((group) => ({ name: group.title, path: `/occasions?occasion=${encodeURIComponent(group.slug)}` }));
 
   return (
     <>
+      <JsonLd graph={pageGraph({
+        path, name: selected?.title || "Occasions", description: lead, kind: "CollectionPage",
+        parents: selected ? [{ name: "Occasions", path: "/occasions" }] : [],
+        mainEntity: itemList(path, links),
+      })} />
       <PageHead
         label="( Gift by occasion )"
         title="Occasions"
-        lead={selected?.description || seo?.excerpt?.trim() || "Find a gift for the moment. Products appear under the occasion assigned to them in the catalogue."}
+        lead={lead}
         aside={<span className={styles.count}>{total} {total === 1 ? "piece" : "pieces"}</span>}
       />
       <GroupedCatalogue kind="occasion" groups={groups} selected={selected} />

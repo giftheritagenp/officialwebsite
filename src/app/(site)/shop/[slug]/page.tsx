@@ -10,6 +10,7 @@ import { brand } from "@/data/home";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { getProductSeo } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
+import { JsonLd, pageGraph, productEntity } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -31,7 +32,7 @@ export async function generateMetadata({
     description: product.conceptImage
       ? `${product.name}, ${product.price}. Illustrative concept image; actual appearance and materials to be confirmed.`
       : `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Gift-wrapped by hand, ready to give.`,
-    image: product.imagePending ? null : product.img,
+    image: product.imagePending || product.conceptImage ? null : product.img,
   });
 }
 
@@ -55,9 +56,15 @@ export default async function ProductPage({
   const showExcerpt = excerpt && !detail.description.includes(excerpt.replace(/\.$/, ""));
   const sku = detail.details.find((item) => item.label === "SKU")?.value;
   const related = allProducts.filter((p) => p.slug !== product.slug).slice(0, 4);
+  const path = `/shop/${slug}`;
 
   return (
     <div className={styles.page}>
+      <JsonLd graph={pageGraph({
+        path, name: product.name, description: detail.description,
+        parents: [{ name: "Shop", path: "/shop" }],
+        mainEntity: productEntity(path, product, detail),
+      })} />
       <div className={styles.product}>
         <div className={styles.gallery}>
           {detail.gallery.map((src, i) => (

@@ -8,6 +8,7 @@ import { articles } from "@/data/site";
 import { brand } from "@/data/home";
 import { getJournalArticle } from "@/lib/seo-content";
 import { pageMetadata, uploadedImage } from "@/lib/seo-metadata";
+import { articleEntity, JsonLd, pageGraph, publicationDate } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -29,6 +30,7 @@ export async function generateMetadata({
         description: article.excerpt,
         image: article.img.endsWith(".svg") ? null : article.img,
         type: "article",
+        publishedTime: publicationDate(article),
       })
     : { title: `Not found — ${brand.name}`, robots: { index: false } };
 }
@@ -45,8 +47,14 @@ export default async function ArticlePage({
     ? `Illustrative concept for ${article.title}`
     : uploadedImage(article.seo?.featuredImage)?.alt || "";
 
+  const path = `/journal/${slug}`;
   return (
     <div className={styles.page}>
+      <JsonLd graph={pageGraph({
+        path, name: article.title, description: article.excerpt,
+        parents: [{ name: "Journal", path: "/journal" }],
+        mainEntity: articleEntity(path, article),
+      })} />
       <div className={styles.articleHead}>
         <Link href="/journal" className={styles.back}>
           ← All entries

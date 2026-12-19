@@ -2,21 +2,26 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHead } from "@/components/layout/PageHead";
 import { brand, process } from "@/data/home";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
 
-export const metadata: Metadata = {
+const lead = `${brand.legal} is a Bhaktapur studio offering hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel — gift-wrapped by hand.`;
+export const metadata: Metadata = pageMetadata({
+  path: "/about",
   title: `About — ${brand.name}`,
   description:
     "Gift Heritage Nepal is a Bhaktapur studio offering hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel.",
-};
+});
 
 export default function AboutPage() {
   return (
     <div className={styles.page}>
+      <JsonLd graph={pageGraph({ path: "/about", kind: "AboutPage", name: "Made to be given", description: lead })} />
       <PageHead
         label="( About )"
         title="Made to be given"
-        lead={`${brand.legal} is a Bhaktapur studio offering hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel — gift-wrapped by hand.`}
+        lead={lead}
       />
 
       <div className={styles.articleBody}>

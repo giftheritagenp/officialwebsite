@@ -5,43 +5,71 @@ import { PageHead } from "@/components/layout/PageHead";
 import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
 import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
 import { brand, newArrivalShowcase } from "@/data/home";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { itemList, JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
 
-export const metadata: Metadata = {
-  title: `Shop — ${brand.name}`,
-  description:
-    "The full catalogue: hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel.",
-};
+type Search = { category?: string | string[]; filter?: string | string[]; drop?: string | string[] };
+const shopLead = "Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel.";
+const giftLead = "Explore hand-poured candles, soaps, and selected aesthetic bowls and premium candle jars — considered for gifting and wrapped by hand in Bhaktapur.";
 
-type Search = { category?: string; filter?: string; drop?: string };
-
-/**
- * The results depend on the query string, so they stream in behind Suspense
- * rather than holding up the whole route's prerender.
- */
-async function Results({ searchParams }: { searchParams: Promise<Search> }) {
-  const { category = "", filter, drop } = await searchParams;
-  // Older release links resolve to the real gift edit, not a limited drop.
+/** Metadata and ItemList use exactly the same filtered set as the visible
+ * CatalogueGrid. Query views canonically belong to Shop, but share links can
+ * still reopen the actual filter. */
+function shopView(search: Search) {
+  const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
+  const category = one(search.category) ?? "";
+  const filter = one(search.filter);
+  const drop = one(search.drop);
   const isGiftEdit = filter === "gift" || Boolean(drop);
-
+  const selectedCategory = shopFilters.find((item) => item.value && item.value === category);
   let products = allProducts;
-  if (category) products = products.filter((p) => productCategorySlug(p) === category);
+  if (category) products = products.filter((product) => productCategorySlug(product) === category);
   if (filter === "new") {
     const arrivalSlugs = new Set(newArrivalShowcase.map((product) => product.slug));
     products = products.filter((product) => arrivalSlugs.has(product.slug));
   }
-  if (isGiftEdit) products = products.filter((p) => p.gift);
+  if (isGiftEdit) products = products.filter((product) => product.gift);
 
+  const title = isGiftEdit ? "Gift edit" : "Shop";
+  const lead = isGiftEdit ? giftLead : selectedCategory
+    ? `Explore ${selectedCategory.label.toLowerCase()} in the ${brand.name} catalogue.`
+    : shopLead;
+  const query = new URLSearchParams();
+  if (category) query.set("category", category);
+  if (filter === "new") {
+    query.set("filter", "new");
+    if (isGiftEdit) query.set("drop", "gift");
+  } else if (isGiftEdit) query.set("filter", "gift");
+  const path = query.size ? `/shop?${query}` : "/shop";
+  return { category, filter, drop, isGiftEdit, products, title, lead, path, selectedCategory };
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
+  const view = shopView(await searchParams);
+  return pageMetadata({
+    path: "/shop",
+    socialPath: view.path,
+    title: `${view.selectedCategory ? `${view.selectedCategory.label} — ` : ""}${view.title} — ${brand.name}`,
+    description: view.lead,
+  });
+}
+
+/** The results depend on the query string, so they stream in behind Suspense
+ * rather than holding up the whole route's prerender. */
+async function Results({ searchParams }: { searchParams: Promise<Search> }) {
+  const view = shopView(await searchParams);
+  const { category, filter, drop, isGiftEdit, products, title, lead, path } = view;
   return (
     <>
+      <JsonLd graph={pageGraph({
+        path, name: title, description: lead, kind: "CollectionPage",
+        mainEntity: itemList(path, products.map((product) => ({ name: product.name, path: `/shop/${product.slug}` }))),
+      })} />
       <PageHead
         label={isGiftEdit ? "( Gifts, wrapped by hand )" : "( Catalogue )"}
-        title={isGiftEdit ? "Gift edit" : "Shop"}
-        lead={
-          isGiftEdit
-            ? "Explore hand-poured candles, soaps, and selected aesthetic bowls and premium candle jars — considered for gifting and wrapped by hand in Bhaktapur."
-            : "Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel."
-        }
+        title={title}
+        lead={lead}
         aside={<span className={styles.count}>{products.length} pieces</span>}
       />
 
@@ -85,20 +113,10 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
 }
 
 function Fallback() {
-  return (
-    <PageHead
-      label="( Catalogue )"
-      title="Shop"
-      lead="Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel."
-    />
-  );
+  return <PageHead label="( Catalogue )" title="Shop" lead={shopLead} />;
 }
 
-export default function ShopPage({
-  searchParams,
-}: {
-  searchParams: Promise<Search>;
-}) {
+export default function ShopPage({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <div className={styles.page}>
       <Suspense fallback={<Fallback />}>

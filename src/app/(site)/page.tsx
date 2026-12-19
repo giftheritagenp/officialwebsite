@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Hero } from "@/components/sections/Hero";
 import { NewArrivals } from "@/components/sections/NewArrivals";
 import { Categories } from "@/components/sections/Categories";
@@ -10,12 +11,21 @@ import { Instagram } from "@/components/sections/Instagram";
 import { GiftingCTA } from "@/components/sections/GiftingCTA";
 import { getBestsellerProducts } from "@/lib/cms";
 import { getJournalArticles } from "@/lib/seo-content";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { homeGraph, JsonLd } from "@/lib/structured-data";
+
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
+  description: "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped by hand.",
+});
 
 export default async function Home() {
   const [bestsellerProducts, journalArticles] = await Promise.all([getBestsellerProducts(), getJournalArticles()]);
 
   return (
     <>
+      <JsonLd graph={homeGraph()} />
       <Hero />
       <NewArrivals />
       <Categories />
