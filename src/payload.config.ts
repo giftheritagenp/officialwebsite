@@ -4,11 +4,11 @@ import { fileURLToPath } from "url";
 
 import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { buildConfig, type TaskConfig } from "payload";
+import { s3Storage } from "@payloadcms/storage-s3";
+import { buildConfig } from "payload";
 
 import { Announcements } from "./collections/Announcements";
 import { BlogPosts } from "./collections/BlogPosts";
-import { CrmEvents } from "./collections/CrmEvents";
 import { Customers } from "./collections/Customers";
 import { Discounts } from "./collections/Discounts";
 import { Media } from "./collections/Media";
@@ -17,20 +17,32 @@ import { Orders } from "./collections/Orders";
 import { PaymentProofs } from "./collections/PaymentProofs";
 import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
-import { SavedCarts } from "./collections/SavedCarts";
 import { Testimonials } from "./collections/Testimonials";
 import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
 import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
-import { preserveCrmBookkeepingTables } from "./lib/crm/raw-schema";
-import { upgradeCrmSchema } from "./lib/crm/schema-upgrade";
-import { dispatchCrmEvents } from "./lib/crm/worker";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+const r2Vars = [
+  process.env.R2_ACCOUNT_ID,
+  process.env.R2_ACCESS_KEY_ID,
+  process.env.R2_SECRET_ACCESS_KEY,
+  process.env.R2_BUCKET,
+];
+const r2Configured = r2Vars.every(Boolean);
+const r2PartiallyConfigured = r2Vars.some(Boolean) && !r2Configured;
+if (r2PartiallyConfigured) {
+  throw new Error("R2 configuration is incomplete. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET together.");
+}
+const r2PublicUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "");
+if (r2Configured && !r2PublicUrl) {
+  throw new Error("R2_PUBLIC_URL must be set when R2 storage is configured (for example, your public media domain).");
+}
 
 export default buildConfig({
   // Empty by default: upload URLs are then stored relative (`/api/media/file/…`)
@@ -49,11 +61,6 @@ export default buildConfig({
       views: {
         dashboard: {
           Component: "/components/admin/Dashboard#Dashboard",
-        },
-        crm: {
-          path: "/crm",
-          Component: "/components/admin/CrmOverview#CrmOverview",
-          meta: { title: "CRM", robots: { index: false, follow: false } },
         },
       },
       // warn when the admin is embedded: third-party cookie blocking breaks sign-in
@@ -76,50 +83,56 @@ export default buildConfig({
     PaymentProofs,
     Discounts,
     Customers,
-    SavedCarts,
-    CrmEvents,
     Testimonials,
     Announcements,
     Media,
     Users,
   ],
   globals: [CodeSnippets, StoreSettings, CollectionPage, OccasionsPage],
-  // Payload schedules a job every minute, but it runs only when the authenticated
-  // /api/crm/worker cron tick handles the `crm` queue (see docs/crm.md).
-  // Optional autorun is for a single long-lived Node server, never serverless.
-  jobs: {
-    access: {
-      run: ({ req }) => Boolean(req.user && "role" in req.user && req.user.role === "admin"),
-      queue: ({ req }) => Boolean(req.user && "role" in req.user && req.user.role === "admin"),
-      cancel: ({ req }) => Boolean(req.user && "role" in req.user && req.user.role === "admin"),
-    },
-    ...(process.env.CRM_WORKER_AUTORUN === "true" ? {
-      autoRun: [{ cron: "* * * * *", queue: "crm", limit: 1 }],
-    } : {}),
-    tasks: [{
-      slug: "dispatchCrmEvents",
-      label: "Deliver Twenty and Loops events",
-      schedule: [{ cron: "* * * * *", queue: "crm" }],
-      outputSchema: [{ name: "processed", type: "number", required: true }],
-      handler: async ({ req }) => ({ output: { processed: await dispatchCrmEvents(req.payload) } }),
-    } satisfies TaskConfig<{ input: Record<string, never>; output: { processed: number } }>],
-  },
   editor: lexicalEditor(),
+  plugins: [
+    s3Storage({
+      enabled: r2Configured,
+      bucket: process.env.R2_BUCKET ?? "disabled",
+      collections: {
+        media: {
+          // Generate URLs for the public R2 custom domain, not the private S3 API endpoint.
+          generateFileURL: ({ filename: fileName, prefix }) => {
+            const key = [prefix, fileName]
+              .filter(Boolean)
+              .flatMap((part) => String(part).split("/"))
+              .map(encodeURIComponent)
+              .join("/");
+            return `${r2PublicUrl}/${key}`;
+          },
+        },
+      },
+      // Client-to-R2 uploads bypass Vercel's 4.5 MB serverless request limit.
+      // Restrict the R2 bucket's CORS origins to the production/preview sites.
+      clientUploads: true,
+      config: {
+        region: "auto",
+        endpoint: process.env.R2_ACCOUNT_ID
+          ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+          : "https://invalid.r2.cloudflarestorage.com",
+        credentials: {
+          accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "disabled",
+          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "disabled",
+        },
+      },
+    }),
+  ],
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URI ?? "file:./payload.db" },
     busyTimeout: 5000,
-    afterSchemaInit: [preserveCrmBookkeepingTables],
   }),
-  // Dev uses Payload's schema push, including the two CRM bookkeeping tables
-  // above; without the hook a restart would propose deleting webhook receipts
-  // and privacy tombstones. Production uses additive SQL, never schema push.
+  // Production schema changes use additive SQL, never destructive schema push.
   onInit: async (payload) => {
     if (process.env.NEXT_PHASE === "phase-production-build") return;
     if (process.env.NODE_ENV === "production") {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
     }
-    await upgradeCrmSchema(payload.db as unknown as SQLiteAdapter);
   },
   // No Sharp pipeline: Payload otherwise re-encodes animated GIF/WebP/TIFF
   // even when no resize is configured. Header probes still read dimensions;

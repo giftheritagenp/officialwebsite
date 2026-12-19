@@ -74,8 +74,7 @@ ok("guest checkout collects delivery location and landmark",
   await page.$('input[name="preferredDeliveryLocation"][required]') !== null &&
   await page.$('input[name="nearbyLandmark"]') !== null &&
   await page.$('input[name="phone"][required]') !== null);
-ok("guest checkout does not require marketing consent",
-  await page.$eval('input[name="marketingConsent"]', (input) => !input.checked));
+ok("checkout has no legacy CRM marketing controls", await page.$('input[name="marketingConsent"]') === null);
 
 // price breakdown + payment choice
 const breakdown = await page.evaluate(() => document.body.innerText);
@@ -143,15 +142,22 @@ if (db) {
   const saved = (await db.execute({
     sql: `SELECT phone, city, preferred_delivery_location, address, nearby_landmark,
       delivery_instructions, payment_proof_id, payment_method, status, payment_verified,
-      marketing_consent, subtotal, shipping, total FROM orders WHERE order_number=?`,
+      subtotal, shipping, total FROM orders WHERE order_number=?`,
     args: [placed.orderNumber],
   })).rows[0];
   ok("guest contact and delivery fields persisted privately", saved?.phone === "9812345678" &&
     saved?.city === "Kathmandu" && saved?.preferred_delivery_location === "Home in Baluwatar" &&
     saved?.address === "Baluwatar, Ward 4, House 12" && saved?.nearby_landmark === "Next to the park" &&
     saved?.delivery_instructions === "Call before arrival");
+  const customer = (await db.execute({
+    sql: "SELECT full_name, email, phone FROM customers WHERE email=?",
+    args: ["sita@example.com"],
+  })).rows[0];
+  ok("placing an order automatically creates a customer-directory entry",
+    customer?.full_name === "Sita Gurung" && customer?.email === "sita@example.com" &&
+    customer?.phone === "9812345678");
   ok("order placed is not verified or marketing-opted-in", saved?.status === "pending" &&
-    saved?.payment_verified === 0 && saved?.marketing_consent === 0 &&
+    saved?.payment_verified === 0 &&
     saved?.payment_method === selectedMethod &&
     (selectedMethod === "online" ? Number(saved?.payment_proof_id) > 0 : saved?.payment_proof_id == null));
   if (selectedMethod === "online" && saved?.payment_proof_id) {
@@ -222,12 +228,12 @@ if (process.env.QA_CHECKOUT_FIXTURES === "1") {
       result.shipping === shipping && result.total === total,
       `${result.subtotal} + ${result.shipping} = ${result.total}`);
     const saved = (await db.execute({
-      sql: "SELECT subtotal, shipping, total, payment_method, status, payment_verified, marketing_consent FROM orders WHERE order_number=?",
+      sql: "SELECT subtotal, shipping, total, payment_method, status, payment_verified FROM orders WHERE order_number=?",
       args: [result.orderNumber ?? ""],
     })).rows[0];
-    ok(`Rs ${price} guest COD order is saved, unpaid and no opt-in`, saved?.subtotal === price &&
+    ok(`Rs ${price} guest COD order is saved and unpaid`, saved?.subtotal === price &&
       saved?.shipping === shipping && saved?.total === total && saved?.payment_method === "cod" &&
-      saved?.status === "pending" && saved?.payment_verified === 0 && saved?.marketing_consent === 0);
+      saved?.status === "pending" && saved?.payment_verified === 0);
   }
 }
 
