@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { richContentEditor } from "@/fields/blog-editor/editor";
 import { seoFields } from "@/fields/seo";
+import { createSlugChangeRedirect } from "@/lib/redirects/slug-change";
 import { revalidateStorefront } from "@/lib/revalidate";
 
 /**
@@ -163,7 +164,19 @@ export const Products: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [() => revalidateStorefront()],
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        await createSlugChangeRedirect({
+          payload: req.payload,
+          previousSlug: previousDoc?.meta?.slug,
+          nextSlug: doc.meta?.slug,
+          prefix: "/shop",
+          category: "product",
+        });
+        return doc;
+      },
+      () => revalidateStorefront(),
+    ],
     afterDelete: [() => revalidateStorefront()],
   },
 };

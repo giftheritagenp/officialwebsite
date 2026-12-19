@@ -22,6 +22,7 @@ const beforeCRM: Entry[] = [
 ];
 const afterCRM: Entry[] = [
   { label: "Blog", slug: "blog-posts", type: "collection" },
+  { label: "Redirection", slug: "redirects", type: "collection" },
   { label: "Announcements", slug: "announcements", type: "collection" },
   { label: "Code Snippets", slug: "code-snippets", type: "global" },
   { label: "Users", slug: "users", type: "collection" },
