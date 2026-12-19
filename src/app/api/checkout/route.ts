@@ -8,8 +8,6 @@ import { validateCheckoutCustomer } from "@/lib/checkout/customer-details";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { resolveDiscount } from "@/lib/discounts";
 import { deliveryDates } from "@/lib/delivery-estimate";
-import { CONSENT_VERSION } from "@/lib/crm/consent";
-import { completeSavedCart } from "@/lib/crm/saved-cart";
 
 type IncomingItem = { slug: string; size?: string; qty: number };
 type PaymentMethod = "online" | "cod";
@@ -29,8 +27,6 @@ type OrderBody = {
   items?: IncomingItem[];
   discountCode?: string;
   paymentMethod?: PaymentMethod;
-  marketingConsent?: boolean;
-  savedCartToken?: string;
 };
 
 /** The form posts multipart when a receipt is attached and JSON otherwise. */
@@ -75,8 +71,7 @@ export async function POST(request: Request) {
   if (!body || !Array.isArray(body.items) || body.items.length === 0) {
     return NextResponse.json({ ok: false, message: "Your bag is empty." }, { status: 400 });
   }
-  // Loops' repeatable transactional-email items block supports at most 100
-  // lines. Keep the order and its itemized confirmation in sync.
+  // Bound line items to a reasonable checkout payload size.
   if (body.items.length > 100) {
     return NextResponse.json({ ok: false, message: "Your bag has too many different items." }, { status: 400 });
   }
@@ -175,10 +170,6 @@ export async function POST(request: Request) {
       data: {
         customerName: name,
         customerEmail: email,
-        marketingConsent: body.marketingConsent === true,
-        ...(body.marketingConsent === true ? {
-          consentCapturedAt: new Date().toISOString(), consentVersion: CONSENT_VERSION,
-        } : {}),
         phone, city, preferredDeliveryLocation, address, nearbyLandmark, deliveryInstructions,
         items: lines.map((line) => ({
           title: line.title,
@@ -197,14 +188,6 @@ export async function POST(request: Request) {
         status: "pending",
       },
     });
-
-    // Never make the customer's successful checkout depend on a CRM/cart call.
-    // The worker additionally suppresses reminders for matching emails after a
-    // purchase, including when this token was lost or checkout uses another tab.
-    if (body.savedCartToken) {
-      try { await completeSavedCart(payload, body.savedCartToken, email); }
-      catch { console.error("[crm] Could not complete saved bag; worker will check the new order."); }
-    }
 
     // keep the redemption count honest for usage limits
     if (discount.ok) {

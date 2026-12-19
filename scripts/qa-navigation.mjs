@@ -1,24 +1,9 @@
 #!/usr/bin/env node
-/** Browser smoke test for the authenticated CRM sidebar and the storefront
- * bottom navigation. Use only a disposable DB and a test admin account.
- * No orders are placed and no CRM provider is contacted. */
+/** Browser smoke test for the customer-directory sidebar and storefront navigation. */
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
-
-const axeSource = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const auditCrm = async (page) => {
-  await page.evaluate(axeSource);
-  return page.evaluate(async () => {
-    const report = await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] },
-    });
-    return report.violations.map((violation) => violation.id);
-  });
-};
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3228").replace(/\/$/, "");
 const { QA_ADMIN_EMAIL, QA_ADMIN_PASSWORD } = process.env;
@@ -43,10 +28,6 @@ try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.setViewport({ width: 1440, height: 900 });
 
-  await page.goto(`${base}/admin/crm`, { waitUntil: "networkidle2" });
-  check("anonymous CRM view redirects to login", new URL(page.url()).pathname === "/admin/login");
-  check("anonymous view never renders readiness", await page.$("#readiness-heading") === null);
-
   const login = await fetch(`${base}/api/users/login`, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ email: QA_ADMIN_EMAIL, password: QA_ADMIN_PASSWORD }),
@@ -68,7 +49,7 @@ try {
       (node) => node.matches(".nav__link, .ghn-nav-crm"));
     return {
       crmCount: sidebar?.querySelectorAll(".ghn-nav-crm").length,
-      defaultRows: ["customers", "saved-carts", "crm-events"].filter((slug) =>
+      defaultRows: ["saved-carts", "crm-events"].filter((slug) =>
         sidebar?.querySelector(`#nav-${slug}`)),
       nativeGroups: sidebar?.querySelectorAll(".nav-group").length,
       visible: crm && getComputedStyle(crm).display !== "none",
@@ -121,33 +102,12 @@ try {
   check("CRM disclosure closes with Space", !await page.$eval(".ghn-nav-crm", (node) => node.open));
   await page.keyboard.press("Enter");
   check("CRM disclosure reopens with Enter", await page.$eval(".ghn-nav-crm", (node) => node.open));
-  await page.click('.ghn-nav-crm__link[href="/admin/crm"]');
-  await page.waitForFunction(() => location.pathname === "/admin/crm");
-  check("overview uses authenticated Payload admin shell and reports local readiness",
-    await page.$(".template-default .nav__wrap") !== null &&
-    await page.$("main #readiness-heading") !== null &&
+  check("CRM submenu contains only Customers List",
+    (await page.$$eval(".ghn-nav-crm__link", (links) => links.map((link) => link.textContent.trim()))).join("|") === "Customers List");
+  await page.click('.ghn-nav-crm__link[href="/admin/collections/customers"]');
+  await page.waitForFunction(() => location.pathname === "/admin/collections/customers");
+  check("Customers List opens from the CRM submenu", await page.$(".collection-list") !== null &&
     await page.$(".ghn-nav-crm[open]") !== null);
-  check("private CRM view is named and excluded from search indexing",
-    await page.$eval('meta[name="robots"]', (meta) => meta.content.includes("noindex")) &&
-    await page.title() === "CRM — Gift Heritage Nepal");
-  check("desktop CRM view passes axe accessibility rules", (await auditCrm(page)).length === 0);
-  check("admin has queue controls; no secret field is rendered",
-    await page.$("xpath/.//button[contains(., 'Preview missing events')]") !== null &&
-    (await page.$$eval(".ghn-nav-crm__link", (links) => links.map((link) => link.textContent.trim())))
-      .includes("Queue recovery") &&
-    await page.$('input[name="TWENTY_API_KEY"]') === null);
-
-  for (const [label, segment] of [["Acquisition funnel", "acquisition"], ["Retention funnel", "retention"]]) {
-    await page.goto(`${base}/admin/collections/customers?where[journeySegment][equals]=${segment}`, { waitUntil: "networkidle2" });
-    const active = await page.$eval('.ghn-nav-crm__link[aria-current="page"]', (link) => link.textContent.trim());
-    check(`${label} filter stays in CRM submenu`, active === label &&
-      await page.$("#nav-customers") === null && await page.$(".ghn-nav-crm[open]") !== null);
-  }
-  for (const path of ["saved-carts", "crm-events"]) {
-    const response = await page.goto(`${base}/admin/collections/${path}`, { waitUntil: "networkidle2" });
-    check(`backend ${path} list route available`, response.status() === 200 &&
-      await page.$(".ghn-nav-crm[open]") !== null && await page.$(`#nav-${path}`) === null);
-  }
 
   // Payload normally closes its rail through 1440px. The existing desktop
   // admin theme pins that rail from 1025px; verify the Nav context agrees at
@@ -192,15 +152,12 @@ try {
     });
     check(`${width}px: hamburger exposes clickable CRM without horizontal scroll`,
       state.open && state.x === 0 && state.width <= width + 1);
-    await page.click('.ghn-nav-crm__link[href="/admin/crm"]');
-    await page.waitForFunction(() => location.pathname === "/admin/crm");
-    check(`${width}px: CRM submenu opens the backend view`, await page.$("#readiness-heading") !== null &&
-      await page.$('nav[aria-label="Mobile quick navigation"]') === null);
+    await page.click('.ghn-nav-crm__link[href="/admin/collections/customers"]');
+    await page.waitForFunction(() => location.pathname === "/admin/collections/customers");
+    check(`${width}px: Customers List opens from CRM submenu`, await page.$(".collection-list") !== null);
     if (width === 375) {
       await page.click(".app-header__mobile-nav-toggler");
       await pause(400);
-      check("phone CRM view with drawer open passes axe accessibility rules",
-        (await auditCrm(page)).length === 0);
       // The thirteenth row is below the expanded CRM on a phone; scroll the
       // drawer itself as a person would, rather than asking Puppeteer to move
       // the entire admin document behind the drawer.

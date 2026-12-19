@@ -91,18 +91,14 @@ try {
 
   await page.click('nav[aria-label="Backend tour sections"] a[href="/admin-preview?screen=crm"]');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.click('nav[aria-label="Backend tour sections"] a[href="/admin-preview?screen=crm-privacy"]');
-  check("sticky CRM sidebar brings a selected screenshot back into view",
-    new URL(page.url()).searchParams.get("screen") === "crm-privacy" &&
-    await page.$('figure img[src="/admin-preview/33-crm-privacy.png"]') !== null &&
-    await page.$eval('section[aria-labelledby="section-title"]', (el) => {
-      const top = el.getBoundingClientRect().top;
-      return top >= 0 && top <= 30;
-    }));
+  await page.click('nav[aria-label="Backend tour sections"] a[href="/admin-preview?screen=crm-mobile"]');
+  check("CRM tour documents the Customers List submenu",
+    new URL(page.url()).searchParams.get("screen") === "crm-mobile" &&
+    await page.$('figure img[src="/admin-preview/15-customers-list-mobile-menu.png"]') !== null);
   const tabScroll = await page.evaluate(() => window.scrollY);
-  await page.click('nav[aria-label="Views in CRM"] a[href="/admin-preview?screen=crm-acquisition"]');
-  check("switching nearby screenshots does not jump above the view tabs",
-    new URL(page.url()).searchParams.get("screen") === "crm-acquisition" &&
+  await page.click('nav[aria-label="Views in CRM"] a[href="/admin-preview?screen=crm-customers"]');
+  check("switching CRM views stays on Customers List",
+    new URL(page.url()).searchParams.get("screen") === "crm-customers" &&
     Math.abs((await page.evaluate(() => window.scrollY)) - tabScroll) < 10);
   await page.click('nav[aria-label="Backend tour sections"] details > summary');
   await page.click('nav[aria-label="Backend tour sections"] a[href="/admin-preview?screen=store-settings"]');

@@ -340,19 +340,19 @@ export const legalPages: Record<string, LegalPage> = {
   privacy: {
     title: "Privacy policy",
     updated: "18 December 2026",
-    intro: `At ${brand.name}, we use your details for orders and support. Marketing email is optional and requires your affirmative choice.`,
+    intro: `At ${brand.name}, we use your details to process orders, arrange delivery and provide support.`,
     sections: [
       {
         title: "What we collect",
-        text: "At checkout we collect your name, email, phone number, city or district, preferred delivery location and full delivery address, plus a nearby landmark and delivery instructions if supplied. We also store your order details, payment choice and optional marketing-email choice. Bank-transfer orders include the receipt you upload. Your bag normally stays in your browser. Only if you opt in and click Save this bag do we store its items and your email on our server for recovery; no payment or address details are stored with that saved bag. If you write to us, we receive the name, email, subject and message you provide.",
+        text: "At checkout we collect your name, email address, phone number, city or district, preferred delivery location and full delivery address, plus a nearby landmark and delivery instructions if supplied. We store your order details and payment choice. Bank-transfer orders include the receipt you upload. When you place an order, we also save your name, email address and phone number in our staff-only customer list to help manage customer service. If you write to us, we receive the name, email, subject and message you provide.",
       },
       {
         title: "How we use it",
-        text: "We use these details to process orders, check transfers, arrange delivery and respond to enquiries. We share delivery information with couriers when needed. If enabled, our separate Twenty CRM receives customer and order summaries for support and reporting; the storefront remains the source of truth. If you opt in, our email service Loops may send you marketing email and, if you save a bag and leave it, one reminder after 24 hours. Loops may also send a transactional order summary with item prices and estimated delivery dates without marketing enrollment. We do not send SMS. FormSubmit handles contact messages and may retain them for up to 30 days. We do not sell your information or use enquiries for marketing.",
+        text: "We use these details to process orders, check transfers, arrange delivery, maintain the staff-only customer list and respond to enquiries. We share delivery information with couriers when needed. FormSubmit handles contact messages and may retain them for up to 30 days. We do not sell your information or use enquiries for marketing.",
       },
       {
         title: "Keeping your details",
-        text: "We keep order and support details only as long as needed to provide service, resolve issues and meet record-keeping obligations. Payment receipts are stored privately. Saved bags expire after 14 days, and you can remove one or withdraw its reminder consent at checkout. You can clear your local bag in your browser. Unsubscribe from marketing in any marketing email, or contact us to request access, correction, export or deletion, subject to legal retention obligations.",
+        text: "We keep order and customer contact details only as long as needed to provide service, resolve issues and meet record-keeping obligations. Payment receipts are stored privately. You can clear your local bag in your browser. Contact us to request access, correction or deletion, subject to legal retention obligations.",
       },
     ],
     contactPrompt: "To request access, correction or deletion of your information, email",

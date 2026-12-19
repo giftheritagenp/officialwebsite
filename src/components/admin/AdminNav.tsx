@@ -75,8 +75,7 @@ export function AdminNav() {
   const after = afterCRM.filter(canRead);
   const more = otherTools.filter(canRead);
   const inMore = more.some((entry) => inEntry(pathname, entry));
-  const crmVisible = ["customers", "saved-carts", "crm-events"].every((slug) =>
-    canRead({ slug, label: "", type: "collection" }));
+  const crmVisible = canRead({ slug: "customers", label: "Customers List", type: "collection" });
 
   return (
     <aside className={["nav", navOpen && "nav--nav-open", shouldAnimate && "nav--nav-animate", hydrated && "nav--nav-hydrated"].filter(Boolean).join(" ")}

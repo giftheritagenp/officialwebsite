@@ -1,7 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { normalizedEmail } from "@/lib/crm/consent";
-import { enqueueOrder } from "@/lib/crm/outbox";
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 /** Orders placed from the storefront checkout. */
 export const Orders: CollectionConfig = {
@@ -36,14 +35,8 @@ export const Orders: CollectionConfig = {
         { name: "customerEmail", type: "email", required: true, index: true, label: "Email" },
       ],
     },
-    // Guest checkout has no account login. The optional relationship is filled
-    // by the background identity reconciliation; the order itself stays saved
-    // even when the CRM worker or a remote provider is unavailable.
+    // A local customer profile is linked automatically after order creation.
     { name: "customer", type: "relationship", relationTo: "customers", admin: { position: "sidebar" } },
-    { name: "marketingConsent", type: "checkbox", defaultValue: false, admin: { position: "sidebar", readOnly: true } },
-    { name: "consentCapturedAt", type: "date", admin: { position: "sidebar", readOnly: true } },
-    { name: "consentVersion", type: "text", admin: { position: "sidebar", readOnly: true } },
-    { name: "personalDataErased", type: "checkbox", defaultValue: false, admin: { position: "sidebar", readOnly: true } },
     {
       type: "row",
       fields: [
@@ -130,14 +123,31 @@ export const Orders: CollectionConfig = {
         // Guest checkout already does this; apply the same identity key to
         // staff/imported order edits before the automatic funnel reconciliation.
         if (data && typeof data.customerEmail === "string") {
-          data.customerEmail = normalizedEmail(data.customerEmail);
+          data.customerEmail = normalizeEmail(data.customerEmail);
         }
         return data;
       },
     ],
-    afterChange: [async ({ doc, operation, req }) => {
-      if (req.context?.skipCrmHooks || doc.personalDataErased) return doc;
-      await enqueueOrder(req.payload, doc, operation === "create", req);
+    afterChange: [async ({ doc, req }) => {
+      const email = normalizeEmail(doc.customerEmail ?? "");
+      if (!email || !doc.customerName) return doc;
+      const existing = await req.payload.find({
+        collection: "customers",
+        where: { email: { equals: email } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      });
+      const contact = { fullName: doc.customerName, email, phone: doc.phone ?? "" };
+      const customer = existing.docs[0]
+        ? await req.payload.update({ collection: "customers", id: existing.docs[0].id, data: contact, overrideAccess: true })
+        : await req.payload.create({ collection: "customers", data: contact, overrideAccess: true });
+      const linkedCustomerId = typeof doc.customer === "object" && doc.customer
+        ? doc.customer.id
+        : doc.customer;
+      if (String(linkedCustomerId ?? "") !== String(customer.id)) {
+        await req.payload.update({ collection: "orders", id: doc.id, data: { customer: customer.id }, overrideAccess: true });
+      }
       return doc;
     }],
   },
