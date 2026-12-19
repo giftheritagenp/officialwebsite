@@ -280,12 +280,10 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Shop",
     links: [
-      { label: "All products", href: "/shop" },
+      { label: "All Products", href: "/shop" },
       { label: "Collection", href: "/collection" },
       { label: "Occasions", href: "/occasions" },
-      { label: "New arrivals", href: "/shop?filter=new" },
-      { label: "Gift edit", href: "/shop?filter=gift" },
-      { label: "Thoughtful gifting", href: "/#gifting" },
+      { label: "New Arrivals", href: "/shop?filter=new" },
     ],
   },
   {
@@ -300,16 +298,16 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Help & FAQ", href: "/help" },
       { label: "Contact", href: "/contact" },
-      { label: "Shipping & returns", href: "/help#shipping" },
+      { label: "Shipping & Returns", href: "/help#shipping" },
     ],
   },
   {
     title: "Follow",
     links: [
       { label: "Instagram", href: brand.instagramUrl, external: true },
-      { label: "TikTok", href: "https://tiktok.com", external: true },
-      { label: "YouTube", href: "https://youtube.com", external: true },
-      { label: "Pinterest", href: "https://pinterest.com", external: true },
+      { label: "Facebook", href: "https://www.facebook.com/giftheritagenp/", external: true },
+      { label: "Tiktok", href: "https://www.tiktok.com/@giftheritagenepal", external: true },
+      { label: "Whatsapp", href: "https://wa.me/+977976-9686192", external: true },
     ],
   },
   {
