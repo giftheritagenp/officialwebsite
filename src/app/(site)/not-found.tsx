@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
-import { brand } from "@/data/home";
 import styles from "./inner.module.css";
 
 export default function NotFound() {
   return (
     <div className={styles.page}>
-      {/* React 19 hoists these into <head>; not-found.tsx cannot export metadata */}
-      {/* one string child: React renders a title with mixed children empty */}
-      <title>{`Page not found — ${brand.name}`}</title>
-      <meta name="robots" content="noindex" />
+      {/* Next inserts a single noindex tag for 404 responses. This component
+          cannot export metadata; the layout keeps its fallback neutral. */}
       <PageHead
         label="( Error 404 )"
         title="Nothing here"

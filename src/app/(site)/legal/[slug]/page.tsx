@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { PageHead } from "@/components/layout/PageHead";
 import { legalPages } from "@/data/site";
 import { brand } from "@/data/home";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
 
 export function generateStaticParams() {
@@ -17,8 +19,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const page = legalPages[slug];
   return page
-    ? { title: `${page.title} — ${brand.name}`, description: page.intro }
-    : { title: `Not found — ${brand.name}` };
+    ? pageMetadata({ path: `/legal/${slug}`, title: `${page.title} — ${brand.name}`, description: page.intro })
+    : { title: `Not found — ${brand.name}`, robots: { index: false } };
 }
 
 export default async function LegalPage({
@@ -32,6 +34,7 @@ export default async function LegalPage({
 
   return (
     <div className={styles.page}>
+      <JsonLd graph={pageGraph({ path: `/legal/${slug}`, name: page.title, description: page.intro })} />
       <PageHead label={`( Updated ${page.updated} )`} title={page.title} />
       <div className={styles.articleBody}>
         <div className={styles.prose}>

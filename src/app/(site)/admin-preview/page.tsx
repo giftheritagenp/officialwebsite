@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo-metadata";
 
 import styles from "./admin-preview.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  seo: { noIndex: true, noFollow: true }, path: "/admin-preview",
   title: "Inside the admin — Gift Heritage Nepal",
   description: "A walkthrough of the Payload CMS admin: dashboard, products, orders and code snippets.",
-  robots: { index: false, follow: false },
-};
+});
 
 const SHOTS = [
   {

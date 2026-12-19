@@ -3,23 +3,27 @@ import Link from "next/link";
 
 import { PageHead } from "@/components/layout/PageHead";
 import { brand } from "@/data/home";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { JsonLd, pageGraph } from "@/lib/structured-data";
 import inner from "../inner.module.css";
 import styles from "./contact.module.css";
 
-export const metadata: Metadata = {
-  title: `Contact — ${brand.name}`,
+const lead = "A question about a gift, your order or something we can make together? Write to the Bhaktapur studio.";
+export const metadata: Metadata = pageMetadata({
+  path: "/contact", title: `Contact — ${brand.name}`,
   description: `Get in touch with the ${brand.name} studio about orders, gifting or anything else on your mind.`,
-};
+});
 
 /** Native HTML POST keeps the form working even without JavaScript. FormSubmit
  * requires the recipient to confirm its first activation email before delivery. */
 export default function ContactPage() {
   return (
     <div className={inner.page}>
+      <JsonLd graph={pageGraph({ path: "/contact", kind: "ContactPage", name: "Say hello", description: lead })} />
       <PageHead
         label="( Reach the studio )"
         title="Say hello"
-        lead="A question about a gift, your order or something we can make together? Write to the Bhaktapur studio."
+        lead={lead}
       />
 
       <div className={styles.layout}>

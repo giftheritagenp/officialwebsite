@@ -63,6 +63,10 @@ const head = async (path) => {
 };
 const meta = (header, attribute, value, content) =>
   header.includes(`<meta ${attribute}="${value}" content="${content}"`);
+const schema = (body, type) => {
+  const match = body.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  return match ? JSON.parse(match[1])["@graph"].find((node) => node["@type"] === type) : undefined;
+};
 
 async function checkForm(page, label, path, shouldHaveSeo) {
   await page.goto(`${BASE}${path}`, { waitUntil: "networkidle2", timeout: 60000 });
@@ -178,10 +182,31 @@ try {
     check(`${target.name} social overrides`,
       meta(header, "property", "og:title", fixture.socialTitle) &&
       meta(header, "name", "twitter:description", fixture.socialDescription));
+    const entity = schema(rendered.body, target.type === "product" ? "Product"
+      : target.type === "post" ? "BlogPosting" : "CollectionPage");
+    check(`${target.name} emits its real page type despite noindex/external canonical`,
+      Boolean(entity) && entity.url === `${SITE_URL}${target.path}`);
+    if (target.type === "post") {
+      check("journal structured publication date agrees with OG article date",
+        entity.datePublished && meta(header, "property", "article:published_time", entity.datePublished));
+    }
     check(`${target.name} Excerpt is visible on page`, rendered.body.includes(`>${fixture.excerpt}</p>`));
     const sitemap = (await html("/sitemap.xml")).body;
     check(`${target.name} noindex/external canonical excluded from sitemap`,
       !sitemap.includes(`${SITE_URL}${target.path}</loc>`));
+  }
+
+  for (const { category, path } of [
+    { category: collectionCategory, path: `/collection?category=${encodeURIComponent(collectionCategory.slug)}` },
+    { category: occasionCategory, path: `/occasions?occasion=${encodeURIComponent(occasionCategory.slug)}` },
+  ]) {
+    const selected = await html(path);
+    check(`${path} renders a CMS-defined category, not the flat Shop listing`,
+      selected.status === 200 && schema(selected.body, "CollectionPage")?.name === category.title &&
+      !selected.body.split("</head>")[0].includes(`<link rel="canonical" href="${SITE_URL}${path}"`));
+    check(`${path} shares the selected view without reusing an unrelated parent photo`,
+      meta(selected.body.split("</head>")[0], "property", "og:url", `${SITE_URL}${path}`) &&
+      meta(selected.body.split("</head>")[0], "property", "og:image", `${SITE_URL}/images/og-default.png`));
   }
 
   // Blank optional inputs must recover sensible, URL-specific defaults rather
@@ -232,6 +257,25 @@ try {
     newProduct.body.includes(`>New product excerpt ${suffix}</p>`) &&
     newProduct.body.includes(`${SITE_URL}${image.url}`));
   check("new CMS-only product appears in the sitemap", (await html("/sitemap.xml")).body.includes(`/shop/${productSlug}</loc>`));
+  const productSchema = schema(newProduct.body, "Product");
+  check("new CMS-only product has its real SKU and NPR Offer price, not its social title",
+    productSchema?.name === createdProduct.doc.title && productSchema.sku === createdProduct.doc.sku &&
+    productSchema.offers?.price === 1234 && productSchema.offers?.priceCurrency === "NPR" &&
+    !productSchema.offers?.availability);
+  check("featured social image does not become a fabricated product photo",
+    !productSchema.image && meta(newProduct.body.split("</head>")[0], "property", "og:image", `${SITE_URL}${image.url}`));
+
+  // Prove JSON-LD is safe even when an editor supplies an HTML-looking title.
+  const unsafeTitle = `QA </script><script>alert(1)</script> ${suffix}`;
+  await api("PATCH", `products/${testProductId}`, { title: unsafeTitle });
+  const escaped = (await html(`/shop/${productSlug}`)).body;
+  check("CMS product name is JSON-LD escaped, never an executable script tag",
+    schema(escaped, "Product")?.name === unsafeTitle &&
+    escaped.includes("\\u003c/script>") && !escaped.includes("</script><script>alert(1)</script>"));
+  await api("PATCH", `products/${testProductId}`, { pricing: { price: 0 } });
+  const zeroPrice = (await html(`/shop/${productSlug}`)).body;
+  check("a zero-priced CMS item has no invalid merchant Offer",
+    zeroPrice.includes("Rs 0") && !schema(zeroPrice, "Product")?.offers);
 
   // Newly authored posts also get a real route, card and social metadata.
   const slug = `seo-qa-${suffix}`;
@@ -253,12 +297,29 @@ try {
   const newPage = await html(`/journal/${slug}`);
   check("new blog-post record has a public article page and body",
     newPage.status === 200 && newPage.body.includes(`Body of ${slug}`) && newPage.body.includes(`New post SEO ${suffix}`));
+  const postSchema = schema(newPage.body, "BlogPosting");
+  check("new CMS article marks its visible headline, published date and featured hero",
+    postSchema?.headline === createdPost.doc.title && postSchema.datePublished &&
+    postSchema.image?.[0] === `${SITE_URL}${image.url}` &&
+    meta(newPage.body.split("</head>")[0], "property", "og:type", "article") &&
+    meta(newPage.body.split("</head>")[0], "property", "article:published_time", postSchema.datePublished));
   check("new blog-post record appears in journal cards", (await html("/journal")).body.includes(`/journal/${slug}`));
   check("new blog-post record appears in the homepage's editorial cards", (await html("/")).body.includes(`/journal/${slug}`));
   check("new blog-post record appears in the sitemap", (await html("/sitemap.xml")).body.includes(`/journal/${slug}</loc>`));
+  await api("PATCH", `blog-posts/${testPostId}`, {
+    body: null, meta: { ...createdPost.doc.meta, excerpt: null, metaDescription: null },
+  });
+  const summaryFallback = (await html(`/journal/${slug}`)).body;
+  const summary = `Read ${createdPost.doc.title} in the Gift Heritage Nepal journal.`;
+  check("an otherwise empty CMS article has a visible and social/schema summary",
+    summaryFallback.includes(summary) &&
+    meta(summaryFallback.split("</head>")[0], "property", "og:description", summary) &&
+    schema(summaryFallback, "BlogPosting")?.description === summary);
   await api("PATCH", `blog-posts/${testPostId}`, { status: "draft" });
-  check("unpublishing a CMS-only post removes its route and sitemap entry",
-    (await html(`/journal/${slug}`)).status === 404 && !(await html("/sitemap.xml")).body.includes(`/journal/${slug}</loc>`));
+  const unpublished = await html(`/journal/${slug}`);
+  check("unpublishing a CMS-only post removes its route, schema and sitemap entry",
+    unpublished.status === 404 && !schema(unpublished.body, "BlogPosting") &&
+    !(await html("/sitemap.xml")).body.includes(`/journal/${slug}</loc>`));
 
   console.log(`\n${passed} SEO dashboard, save, storefront and sitemap checks passed.`);
 } finally {

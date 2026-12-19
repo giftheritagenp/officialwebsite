@@ -14,7 +14,9 @@ const geistMono = GeistMono;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
+    // Every real page provides its own title. The layout only has a neutral
+    // fallback so an unknown 404 does not inherit the homepage's headline.
+    default: "Gift Heritage Nepal",
     template: "%s",
   },
   description:
@@ -29,22 +31,11 @@ export const metadata: Metadata = {
     "apparel",
     "Gift Heritage Nepal",
   ],
-  openGraph: {
-    type: "website",
-    siteName: "Gift Heritage Nepal",
-    url: SITE_URL,
-    title: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
-    description:
-      "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped in Bhaktapur.",
-    locale: "en_GB",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Gift Heritage Nepal — Thoughtful gifts from Bhaktapur",
-    description:
-      "Hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel. Gift-wrapped in Bhaktapur.",
-  },
-  robots: { index: true, follow: true },
+  // Do not set a homepage URL/title/description here: nested metadata does
+  // not inherit field-by-field, and 404 responses must not share as the home.
+  // pageMetadata supplies complete social tags and robots on every 200 route.
+  openGraph: { type: "website", siteName: "Gift Heritage Nepal", locale: "en_GB" },
+  twitter: { card: "summary_large_image" },
 };
 
 /**

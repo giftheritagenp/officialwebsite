@@ -6,6 +6,8 @@ import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
 import { collectionPages } from "@/data/collection-pages";
 import { brand } from "@/data/home";
 import { allProducts, productCategorySlug } from "@/data/site";
+import { pageMetadata } from "@/lib/seo-metadata";
+import { itemList, JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../collections.module.css";
 
 /** Only the three finished editorial collections use this template. Lights
@@ -23,13 +25,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const collection = collectionPages.find((item) => item.slug === slug);
-  if (!collection) return { title: `Not found — ${brand.name}` };
+  if (!collection) return { title: `Not found — ${brand.name}`, robots: { index: false } };
 
-  return {
+  return pageMetadata({
+    path: `/collections/${collection.slug}`,
     title: `${collection.title} — ${brand.name}`,
     description: collection.description,
-    alternates: { canonical: `/collections/${collection.slug}` },
-  };
+    // Illustrative concepts do not depict a confirmed item. Use the branded
+    // share artwork until a representative actual category photo exists.
+    image: collection.conceptImage ? null : collection.image,
+  });
 }
 
 export default async function CollectionCategoryPage({
@@ -45,8 +50,14 @@ export default async function CollectionCategoryPage({
     (product) => productCategorySlug(product) === collection.categorySlug
   );
 
+  const path = `/collections/${collection.slug}`;
   return (
     <>
+      <JsonLd graph={pageGraph({
+        path, name: collection.title, description: collection.introduction,
+        kind: "CollectionPage", parents: [{ name: "Collection", path: "/collection" }],
+        mainEntity: itemList(path, products.map((product) => ({ name: product.name, path: `/shop/${product.slug}` }))),
+      })} />
       <Hero
         content={collection.hero}
         image={collection.image}

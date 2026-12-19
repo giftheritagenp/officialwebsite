@@ -199,8 +199,10 @@ Description. A blank Canonical URL uses `NEXT_PUBLIC_SITE_URL` plus the page
 path; category/occasion query filters canonicalise to their **parent** pages.
 A manual canonical must be an absolute http(s) URL without query/fragment.
 The selected Media **image** supplies the share preview with its Media alt
-text; leave it blank for a product's photo, a journal image or the branded
-fallback image. Video uploads are not used as SEO images.
+text; leave it blank for a confirmed product photo, a journal image or the
+branded fallback image. Concept/pending product imagery uses the branded
+fallback rather than presenting an illustration as a real product photo.
+Video uploads are not used as SEO images.
 
 The Excerpt is also visible: on journal detail/cards/homepage cards, at the top
 of the parent directory (unless a category is selected), and on product pages
@@ -248,6 +250,62 @@ BASE_URL=http://localhost:3000 npm run qa:seo
 The SEO QA uses a temporary test admin and temporarily edits content; it only
 runs against localhost and restores/deletes all its fixtures afterwards. Do
 not run it against a live shop.
+
+## Social previews and structured data
+
+Every public **storefront** route has its own Open Graph URL, title, description,
+type, site name, locale and reachable image, plus matching Twitter tags. This
+includes the noindex Bag, Checkout, admin walkthrough and diagnostics pages;
+none of those URLs shares as the homepage. Filtered Shop/Collection/Occasions
+views use the parent canonical but the selected view's URL in `og:url`, so a
+shared link reopens that filter. Their title/description come from the visible
+selection, with a neutral branded share image rather than an unrelated parent
+photo. Editors' social overrides and uploaded share images still work on
+products, posts and the **unfiltered** parent directories. Set
+`NEXT_PUBLIC_SITE_URL` to the real public origin at build time; preview builds
+otherwise intentionally advertise the production domain.
+
+The server renders JSON-LD from **the same data shown on each page**:
+
+| Route | Schema | Notes |
+|---|---|---|
+| Home | `WebPage`, `WebSite`, `OnlineStore` | Known company name, Bhaktapur address, email, Instagram and the stable `/images/brand-icon.png` logo; no guessed phone or ratings. |
+| Shop, Collection, Occasions, `/collections/[slug]`, Journal | `CollectionPage`, `BreadcrumbList`, and an `ItemList` when items are visible | ItemList links reflect the actual cards or backend-defined group sections, including selected CMS category/occasion filters. Listings do **not** pretend to be individual Product results. |
+| `/shop/[slug]` | `WebPage`, `BreadcrumbList`, `Product` + `Offer` for a valid positive displayed price | The Offer currency is NPR; the name, description, SKU and price are the values on that detail page. Concept/pending imagery is **not** marked as a real product photo. No unverified availability, rating or review is emitted. Google's merchant listings require an actual product image, so concept-only pages are not yet eligible for that feature. |
+| `/journal/[slug]` | `WebPage`, `BreadcrumbList`, `BlogPosting` | The visible title/excerpt, actual article hero and displayed publication date are used. No author is invented while the posts have no public author/byline. |
+| About, Help, Contact, legal pages, Coming Soon teasers | `AboutPage`, `ContactPage` or `WebPage` with appropriate breadcrumbs | A teaser has no product list; Help is not falsely marked up as an FAQ. |
+| Bag, Checkout, diagnostics, admin walkthrough, redirects and 404s | No rich-result JSON-LD | Utility pages retain noindex. 404s remain actual 404 responses with a single noindex tag. |
+
+Generic WebPage/CollectionPage/ItemList schema helps describe the site but
+is **not** a promise of a Google rich result. If a product photo replaces an
+illustrative concept, update the storefront image and its concept flag, then
+recheck both the gallery and structured data. For **CMS-only products**, put
+only confirmed item photos in the Story gallery; leave the gallery empty when
+only a concept is available, so no unverified image is marked up as a product
+photo. An SEO Featured Image is a share preview, not proof of a product photo.
+If stock, author or review information later becomes reliable and visible,
+only then consider marking it up. CMS saves revalidate the storefront; newly
+published posts and CMS-only products receive the same schema automatically,
+while drafts do not. A newly
+published post without an excerpt/body gets a visible, title-based summary
+instead of empty social/schema descriptions; editors should still write a
+specific excerpt.
+
+After a production build, check the **actual HTML**, all sitemap pages,
+representative filtered views, social images, schema URLs, displayed prices,
+and noindex/404 handling without changing any records:
+
+```bash
+BASE_URL=http://localhost:3000 npm run qa:social-schema
+# To also test dashboard saves and newly created CMS records (local only):
+LD_LIBRARY_PATH=/tmp/al2023/lib BASE_URL=http://localhost:3000 npm run qa:seo
+```
+
+The local sweep cannot certify how Google will crawl future CMS edits or
+whether a rich result will appear. After deployment, use Google's Rich Results
+Test on real product/article URLs and monitor Search Console's Merchant listing,
+Article, Breadcrumb and unparsable-structured-data reports. Fix reported
+content/data issues rather than inventing missing properties.
 
 ## Code snippets (head / body / footer)
 
@@ -371,6 +429,8 @@ support email.
 | `npm run qa:contact` | No-JavaScript form validation and intercepted FormSubmit POST (no email sent) |
 | `npm run qa:commerce` | Bag → checkout → discount, saved-order totals and private CMS access |
 | `npm run cms:verify` | head/body/footer snippet placement |
+| `npm run qa:social-schema` | Read-only rendered Open Graph, Twitter and JSON-LD sweep across sitemap, filtered and noindex routes |
+| `npm run qa:seo` | Local-only dashboard save/CMS creation tests; mutates and then restores/deletes temporary fixtures |
 | `npm run qa:admin` | admin screens/admin overflow at 320–2560px |
 | `npm run conformance` | layout conformance (grid, wordmark scale) |
 
