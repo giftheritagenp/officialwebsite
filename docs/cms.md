@@ -112,8 +112,8 @@ use its current admin credentials.
    storefront: it sits between `<head>` and `</head>`. Body code appears as the
    first thing inside `<body>`; footer code inside `<footer>`. `npm run
    cms:verify` proves the placement automatically.
-8. **Media** — uploads are resized to thumbnail/card/wide automatically and
-   served from `/api/media/file/...`.
+8. **Media** — image and video uploads are kept as their original files and
+   served from `/api/media/file/...`; no new resized copies are generated.
 9. **Users** — add a second admin account, or change the seeded password.
 
 ### Sign-in loops? Open the admin in its own tab
@@ -139,8 +139,49 @@ there.
 | **Orders** | Created by the storefront checkout; staff update status. |
 | **Discounts** | Codes validated server-side at checkout. |
 | **Announcements** | Messages for the sliding bar above the header. |
-| **Media** | Images and video, auto-resized to thumbnail/card/wide. |
+| **Media** | Original image and video files, served without resizing or transcoding. |
 | **Users** | Admin accounts. |
+
+### Media quality and future uploads
+
+Upload a photo or video under **Settings → Media**, then select it in a product's
+**Story & media → Photos & video → Uploaded photo or video** field. CMS-only
+product pages show uploaded images and videos in gallery order; existing
+checked-in products retain their established photos and show any uploaded
+videos after those photos. An external `videoUrl` is **not** used for original
+playback: external platforms control their own compression. The admin preview
+uses the original image too (large previews can take longer to load).
+
+Payload keeps original JPEG/PNG/GIF/WebP and video files without Sharp
+re-encoding, auto-cropping or generating new thumbnail/card/wide copies. The
+storefront selects the media record's original `url`, including on cards and
+for the bank QR, and `next/image` runs unoptimized so its browser `src` is the
+original file URL rather than `/_next/image`. Payload serves full files and
+byte ranges for video with `Cache-Control: no-transform`. Existing resized
+copies are not deleted; old size columns may remain in the database but are
+no longer read. No destructive production migration or re-upload of earlier
+originals is needed. New filenames are made safe/unique by Payload; this does
+not change the contents of the file.
+
+Uploads up to **256 MiB per file** are accepted by Payload's REST endpoint;
+larger files are rejected, not compressed. Uploads are streamed to a temporary
+file to avoid holding an entire video in server RAM. The hosting/proxy layer
+must also allow requests this large. For persistent future uploads, deploy
+`public/media` **and** `payload.db` on durable storage and back up both;
+serverless/ephemeral filesystems are not enough. Any CDN or image service must
+honour `no-transform` and avoid transcoding. Checked-in images keep their
+checked-in quality; this setting cannot recover detail already missing from a
+source image. Cards may crop a preview using CSS, while uploaded photos and
+videos on a product detail page show the full frame. Browser scaling, decoding,
+colour management and display hardware mean *on-screen pixels* cannot be
+guaranteed identical; the testable guarantee is that uploaded and delivered
+**file bytes** match exactly.
+
+On a **seeded local** server, run `BASE_URL=http://localhost:3000 npm run
+qa:media`. This uploads throwaway JPEG, PNG, animated GIF and playable video
+fixtures, compares the saved originals with their HTTP responses (including a
+video range), checks frontend media URLs/playback, then removes only its own
+records and files.
 
 ### Storefront browsing
 

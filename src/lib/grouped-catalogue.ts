@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import { categories, type Product } from "@/data/home";
 import { occasions as fallbackOccasions } from "@/data/occasions";
-import { allProducts, formatPrice, getProduct, productCategorySlug, type ProductDetail } from "@/data/site";
+import { allProducts, formatPrice, getProduct, productCategorySlug, type ProductDetail, type ProductMedia } from "@/data/site";
 
 export type GroupKind = "collection" | "occasion";
 export type ProductGroup = {
@@ -18,9 +18,7 @@ export type ProductGroup = {
 type Ref = number | string | { id: number | string; title?: string | null; slug?: string | null } | null;
 type Media = {
   url?: string | null;
-  filename?: string | null;
   mimeType?: string | null;
-  sizes?: { card?: { url?: string | null } | null } | null;
 };
 type CmsProduct = {
   title: string;
@@ -73,13 +71,21 @@ function localMediaUrl(url: string | null | undefined): string | null {
   return url.replace(/^https?:\/\/[^/]+/, "");
 }
 
-function photos(doc: CmsProduct): { card: string; full: string }[] {
-  return (doc.story?.gallery ?? []).flatMap(({ image }) => {
-    if (!image || typeof image !== "object" || image.mimeType?.startsWith("video/")) return [];
-    const full = localMediaUrl(image.url);
-    const card = localMediaUrl(image.sizes?.card?.url) ?? full;
-    return full && card ? [{ card, full }] : [];
+/** Only Payload's original URL is a storefront source. Old records may
+ * still have `sizes`, but those derivatives are deliberately never selected. */
+function uploadedMedia(doc: CmsProduct): ProductMedia[] {
+  return (doc.story?.gallery ?? []).flatMap(({ image }): ProductMedia[] => {
+    if (!image || typeof image !== "object") return [];
+    const src = localMediaUrl(image.url);
+    if (!src || !src.startsWith("/") || src.startsWith("//") || src.includes("\\")) return [];
+    if (image.mimeType?.startsWith("video/")) return [{ type: "video" as const, src }];
+    if (!image.mimeType || image.mimeType.startsWith("image/")) return [{ type: "image" as const, src }];
+    return [];
   });
+}
+
+function photos(doc: CmsProduct): string[] {
+  return uploadedMedia(doc).filter((item) => item.type === "image").map((item) => item.src);
 }
 
 function cmsCard(doc: CmsProduct): Product | null {
@@ -99,8 +105,8 @@ function cmsCard(doc: CmsProduct): Product | null {
     name: doc.title,
     category: refTitle(doc.collections?.[0]) || refTitle(doc.occasion) || "Gift",
     price: formatPrice(Number.isFinite(value) && value >= 0 ? value : 0),
-    img: images[0]?.card ?? PLACEHOLDER,
-    imgHover: images[1]?.card ?? images[0]?.card ?? PLACEHOLDER,
+    img: images[0] ?? PLACEHOLDER,
+    imgHover: images[1] ?? images[0] ?? PLACEHOLDER,
     imagePending: images.length === 0,
     featured: Boolean(doc.featuredBestSeller),
   };
@@ -207,6 +213,7 @@ export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: 
     const product = cmsCard(doc);
     if (!product) return null;
     const images = photos(doc);
+    const media = uploadedMedia(doc);
     const sizes = [...new Set((doc.variants ?? [])
       .map((variant) => variant.name.trim())
       .filter((name) => name && !/^(default|one size)$/i.test(name)))];
@@ -222,12 +229,31 @@ export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: 
       detail: {
         description,
         sizes,
-        gallery: images.length ? images.map((image) => image.full) : [PLACEHOLDER],
+        gallery: images.length ? images : [PLACEHOLDER],
+        media: media.length ? media : [{ type: "image", src: PLACEHOLDER }],
         details,
       },
     };
   } catch (error) {
     console.warn("[cms] product detail fallback:", (error as Error).message);
     return null;
+  }
+});
+
+/** Checked-in products keep their established photos, but editors can attach
+ * an uploaded video to their CMS gallery and have it play on the detail page. */
+export const getUploadedProductVideos = cache(async (slug: string): Promise<ProductMedia[]> => {
+  if (!slug || slug.includes("/")) return [];
+  try {
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection: "products", where: { "meta.slug": { equals: slug } },
+      limit: 1, depth: 1, overrideAccess: false,
+    });
+    const doc = result.docs[0];
+    return isCmsProduct(doc) ? uploadedMedia(doc).filter((item) => item.type === "video") : [];
+  } catch (error) {
+    console.warn("[cms] video fallback:", (error as Error).message);
+    return [];
   }
 });

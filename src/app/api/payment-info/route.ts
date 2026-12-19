@@ -12,11 +12,11 @@ const FALLBACK = {
   note: "Add your order number as the reference, then upload the receipt below. We confirm the transfer before dispatch.",
 };
 
-type QrDoc = { url?: string | null; sizes?: Record<string, { url?: string | null }> } | number | null;
+type QrDoc = { url?: string | null; mimeType?: string | null } | number | null;
 
 function qrUrl(value: QrDoc) {
-  if (!value || typeof value !== "object") return null;
-  return value.sizes?.card?.url ?? value.url ?? null;
+  if (!value || typeof value !== "object" || value.mimeType?.startsWith("video/")) return null;
+  return value.url ?? null;
 }
 
 export async function GET() {

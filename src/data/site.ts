@@ -59,10 +59,15 @@ export function getProduct(slug: string) {
   return allProducts.find((p) => p.slug === currentSlug);
 }
 
+export type ProductMedia = { type: "image" | "video"; src: string };
+
 export type ProductDetail = {
   description: string;
   sizes: string[];
   gallery: string[];
+  // CMS-only products retain the editor's image/video gallery order. The
+  // image-only `gallery` also supplies the product's SEO image and static fallback.
+  media?: ProductMedia[];
   details: { label: string; value: string }[];
 };
 

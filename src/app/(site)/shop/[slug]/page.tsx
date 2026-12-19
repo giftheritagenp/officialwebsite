@@ -7,7 +7,7 @@ import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { allProducts, getProduct, getProductDetail, legacyProducts } from "@/data/site";
 import { brand } from "@/data/home";
-import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
+import { getCmsOnlyProduct, getUploadedProductVideos } from "@/lib/grouped-catalogue";
 import { getProductSeo } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph, productEntity } from "@/lib/structured-data";
@@ -51,6 +51,12 @@ export default async function ProductPage({
   if (!product) notFound();
 
   const detail = staticProduct ? getProductDetail(staticProduct) : cmsItem!.detail;
+  const media = staticProduct
+    ? [
+        ...detail.gallery.map((src) => ({ type: "image" as const, src })),
+        ...(await getUploadedProductVideos(slug)),
+      ]
+    : detail.media ?? detail.gallery.map((src) => ({ type: "image" as const, src }));
   const seo = await getProductSeo(slug);
   const excerpt = seo?.excerpt?.trim();
   const showExcerpt = excerpt && !detail.description.includes(excerpt.replace(/\.$/, ""));
@@ -67,20 +73,33 @@ export default async function ProductPage({
       })} />
       <div className={styles.product}>
         <div className={styles.gallery}>
-          {detail.gallery.map((src, i) => (
-            <div key={src} className={styles.shot}>
-              <Image
-                src={src}
-                alt={product.imagePending
-                  ? `Photo coming soon for ${product.name}`
-                  : product.conceptImage
-                    ? `Illustrative concept for ${product.name}`
-                    : i === 0 ? product.name : `${product.name} — alternate view`}
-                fill
-                sizes="(max-width: 809px) 100vw, 60vw"
-                priority={i === 0}
-              />
-              {product.conceptImage && <span className={styles.imageBadge}>Illustrative concept</span>}
+          {media.map((item, i) => (
+            <div key={`${item.type}-${item.src}-${i}`} className={styles.shot}
+              data-original={item.src.startsWith("/api/media/file/") ? "true" : undefined}>
+              {item.type === "video" ? (
+                <video
+                  className={styles.productVideo}
+                  src={item.src}
+                  aria-label={`${product.name} — product video`}
+                  controls
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <Image
+                  src={item.src}
+                  alt={product.imagePending
+                    ? `Photo coming soon for ${product.name}`
+                    : product.conceptImage
+                      ? `Illustrative concept for ${product.name}`
+                      : i === 0 ? product.name : `${product.name} — alternate view`}
+                  fill
+                  sizes="(max-width: 809px) 100vw, 60vw"
+                  priority={i === 0}
+                />
+              )}
+              {item.type === "image" && product.conceptImage &&
+                <span className={styles.imageBadge}>Illustrative concept</span>}
             </div>
           ))}
         </div>
