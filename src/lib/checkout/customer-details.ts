@@ -1,7 +1,6 @@
-import { normalizedEmail } from "@/lib/crm/consent";
+const normalizedEmail = (email: string) => email.trim().toLowerCase();
 
-/** Delivery data stays on the staff-only Order, not the CRM Person, cart or
- * transactional email. A guest never needs an account to supply these fields. */
+/** A guest never needs an account to provide order and delivery details. */
 export type CheckoutCustomer = {
   name: string;
   email: string;
@@ -11,14 +10,6 @@ export type CheckoutCustomer = {
   address: string;
   nearbyLandmark: string;
   deliveryInstructions: string;
-};
-
-/** Retained financial order data must not retain delivery instructions or
- * landmarks after a confirmed privacy erasure. Kept beside the form's field
- * model so newly added delivery fields are visible to erasure tests. */
-export const erasedCheckoutDelivery: Omit<CheckoutCustomer, "name" | "email"> = {
-  phone: "", city: "", preferredDeliveryLocation: "", address: "",
-  nearbyLandmark: "", deliveryInstructions: "",
 };
 
 export const CHECKOUT_FIELD_LIMITS: Record<keyof CheckoutCustomer, number> = {

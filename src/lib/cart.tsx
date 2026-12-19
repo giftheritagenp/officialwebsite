@@ -3,7 +3,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Product } from "@/data/home";
 import { getProduct } from "@/data/site";
-import { syncRecoveryBag } from "@/lib/crm/cart-client";
 
 export type CartLine = { slug: string; size: string; qty: number; product?: Product };
 
@@ -65,7 +64,6 @@ function commit(next: CartLine[]) {
   lines = next;
   persist();
   notify();
-  syncRecoveryBag(next);
 }
 
 function priceOf(price: string) {

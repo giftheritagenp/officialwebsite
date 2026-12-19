@@ -25,7 +25,7 @@ export type TourSection = {
 
 // Current captures come from an isolated Payload database containing only
 // synthetic @example.invalid contacts and disposable @invalid.test staff.
-// They are static files, not a connection to this visitor's admin or CRM.
+// They are static files, not a connection to this visitor's admin.
 const current = (file: string, alt: string, height = 960, width = 1440): Capture => ({
   src: `/admin-preview/${file}.png`, alt, width, height, kind: "current",
 });
@@ -105,20 +105,12 @@ export const TOUR_SECTIONS: TourSection[] = [
     views: [{ id: "payment-proofs", label: "Proof list", caption: "This safe demo has no receipts; no customer proof files are published in the tour.", capture: current("27-payment-proofs", "Current empty staff-only Payment Proofs collection") }],
   },
   {
-    label: "CRM", group: "primary", adminPath: "/admin/crm",
-    summary: "Customer journey, opt-in recovery and delivery safeguards share one CRM section in the working backend.",
-    points: ["Acquisition and retention segments follow non-cancelled placed orders.", "Saved-bag recovery is opt-in; consent is tracked separately from purchases.", "Providers, retries and privacy operations have explicit server-side safety gates."],
+    label: "CRM", group: "primary", adminPath: "/admin/collections/customers",
+    summary: "The CRM menu is a simple staff-only directory of people who have placed orders.",
+    points: ["A customer record is created automatically when an order is placed.", "The list contains the buyer’s name, email address and phone number.", "Customer contact details are available only to signed-in staff."],
     views: [
-      { id: "crm", label: "Overview", caption: "Funnel counts, queue status and readiness come from a synthetic local database. No Twenty or Loops provider was contacted.", capture: current("10-crm-overview", "Current CRM overview with synthetic funnel counts and Not ready for live CRM status") },
-      { id: "crm-acquisition", label: "Acquisition funnel", caption: "Filtered Customers list with one synthetic example.invalid buyer with one non-cancelled placed order. No marketing opt-in is implied.", capture: current("11-crm-acquisition", "Current Acquisition funnel filter with one reserved-domain demo contact") },
-      { id: "crm-retention", label: "Retention funnel", caption: "The synthetic customer here has three non-cancelled placed orders. Marketing consent is independent of this segment.", capture: current("12-crm-retention", "Current Retention funnel filter with one reserved-domain demo contact") },
-      { id: "crm-customers", label: "All customers", caption: "This local list contains only two synthetic buyer records. Customer details in the working admin remain private.", capture: current("30-crm-customers", "Current Customers list with two synthetic demo buyers") },
-      { id: "crm-saved-bags", label: "Saved bags", caption: "The demo has no saved bags; recovery can only use bags from people who explicitly opted in.", capture: current("31-crm-saved-bags", "Current empty Saved Carts list in the isolated demo") },
-      { id: "crm-delivery", label: "Delivery queue", caption: "Six synthetic Twenty events are pending locally, not sent. Attempts and next-run times are visible to staff.", capture: current("13-crm-deliveries", "Current CRM event queue with synthetic pending, unsent entries") },
-      { id: "crm-readiness", label: "Readiness & setup", caption: "The demo deliberately reports Not ready for live CRM. Provider credentials and delivery workers are not enabled for these captures.", capture: current("32-crm-readiness", "Current CRM readiness panel reporting provider integrations off") },
-      { id: "crm-recovery", label: "Queue recovery", caption: "The real admin has guarded preview/backfill and single-event requeue controls. They cannot be operated from this screenshot.", capture: current("14-crm-recovery", "Current CRM recovery panel with guarded preview and retry controls") },
-      { id: "crm-privacy", label: "Privacy procedure", caption: "A separate admin-only export/erase procedure is documented here; this tour makes no requests to it.", capture: current("33-crm-privacy", "Current CRM privacy guidance with no customer data", 257, 1085) },
-      { id: "crm-mobile", label: "Phone drawer", caption: "The same CRM section is reachable inside Payload’s mobile drawer. This is the admin menu, not the storefront navigation.", capture: { ...current("15-crm-mobile-menu", "Current phone-width Payload admin drawer with CRM submenu", 844, 390), mobile: true } },
+      { id: "crm-customers", label: "Customers List", caption: "The directory is populated from completed checkout submissions and is private to staff.", capture: current("30-customers-list", "Customers List in the isolated admin demo") },
+      { id: "crm-mobile", label: "Phone drawer", caption: "The Customers List is nested under the CRM menu in the admin sidebar.", capture: { ...current("15-customers-list-mobile-menu", "Phone-width admin drawer with CRM submenu", 844, 390), mobile: true } },
     ],
   },
   {

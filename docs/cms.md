@@ -159,9 +159,7 @@ there.
 | **Collections** | Admin categories for products (Candles, Bowls & Jars, Soaps, Lights, Apparel). |
 | **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
-| **Customers** | Guest buyer identity, automatic [Acquisition/Retention segments](customer-journey.md), consent and eligible-order totals; not staff Users. See [CRM operations](crm.md) and [order confirmations](order-confirmations.md). |
-| **Saved carts** | Explicitly opted-in, expiring bag snapshots only. |
-| **CRM events** | Durable provider delivery/outbox status; no external call in checkout. |
+| **Customers** | Name, email address and phone number of people who have placed an order; created or refreshed automatically at checkout. Not staff Users. |
 | **Discounts** | Codes validated server-side at checkout. |
 | **Testimonials** | Customer name, rating, content and Bought Product for the existing homepage reviews rail; no customer image. |
 | **Announcements** | Messages for the sliding bar above the header. |
@@ -315,14 +313,11 @@ database, run these additive, idempotent upgrades against the same `DATABASE_URI
 import the three pre-existing articles. Do not use Payload's development schema
 push on live data. All three upgrades also run safely on production startup in
 case the pre-build step was missed; development performs the usual Payload schema
-push. None alter existing product SEO values or category records. CRM is
-opt-in; review the full [CRM deployment and privacy runbook](crm.md) before
-enabling providers or a runner.
+push. None alter existing product SEO values or category records.
 
 ```bash
 DATABASE_URI=file:./payload.db npm run cms:seo:upgrade
 DATABASE_URI=file:./payload.db npm run cms:testimonials:upgrade
-DATABASE_URI=file:./payload.db npm run cms:crm:upgrade
 npm run build
 npm run start
 # then POST /api/seed once behind private network access with a 32+ character
@@ -430,9 +425,8 @@ checks the admin itself is untouched, then restores the previous values.
   code's redemption count. Client prices are never trusted. Guests supply a
   name, email, reachable phone, city/district, preferred delivery location and
   full address; nearby landmark and delivery instructions are offered too.
-  There is no account requirement. These delivery fields remain staff-only on
-  the Order, not in marketing emails or CRM Person fields; anonymization clears
-  them and the private payment proof.
+  There is no account requirement. Delivery details remain staff-only on the
+  Order; the separate Customers List stores only name, email address and phone.
 - The order appears immediately in `Admin → Orders` and on the dashboard's
   “Recent orders” table. The Orders REST collection is staff-only for reads and
   writes (anonymous requests receive 403); guest checkout creates orders only
@@ -472,7 +466,7 @@ bank-transfer orders even when a receipt is supplied. There is no card-payment
 gateway. `/api/payment-info` supplies the QR and account lines once configured;
 changes in the admin need no redeploy. Proofs stay private; staff must verify
 the receipt against the bank statement before marking **Payment verified**.
-A placed order, verified payment and optional marketing consent are distinct.
+A placed order and verified payment are distinct.
 
 ## Store settings
 

@@ -95,45 +95,21 @@ try {
     }
   }
 
-  // The existing CRM screenshots are refreshed too, so the new Blog row is
-  // present in every current sidebar. Scrolling these panels cannot send data.
-  await shot("/admin/crm", "10-crm-overview");
-  for (const [file, id] of [["32-crm-readiness", "crm-readiness"], ["14-crm-recovery", "crm-operations"]]) {
-    await page.evaluate((selector) => {
-      const section = document.getElementById(selector);
-      if (!section) throw new Error(`Missing CRM panel: ${selector}`);
-      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - 25, behavior: "instant" });
-    }, id);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    await page.screenshot({ path: `${out}/${file}.png` });
-    console.log(`Captured ${file}`);
-  }
-  // The privacy section is short and near the bottom of the CRM page. Crop
-  // just that panel rather than repeating most of the recovery screenshot.
-  const privacyPanel = await page.$("#crm-privacy");
-  assert.ok(privacyPanel, "CRM privacy guidance");
-  await privacyPanel.screenshot({ path: `${out}/33-crm-privacy.png` });
-  console.log("Captured 33-crm-privacy (panel only)");
-  for (const [file, path] of [
-    ["11-crm-acquisition", "/admin/collections/customers?where[journeySegment][equals]=acquisition"],
-    ["12-crm-retention", "/admin/collections/customers?where[journeySegment][equals]=retention"],
-    ["30-crm-customers", "/admin/collections/customers"],
-    ["31-crm-saved-bags", "/admin/collections/saved-carts"],
-    ["13-crm-deliveries", "/admin/collections/crm-events"],
-  ]) await shot(path, file);
-  await shot("/admin/crm", "16-sidebar-order", 1000);
+  // Capture the new minimal Customers List submenu and directory view.
+  await shot("/admin/collections/customers", "30-customers-list");
+  await shot("/admin/collections/customers", "16-sidebar-order", 1000);
   await page.click(".ghn-nav-crm > summary");
   await page.waitForFunction(() => !document.querySelector(".ghn-nav-crm")?.open);
   await new Promise((resolve) => setTimeout(resolve, 180));
   await page.screenshot({ path: `${out}/16-sidebar-order.png` });
 
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
-  await page.goto(new URL("/admin/crm", base).href, { waitUntil: "networkidle2" });
+  await page.goto(new URL("/admin/collections/customers", base).href, { waitUntil: "networkidle2" });
   await page.click(".app-header__mobile-nav-toggler");
   await page.waitForFunction(() => document.querySelector("aside.nav")?.inert === false);
   await new Promise((resolve) => setTimeout(resolve, 440));
-  assert.ok(await page.$(".ghn-nav-crm[open]"), "Phone CRM submenu");
-  await page.screenshot({ path: `${out}/15-crm-mobile-menu.png` });
+  assert.ok(await page.$(".ghn-nav-crm[open]"), "Phone Customers List submenu");
+  await page.screenshot({ path: `${out}/15-customers-list-mobile-menu.png` });
 
   // Show the line-item inputs without publishing a fabricated order item.
   // Adding an array row changes only the browser form state. Capture this
