@@ -329,6 +329,14 @@ check("apparel retains sizes and links to the remaining Help sections",
 
 /* ---------- homepage hero benefits ---------- */
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
+const heroActions = await page.$$('main section[aria-label="Hero"] div[class*="actions"] > a');
+check("homepage hero has two CTA buttons", heroActions.length === 2);
+for (const [index, action] of heroActions.entries()) {
+  await action.hover();
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  const color = await action.$eval('span[class*="labelGhost"]', (label) => getComputedStyle(label).color);
+  check(`homepage hero CTA ${index + 1} has white hover text`, color === "rgb(255, 255, 255)", color);
+}
 const heroBenefits = await page.$$eval('main section[aria-label="Hero"] ul[class*="meta"] > li',
   (items) => items.map((item) => ({
     index: item.querySelector('span[class*="metaIndex"]')?.textContent?.trim(),
