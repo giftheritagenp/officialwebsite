@@ -1,3 +1,5 @@
+import type { SerializedEditorState } from "lexical";
+
 import { bestsellers, brand, categories, journal, newArrivals, type Product } from "./home";
 
 /**
@@ -63,6 +65,7 @@ export type ProductMedia = { type: "image" | "video"; src: string };
 
 export type ProductDetail = {
   description: string;
+  descriptionContent?: SerializedEditorState;
   sizes: string[];
   gallery: string[];
   // CMS-only products retain the editor's image/video gallery order. The

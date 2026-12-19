@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 
+import { richContentEditor } from "@/fields/blog-editor/editor";
 import { seoFields } from "@/fields/seo";
 import { revalidateStorefront } from "@/lib/revalidate";
 
@@ -45,7 +46,15 @@ export const Products: CollectionConfig = {
               type: "group",
               label: "2 · Story & media",
               fields: [
-                { name: "description", type: "richText", label: "Product story" },
+                {
+                  name: "description",
+                  type: "richText",
+                  label: "Product story",
+                  admin: {
+                    description: "Build the product description with headings, lists, quotes, images, galleries, tables, buttons, columns, media/text, embeds and spacing controls.",
+                  },
+                  editor: richContentEditor("Write the product story, or type / to insert a content block…"),
+                },
                 {
                   name: "gallery",
                   type: "array",

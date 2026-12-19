@@ -252,6 +252,21 @@
   margin: 0;
 }
 
+.productDescription > :first-child { margin-top: 0; }
+.productDescription p { margin: 0 0 0.8em; }
+.productDescription h1,
+.productDescription h2,
+.productDescription h3,
+.productDescription h4,
+.productDescription h5,
+.productDescription h6 { margin: 0.9em 0 0.45em; color: var(--ink); line-height: 1.2; }
+.productDescription ul,
+.productDescription ol { margin: 0 0 0.8em; padding-left: 1.4em; }
+.productDescription blockquote { margin: 0.8em 0; padding: 0.15em 0 0.15em 1em; border-left: 2px solid var(--accent); }
+.productDescription table { width: 100%; border-collapse: collapse; }
+.productDescription th,
+.productDescription td { padding: 0.5em; border: 1px solid var(--ink-16, #d8d4cc); text-align: left; }
+
 .sizesHead {
   display: flex;
   align-items: baseline;

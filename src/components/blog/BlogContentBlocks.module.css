@@ -1,0 +1,131 @@
+.imageBlock,
+.gallery,
+.columns,
+.mediaText,
+.embed {
+  max-width: 100%;
+}
+
+.imageBlock {
+  padding: 0;
+  text-align: center;
+}
+
+.imageFrame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface, #f4f1eb);
+}
+
+.imageFrame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  object-fit: contain;
+}
+
+.imageBlock figcaption,
+.gallery figcaption,
+.embed figcaption {
+  margin-top: 10px;
+  color: var(--muted, #706c64);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-columns, 3), minmax(0, 1fr));
+  gap: clamp(8px, 1.5vw, 20px);
+}
+
+.gallery figure { min-width: 0; margin: 0; }
+.galleryImage { aspect-ratio: 1; overflow: hidden; background: var(--surface, #f4f1eb); }
+.galleryImage img { display: block; width: 100%; height: 100%; }
+
+.buttonWrap { display: flex; }
+.buttonWrap.align-left { justify-content: flex-start; }
+.buttonWrap.align-center { justify-content: center; }
+.buttonWrap.align-right { justify-content: flex-end; }
+.buttonWrap.align-wide,
+.buttonWrap.align-full { justify-content: center; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid var(--ink, #191816);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.button:hover { background: var(--accent, #ba4323); border-color: var(--accent, #ba4323); color: #fff; }
+.button-solid { background: var(--ink, #191816); color: #fff; }
+.button-outline { background: transparent; color: var(--ink, #191816); }
+.button-text { min-height: auto; padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; color: var(--ink, #191816); }
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.columns-wideLeft { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.columns-wideRight { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.gap-small { gap: 16px; }
+.gap-medium { gap: clamp(20px, 3vw, 44px); }
+.gap-large { gap: clamp(32px, 5vw, 72px); }
+.column h3,
+.mediaTextCopy h3 { margin: 0 0 12px; font-size: clamp(1.1rem, 1.5vw, 1.45rem); line-height: 1.2; }
+.column p,
+.mediaTextCopy p { margin: 0 0 1em; line-height: 1.75; }
+.column p:last-child,
+.mediaTextCopy p:last-child { margin-bottom: 0; }
+
+.mediaText {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 64px);
+}
+.media-right { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+.media-right .mediaTextImage { order: 2; }
+.media-right .mediaTextCopy { order: 1; }
+.mediaTextImage { overflow: hidden; background: var(--surface, #f4f1eb); }
+.mediaTextImage img { display: block; width: 100%; height: auto; object-fit: cover; }
+
+.spacer { width: 100%; }
+.spacer-small { height: 16px; }
+.spacer-medium { height: 32px; }
+.spacer-large { height: 56px; }
+.spacer-xlarge { height: 88px; }
+
+.separator { width: 100%; border: 0; border-top: 1px solid var(--ink-16, #d8d4cc); }
+.separator-dotted { border-top-style: dotted; }
+.separator-accent { width: 48px; border-top: 3px solid var(--accent, #ba4323); margin-inline: auto; }
+
+.embed { margin-inline: auto; }
+.embed iframe { display: block; width: 100%; aspect-ratio: var(--embed-ratio, 16 / 9); border: 0; background: #111; }
+
+@media (max-width: 760px) {
+  .gallery { grid-template-columns: repeat(var(--gallery-phone-columns, 1), minmax(0, 1fr)); }
+  .columns-phone-stack { grid-template-columns: minmax(0, 1fr); }
+  .columns-phone-columns { gap: 10px; }
+  .mediaText { grid-template-columns: minmax(0, 1fr); }
+  .media-phone-mediaFirst .mediaTextImage { order: 1; }
+  .media-phone-mediaFirst .mediaTextCopy { order: 2; }
+  .media-phone-textFirst .mediaTextImage { order: 2; }
+  .media-phone-textFirst .mediaTextCopy { order: 1; }
+  .spacer-phone-small { height: 16px; }
+  .spacer-phone-medium { height: 24px; }
+  .spacer-phone-large { height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+}

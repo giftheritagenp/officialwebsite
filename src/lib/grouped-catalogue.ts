@@ -1,6 +1,7 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
 import { cache } from "react";
+import type { SerializedEditorState } from "lexical";
 
 import { categories, type Product } from "@/data/home";
 import { occasions as fallbackOccasions } from "@/data/occasions";
@@ -198,6 +199,14 @@ function lexicalText(value: unknown): string {
   return children.join(node.type === "root" ? "\n\n" : "");
 }
 
+function serializedContent(value: unknown): SerializedEditorState | undefined {
+  if (!value || typeof value !== "object" || !("root" in value)) return undefined;
+  const root = (value as { root?: { children?: unknown[] } }).root;
+  return Array.isArray(root?.children) && root.children.length
+    ? value as SerializedEditorState
+    : undefined;
+}
+
 /** CMS-only products need a working destination for their cards. Existing
  * checked-in Shop products retain their established detail pages. */
 export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: Product; detail: ProductDetail } | null> => {
@@ -228,6 +237,7 @@ export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: 
       product,
       detail: {
         description,
+        descriptionContent: serializedContent(doc.story?.description),
         sizes,
         gallery: images.length ? images : [PLACEHOLDER],
         media: media.length ? media : [{ type: "image", src: PLACEHOLDER }],
@@ -240,10 +250,13 @@ export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: 
   }
 });
 
-/** Checked-in products keep their established photos, but editors can attach
- * an uploaded video to their CMS gallery and have it play on the detail page. */
-export const getUploadedProductVideos = cache(async (slug: string): Promise<ProductMedia[]> => {
-  if (!slug || slug.includes("/")) return [];
+/** Read the CMS story and uploaded video overrides for a checked-in product. */
+export const getProductCmsContent = cache(async (slug: string): Promise<{
+  description: string;
+  descriptionContent?: SerializedEditorState;
+  videos: ProductMedia[];
+} | null> => {
+  if (!slug || slug.includes("/")) return null;
   try {
     const payload = await getPayload({ config });
     const result = await payload.find({
@@ -251,9 +264,14 @@ export const getUploadedProductVideos = cache(async (slug: string): Promise<Prod
       limit: 1, depth: 1, overrideAccess: false,
     });
     const doc = result.docs[0];
-    return isCmsProduct(doc) ? uploadedMedia(doc).filter((item) => item.type === "video") : [];
+    if (!isCmsProduct(doc)) return null;
+    return {
+      description: lexicalText(doc.story?.description).trim(),
+      descriptionContent: serializedContent(doc.story?.description),
+      videos: uploadedMedia(doc).filter((item) => item.type === "video"),
+    };
   } catch (error) {
-    console.warn("[cms] video fallback:", (error as Error).message);
-    return [];
+    console.warn("[cms] product content fallback:", (error as Error).message);
+    return null;
   }
 });

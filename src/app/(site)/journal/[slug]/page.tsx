@@ -8,6 +8,7 @@ import { articles } from "@/data/site";
 import { brand } from "@/data/home";
 import { getJournalArticle } from "@/lib/seo-content";
 import { pageMetadata, uploadedImage } from "@/lib/seo-metadata";
+import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
 import { articleEntity, JsonLd, pageGraph, publicationDate } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
 
@@ -81,7 +82,7 @@ export default async function ArticlePage({
 
       <div className={styles.articleBody}>
         <div className={styles.prose}>
-          {article.richBody ? <RichText data={article.richBody} disableContainer /> : article.body?.map((block, i) => (
+          {article.richBody ? <RichText data={article.richBody} converters={blogContentConverters} disableContainer /> : article.body?.map((block, i) => (
             <section key={i} style={{ display: "contents" }}>
               {block.heading && <h2>{block.heading}</h2>}
               {block.paragraphs.map((p) => (
