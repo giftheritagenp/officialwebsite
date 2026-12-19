@@ -56,8 +56,9 @@ export default buildConfig({
           meta: { title: "CRM", robots: { index: false, follow: false } },
         },
       },
-      // warn when the admin is embedded: third-party cookie blocking breaks sign-in
+      // Introduce the admin login and explain third-party cookie restrictions in previews.
       beforeLogin: ["/components/admin/IframeNotice#IframeNotice"],
+      afterLogin: ["/components/admin/LoginWelcome#LoginWelcome"],
       // Preserve Payload's auth and drawer context while presenting the
       // requested shop-operations hierarchy in actual DOM / keyboard order.
       Nav: "/components/admin/AdminNav#AdminNav",
