@@ -172,13 +172,14 @@ row("feature card h", (r) => r.featureCardH, (w) => {
   }
   return w >= 810 ? 640 : Math.round(Math.max(460, Math.min(w * 0.65, 600)));
 });
-// Desktop Bestsellers keep the 425px framed photo. On smaller screens they
-// use 4:5 images inside 1px borders: two columns on phones, three on tablets.
+// Desktop Bestsellers keep the 425px framed photo. On smaller screens their
+// 4:5 images sit inside the shared 1px border and 10px image mat: two columns
+// on phones, three on tablets.
 row("grid card h", (r) => r.gridCardH, (w) => {
   if (w >= 810) return 425;
   const columns = w >= 600 ? 3 : 2;
   const gap = w >= 600 ? 12 : 8;
-  return Math.round((((w - 32 - (columns - 1) * gap) / columns) - 2) * 5 / 4);
+  return Math.round((((w - 32 - (columns - 1) * gap) / columns) - 22) * 5 / 4);
 });
 row("bestsellers cols", (r) => r.gridCols, (w) => (w >= 1200 ? 4 : w >= 600 ? 3 : 2));
 console.log("");

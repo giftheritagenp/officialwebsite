@@ -258,9 +258,8 @@
   padding-top: 1px;
 }
 
-/* The two-column phone catalogue stays framed even while Bestsellers uses an
-   editorial grid. Keep the currency with its amount while letting the meta pair
-   wrap together rather than splitting the price across two lines. */
+/* Catalogue cards keep the currency with its amount while letting the meta
+   pair wrap together rather than splitting the price across two lines. */
 .card[data-variant="grid"] .infoMeta {
   flex-wrap: wrap;
   max-width: 100%;
@@ -343,15 +342,9 @@
     padding-top: 0;
   }
 
-  /* Only the homepage Bestsellers grid adopts compact 4:5 imagery and a
-     name / price / category stack on smaller screens. Keep its desktop 1px
-     border; all other mobile styling and Shop/Collection cards stay as-is. */
-  .card[data-mobile-editorial="true"] {
-    border-width: 1px;
-    padding: 0;
-    background: transparent;
-    height: auto;
-  }
+  /* Bestsellers keeps its compact 4:5 imagery and full name / price / category
+     stack on smaller screens, but now retains the same white image mat and
+     inset text as the framed Shop cards (including equal-height grid rows). */
   .card[data-mobile-editorial="true"] .media {
     height: auto;
     aspect-ratio: 4 / 5;
@@ -363,17 +356,14 @@
     top: 8px;
   }
   .card[data-mobile-editorial="true"] .info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
     gap: 4px;
-    padding: 10px 0 0;
   }
   .card[data-mobile-editorial="true"] .name {
     display: block;
     min-height: 0;
     flex: none;
     overflow: visible;
+    overflow-wrap: anywhere;
     -webkit-line-clamp: unset;
   }
   .card[data-mobile-editorial="true"] .infoMeta {
@@ -381,12 +371,18 @@
     align-items: flex-start;
     flex-wrap: nowrap;
     gap: 4px;
-    max-width: none;
+    max-width: 100%;
     padding-top: 0;
   }
 }
 
 @media (max-width: 599.98px) {
+  /* Share Shop's 225px photo height with Collection, Occasions and collection
+     landings. Bestsellers deliberately keeps its own 4:5 editorial crop. */
+  .card[data-variant="grid"][data-framed="true"]:not([data-mobile-editorial]) .media {
+    height: 225px;
+  }
+
   /* At phone widths a full name and price cannot share a 160px column. */
   .card[data-variant="arrival"] .info {
     grid-template-columns: minmax(0, 1fr);
