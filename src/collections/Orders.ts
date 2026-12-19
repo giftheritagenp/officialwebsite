@@ -1,5 +1,7 @@
 import type { CollectionConfig } from "payload";
 
+import { enqueueOrder } from "@/lib/crm/outbox";
+
 /** Orders placed from the storefront checkout. */
 export const Orders: CollectionConfig = {
   slug: "orders",
@@ -33,6 +35,14 @@ export const Orders: CollectionConfig = {
         { name: "customerEmail", type: "email", required: true, label: "Email" },
       ],
     },
+    // Guest checkout has no account login. The optional relationship is filled
+    // by the background identity reconciliation; the order itself stays saved
+    // even when the CRM worker or a remote provider is unavailable.
+    { name: "customer", type: "relationship", relationTo: "customers", admin: { position: "sidebar" } },
+    { name: "marketingConsent", type: "checkbox", defaultValue: false, admin: { position: "sidebar", readOnly: true } },
+    { name: "consentCapturedAt", type: "date", admin: { position: "sidebar", readOnly: true } },
+    { name: "consentVersion", type: "text", admin: { position: "sidebar", readOnly: true } },
+    { name: "personalDataErased", type: "checkbox", defaultValue: false, admin: { position: "sidebar", readOnly: true } },
     {
       type: "row",
       fields: [
@@ -115,5 +125,10 @@ export const Orders: CollectionConfig = {
         return data;
       },
     ],
+    afterChange: [async ({ doc, operation, req }) => {
+      if (req.context?.skipCrmHooks || doc.personalDataErased) return doc;
+      await enqueueOrder(req.payload, doc, operation === "create", req);
+      return doc;
+    }],
   },
 };

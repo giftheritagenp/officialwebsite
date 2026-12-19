@@ -1,0 +1,205 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import { createClient } from "@libsql/client";
+import { erasedEmailHash } from "../../src/lib/crm/tokens.ts";
+import { dispatchCrmEvents } from "../../src/lib/crm/worker.ts";
+
+const now = new Date().toISOString();
+const buyer = "worker-qa@example.invalid";
+
+async function fixture() {
+  const dir = await mkdtemp(join(tmpdir(), "crm-outbox-"));
+  const client = createClient({ url: `file:${join(dir, "data.db")}` });
+  await client.execute("CREATE TABLE crm_events(id INTEGER PRIMARY KEY, event_key TEXT, kind TEXT, reference_id INTEGER, state TEXT, attempts INTEGER, next_attempt_at TEXT, processing_at TEXT, processed_at TEXT, error_code TEXT, updated_at TEXT)");
+  await client.execute("CREATE TABLE crm_erased_contacts(email_hash TEXT PRIMARY KEY, erased_at TEXT, mode TEXT)");
+  await client.execute("CREATE TABLE crm_webhook_receipts(id TEXT PRIMARY KEY, received_at TEXT, processed_at TEXT)");
+  const order = {
+    id: 7, orderNumber: "GHN-7", customerEmail: buyer, customerName: "Local Worker",
+    marketingConsent: false, total: 2400, status: "paid", createdAt: now, customer: null,
+  };
+  const customers = [];
+  const savedCarts = [];
+  const payload = {
+    db: { client },
+    async find({ collection, where }) {
+      if (collection === "crm-events") {
+        const rows = await client.execute("SELECT * FROM crm_events WHERE state='pending' AND next_attempt_at<=? ORDER BY next_attempt_at LIMIT 12", [new Date().toISOString()]);
+        return { docs: rows.rows.map((row) => ({ id: row.id, eventKey: row.event_key, kind: row.kind, referenceId: row.reference_id, state: row.state, attempts: row.attempts })) };
+      }
+      if (collection === "orders") {
+        return { docs: where?.id && where.id.equals !== order.id ? [] : [order], hasNextPage: false };
+      }
+      if (collection === "customers") {
+        const id = where?.id?.equals;
+        return { docs: customers.filter((c) => id == null || id === c.id), hasNextPage: false };
+      }
+      if (collection === "saved-carts") return { docs: savedCarts, hasNextPage: false };
+      throw new Error(`Unexpected collection ${collection}`);
+    },
+    async create({ collection, data }) {
+      if (collection !== "customers") throw new Error(`Unexpected create ${collection}`);
+      const created = { id: customers.length + 1, ...data, updatedAt: new Date().toISOString() };
+      customers.push(created);
+      return created;
+    },
+    async findByID({ collection }) {
+      if (collection !== "orders") throw new Error(`Unexpected findByID ${collection}`);
+      return order;
+    },
+    async update({ collection, id, data }) {
+      if (collection === "crm-events") {
+        await client.execute({
+          sql: "UPDATE crm_events SET state=?, processed_at=?, processing_at=?, error_code=?, next_attempt_at=? WHERE id=?",
+          args: [data.state, data.processedAt ?? null, data.processingAt ?? null, data.errorCode ?? null, data.nextAttemptAt ?? now, id],
+        });
+        return { id, ...data };
+      }
+      if (collection === "orders") return Object.assign(order, data);
+      if (collection === "customers") return Object.assign(customers.find((item) => item.id === id), data);
+      if (collection === "saved-carts") return Object.assign(savedCarts.find((item) => item.id === id), data);
+      throw new Error(`Unexpected update ${collection}`);
+    },
+    async delete({ collection, id }) {
+      if (collection !== "saved-carts") throw new Error(`Unexpected delete ${collection}`);
+      savedCarts.splice(savedCarts.findIndex((item) => item.id === id), 1);
+    },
+  };
+  return { client, payload, order, customers, savedCarts, async close() { client.close(); await rm(dir, { recursive: true, force: true }); } };
+}
+
+test("Payload outbox job claims idempotently, reconciles CLV, and upserts Twenty records", async () => {
+  const f = await fixture();
+  const calls = [];
+  const people = [];
+  const giftOrders = [];
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://localhost");
+    calls.push(`${req.method} ${url.pathname}`);
+    let data;
+    if (req.method === "GET") {
+      data = url.pathname === "/rest/people" ? { data: { people } } : { data: { giftOrders } };
+    } else {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const body = JSON.parse(Buffer.concat(chunks).toString());
+      if (url.pathname === "/rest/people") {
+        data = { data: { createPerson: { id: "p-1", ...body } } };
+        people.push(data.data.createPerson);
+      } else if (url.pathname === "/rest/giftOrders") {
+        data = { data: { createGiftOrder: { id: "o-7", ...body } } };
+        giftOrders.push(data.data.createGiftOrder);
+      } else throw new Error(`Unexpected API ${url.pathname}`);
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(data));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const old = Object.fromEntries(["CRM_ENABLED", "CRM_HMAC_SECRET", "TWENTY_URL", "TWENTY_API_KEY"].map((key) => [key, process.env[key]]));
+  try {
+    process.env.CRM_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    process.env.TWENTY_URL = `http://127.0.0.1:${server.address().port}`;
+    process.env.TWENTY_API_KEY = "test-core-key";
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(1,'twenty:order:7:initial','twenty-order',7,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    assert.equal(await dispatchCrmEvents(f.payload), 0);
+    assert.equal(f.customers.length, 1);
+    assert.equal(f.customers[0].eligibleOrderCount, 1);
+    assert.equal(f.customers[0].lifetimeValueNpr, 2400);
+    assert.equal(f.order.customer, 1);
+    assert.equal(giftOrders[0].ghnCustomerId, "p-1");
+    assert.equal(giftOrders[0].ghnEligibleRevenueNpr, 2400);
+    assert.equal((await f.client.execute("SELECT state FROM crm_events WHERE id=1")).rows[0].state, "delivered");
+    assert.equal(calls.filter((call) => call.startsWith("POST")).length, 2);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test("a completed cart cannot queue a Loops reminder, even if its outbox entry is due", async () => {
+  const f = await fixture();
+  const old = Object.fromEntries(["CRM_ENABLED", "CRM_HMAC_SECRET", "CRM_CART_RECOVERY_ENABLED"].map((key) => [key, process.env[key]]));
+  try {
+    process.env.CRM_ENABLED = "true";
+    process.env.CRM_CART_RECOVERY_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    f.savedCarts.push({ id: 3, status: "completed", customerEmail: buyer, revision: 1 });
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(2,'loops:cart:3:1','loops-cart',3,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    assert.equal((await f.client.execute("SELECT state FROM crm_events WHERE id=2")).rows[0].state, "delivered");
+  } finally {
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test("malformed Loops webhook key blocks outbound contact sync before any network call", async () => {
+  const f = await fixture();
+  const old = Object.fromEntries(["CRM_ENABLED", "CRM_HMAC_SECRET", "LOOPS_API_KEY", "LOOPS_SIGNING_SECRET"].map((key) => [key, process.env[key]]));
+  const originalFetch = globalThis.fetch;
+  try {
+    process.env.CRM_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    process.env.LOOPS_API_KEY = "test-only-not-a-provider-key";
+    process.env.LOOPS_SIGNING_SECRET = "whsec_from_loops_webhooks_settings";
+    globalThis.fetch = () => { throw new Error("External request was attempted."); };
+    f.customers.push({ id: 1, email: buyer, marketingStatus: "granted", fullName: "Local Worker" });
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(4,'loops:contact:1:initial','loops-contact',1,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    const row = (await f.client.execute("SELECT state, error_code FROM crm_events WHERE id=4")).rows[0];
+    assert.deepEqual({ state: row.state, errorCode: row.error_code }, { state: "blocked", errorCode: "NOT_CONFIGURED" });
+  } finally {
+    globalThis.fetch = originalFetch;
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
+
+test("erasure tombstones suppress even a freshly placed order's queued sync", async () => {
+  const f = await fixture();
+  const old = Object.fromEntries(["CRM_ENABLED", "CRM_HMAC_SECRET", "TWENTY_URL", "TWENTY_API_KEY"].map((key) => [key, process.env[key]]));
+  try {
+    process.env.CRM_ENABLED = "true";
+    process.env.CRM_HMAC_SECRET = "qa-only-hmac-secret-1234567890123456789";
+    delete process.env.TWENTY_URL;
+    delete process.env.TWENTY_API_KEY;
+    await f.client.execute({
+      sql: "INSERT INTO crm_erased_contacts(email_hash,erased_at,mode) VALUES(?,?,'anonymize')",
+      args: [erasedEmailHash(buyer), now],
+    });
+    await f.client.execute({
+      sql: "INSERT INTO crm_events(id,event_key,kind,reference_id,state,attempts,next_attempt_at) VALUES(3,'twenty:order:7:after-erasure','twenty-order',7,'pending',0,?)",
+      args: [now],
+    });
+    assert.equal(await dispatchCrmEvents(f.payload), 1);
+    assert.equal((await f.client.execute("SELECT state FROM crm_events WHERE id=3")).rows[0].state, "delivered");
+    assert.equal(f.customers.length, 0); // skipped before provider configuration is consulted
+  } finally {
+    await f.close();
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});

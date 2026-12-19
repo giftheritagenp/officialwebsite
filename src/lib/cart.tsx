@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Product } from "@/data/home";
 import { getProduct } from "@/data/site";
+import { syncRecoveryBag } from "@/lib/crm/cart-client";
 
 export type CartLine = { slug: string; size: string; qty: number; product?: Product };
 
@@ -64,6 +65,7 @@ function commit(next: CartLine[]) {
   lines = next;
   persist();
   notify();
+  syncRecoveryBag(next);
 }
 
 function priceOf(price: string) {
@@ -101,6 +103,20 @@ export function removeLine(slug: string, size: string) {
 
 export function clearCart() {
   commit(EMPTY);
+}
+
+/** The restore URL contains only a bearer capability in the hash. Merge with
+ * existing local items so a reminder never destroys a newer browser bag. */
+export function restoreCart(restored: CartLine[]) {
+  const combined = [...lines];
+  for (const line of restored.slice(0, 12)) {
+    if (!line || typeof line.slug !== "string" || typeof line.size !== "string"
+      || !Number.isInteger(line.qty) || line.qty < 1 || line.qty > 20) continue;
+    const i = combined.findIndex((item) => item.slug === line.slug && item.size === line.size);
+    if (i < 0) combined.push(line);
+    else combined[i] = { ...combined[i], qty: Math.max(combined[i].qty, line.qty) }; // repeated link is idempotent
+  }
+  commit(combined);
 }
 
 export function useCart() {

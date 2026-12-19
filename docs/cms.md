@@ -141,6 +141,9 @@ there.
 | **Collections** | Admin categories for products (Candles, Bowls & Jars, Soaps, Lights, Apparel). |
 | **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
+| **Customers** | Guest buyer identity, consent status and eligible-order totals; not staff Users. See [CRM operations](crm.md). |
+| **Saved carts** | Explicitly opted-in, expiring bag snapshots only. |
+| **CRM events** | Durable provider delivery/outbox status; no external call in checkout. |
 | **Discounts** | Codes validated server-side at checkout. |
 | **Testimonials** | Customer name, rating, content and Bought Product for the existing homepage reviews rail; no customer image. |
 | **Announcements** | Messages for the sliding bar above the header. |
@@ -292,13 +295,16 @@ Back up `payload.db` **and** `public/media` first. For an existing production
 database, run these additive, idempotent upgrades against the same `DATABASE_URI`
 **before the production build**, then build/start and run `/api/seed` once to
 import the three pre-existing articles. Do not use Payload's development schema
-push on live data. Both upgrades also run safely on production startup in case
-the pre-build step was missed; development performs the usual Payload schema
-push. Neither alters existing product SEO values or category records.
+push on live data. All three upgrades also run safely on production startup in
+case the pre-build step was missed; development performs the usual Payload schema
+push. None alter existing product SEO values or category records. CRM is
+opt-in; review the full [CRM deployment and privacy runbook](crm.md) before
+enabling providers or a runner.
 
 ```bash
 DATABASE_URI=file:./payload.db npm run cms:seo:upgrade
 DATABASE_URI=file:./payload.db npm run cms:testimonials:upgrade
+DATABASE_URI=file:./payload.db npm run cms:crm:upgrade
 npm run build
 npm run start
 # then POST /api/seed with your private SEED_TOKEN to import the three posts
