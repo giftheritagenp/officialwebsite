@@ -272,6 +272,104 @@ h1,
   margin-bottom: 10px;
 }
 
+/* CRM is the only expandable sidebar section. Its existing collection links
+   move here instead of appearing as disconnected flat rows. Native <details>
+   keeps the submenu keyboard-operable even if client JS is delayed. */
+.ghn-nav-crm {
+  display: block;
+  margin: 0 0 10px;
+}
+
+.ghn-nav-crm__toggle {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ghn-ink-soft);
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.ghn-nav-crm__toggle::-webkit-details-marker { display: none; }
+
+.ghn-nav-crm__toggle::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'><circle cx='8' cy='8' r='3'/><circle cx='17' cy='9' r='2.5'/><path d='M2.5 20a5.5 5.5 0 0 1 11 0M14.5 16a4 4 0 0 1 7 4'/></svg>") center / 20px 20px no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'><circle cx='8' cy='8' r='3'/><circle cx='17' cy='9' r='2.5'/><path d='M2.5 20a5.5 5.5 0 0 1 11 0M14.5 16a4 4 0 0 1 7 4'/></svg>") center / 20px 20px no-repeat;
+}
+
+.ghn-nav-crm__toggle:hover,
+.ghn-nav-crm__toggle:focus-visible {
+  background: var(--ghn-surface);
+  color: var(--ghn-ink);
+}
+
+.ghn-nav-crm__toggle:focus-visible,
+.ghn-nav-crm__link:focus-visible {
+  outline: 2px solid var(--ghn-ink);
+  outline-offset: -2px;
+}
+
+.ghn-nav-crm[open] > .ghn-nav-crm__toggle {
+  background: var(--ghn-success-wash);
+  color: var(--ghn-ink);
+}
+
+.ghn-nav-crm__chevron {
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 140ms ease;
+}
+
+.ghn-nav-crm[open] .ghn-nav-crm__chevron { transform: rotate(225deg); }
+
+.ghn-nav-crm__links {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 8px 22px;
+  padding-left: 12px;
+  border-left: 1px solid var(--ghn-line);
+}
+
+.ghn-nav-crm__link {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--ghn-ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ghn-nav-crm__link:hover,
+.ghn-nav-crm__link:focus-visible,
+.ghn-nav-crm__link[aria-current="page"] {
+  color: var(--ghn-ink);
+  background: var(--ghn-surface);
+}
+
+.ghn-nav-crm__link:focus-visible {
+  outline: 2px solid var(--ghn-rust);
+  outline-offset: -2px;
+}
+
 /* ---- icons, one per row ------------------------------------- */
 .nav__link#nav-orders {
   --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M6 8h12l1 12H5z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></svg>");
@@ -976,6 +1074,21 @@ button:focus-visible,
    the closed off-canvas nav from adding phantom scroll width. */
 body {
   overflow-x: hidden;
+}
+
+/* On phones Payload's open nav adds its full-width header to a second grid
+   column. Without clipping the grid itself, the page can scroll sideways and
+   move the CRM menu offscreen. `clip` (unlike `hidden`) preserves sticky nav. */
+@media (max-width: 768px) {
+  .template-default {
+    overflow-x: clip;
+  }
+
+  /* The page header is offscreen while the nav drawer is open. Its zero-width
+     step bar must not remain a separately scrollable, unreachable region. */
+  .template-default--nav-open .step-nav {
+    overflow-x: clip;
+  }
 }
 
 .step-nav {

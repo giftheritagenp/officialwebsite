@@ -146,5 +146,12 @@
     align-items: flex-start;
     gap: 10px;
   }
+}
 
+/* Leave the footer's last links and wordmark clear of the fixed mobile/tablet
+   Bag bar, including a phone's home-indicator safe area. */
+@media (max-width: 1024px) {
+  .footer {
+    padding-bottom: calc(24px + 72px + env(safe-area-inset-bottom, 0px));
+  }
 }

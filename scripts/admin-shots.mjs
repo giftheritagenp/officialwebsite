@@ -9,8 +9,9 @@ import puppeteer from "puppeteer-core";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const OUT = process.argv[3] ?? "/tmp/admin-shots";
-const email = process.env.SEED_ADMIN_EMAIL ?? "hello.giftheritagenp@gmail.com";
-const password = process.env.SEED_ADMIN_PASSWORD ?? "Heritage@2026";
+const email = process.env.SEED_ADMIN_EMAIL;
+const password = process.env.SEED_ADMIN_PASSWORD;
+if (!email || !password) throw new Error("Provide SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD for this disposable admin screenshot check.");
 
 const widths = [320, 390, 768, 1024, 1440, 1920, 2560];
 const views = [

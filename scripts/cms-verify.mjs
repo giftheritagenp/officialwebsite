@@ -17,7 +17,8 @@ const progress = (label, value, ok) =>
  * The script writes its own markers into the three blocks, checks where they
  * land in the rendered HTML, then restores whatever was there before.
  */
-const token = process.env.SEED_TOKEN ?? "dev-seed-token";
+const token = process.env.SEED_TOKEN;
+if (!token || token.length < 32) throw new Error("Set a private SEED_TOKEN of at least 32 characters before running this CMS verification script.");
 const MARKERS = {
   head: '<meta name="ghn-verify" content="head-marker" /><script>window.__GHN_HEAD__="head-script";</script>',
   body: '<div id="ghn-body-marker">body-marker</div>',

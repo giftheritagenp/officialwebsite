@@ -5,10 +5,10 @@ import type { CollectionConfig } from "payload";
 export const CrmEvents: CollectionConfig = {
   slug: "crm-events",
   admin: {
-    group: "CRM",
+    group: false, // NavCRM provides the grouped backend menu
     useAsTitle: "eventKey",
     defaultColumns: ["eventKey", "kind", "state", "attempts", "nextAttemptAt"],
-    description: "Delivery state for Twenty and Loops; retry failed/blocked events with the CRM CLI.",
+    description: "Twenty/Loops delivery state; investigate here, then use CRM → Queue recovery to requeue one reviewed blocked event.",
   },
   access: {
     read: ({ req }) => Boolean(req.user),

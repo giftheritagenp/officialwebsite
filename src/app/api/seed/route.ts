@@ -6,6 +6,8 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
+import { validSeedToken } from "@/lib/admin/seed-auth";
+
 import { allProducts, articles, getProductDetail, legacyProducts, parsePrice, type Article } from "@/data/site";
 import { announcements, bestsellers, brand, categories } from "@/data/home";
 import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
@@ -136,9 +138,7 @@ function seededStoryText(story: { description?: unknown } | null | undefined): s
  * second time tops up anything missing without duplicating records.
  */
 export async function POST(request: Request) {
-  const token = request.headers.get("x-seed-token");
-  const expected = process.env.SEED_TOKEN ?? "dev-seed-token";
-  if (token !== expected) {
+  if (!validSeedToken(request.headers.get("x-seed-token"), process.env.SEED_TOKEN)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -148,11 +148,15 @@ export async function POST(request: Request) {
   // ---- admin user -------------------------------------------------------
   const users = await payload.find({ collection: "users", limit: 1 });
   if (users.totalDocs === 0) {
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+    if (!adminPassword || adminPassword.length < 20) {
+      return NextResponse.json({ error: "Set a unique SEED_ADMIN_PASSWORD (20+ characters) before first seeding." }, { status: 503 });
+    }
     await payload.create({
       collection: "users",
       data: {
         email: process.env.SEED_ADMIN_EMAIL ?? brand.email,
-        password: process.env.SEED_ADMIN_PASSWORD ?? "Heritage@2026",
+        password: adminPassword,
         name: "Store owner",
         role: "admin",
       },

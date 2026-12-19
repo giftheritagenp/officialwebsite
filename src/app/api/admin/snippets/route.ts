@@ -2,14 +2,15 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
+import { validSeedToken } from "@/lib/admin/seed-auth";
+
 /**
  * Token-guarded writer for the Code snippets global. The admin UI is the normal
  * way in; this exists so the snippet injection can be verified end to end
  * (scripts/cms-verify.mjs) without a browser session.
  */
 export async function POST(request: Request) {
-  const token = request.headers.get("x-seed-token");
-  if (token !== (process.env.SEED_TOKEN ?? "dev-seed-token")) {
+  if (!validSeedToken(request.headers.get("x-seed-token"), process.env.SEED_TOKEN)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

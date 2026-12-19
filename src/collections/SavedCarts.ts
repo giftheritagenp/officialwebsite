@@ -5,7 +5,7 @@ import type { CollectionConfig } from "payload";
 export const SavedCarts: CollectionConfig = {
   slug: "saved-carts",
   admin: {
-    group: "CRM",
+    group: false, // NavCRM provides the grouped backend menu
     useAsTitle: "customerEmail",
     defaultColumns: ["customerEmail", "status", "lastTouchedAt", "reminderSentAt"],
     description: "Consented, expiring cart snapshots. No prices, address or raw restore tokens.",
