@@ -26,6 +26,8 @@ import { BrandLogo as BrandLogo_81fda60f3e3709e861f40982a767707d } from '../../.
 import { NavBadges as NavBadges_8bbe284b343d29b5a1f306213379dce6 } from '../../../components/admin/NavBadges'
 import { IframeNotice as IframeNotice_c73e7da4bb179c7e7d7b05a3ba0a5ed9 } from '../../../components/admin/IframeNotice'
 import { NavHome as NavHome_87b591596d21f57e5a57f95f7f1d62c4 } from '../../../components/admin/NavHome'
+import { NavCRM as NavCRM_cd4bacf172397e4ef0660bc619070951 } from '../../../components/admin/NavCRM'
+import { CrmOverview as CrmOverview_e83368c5bf27b82df3d7b86cecfb8f19 } from '../../../components/admin/CrmOverview'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -59,6 +61,8 @@ export const importMap = {
   "/components/admin/NavBadges#NavBadges": NavBadges_8bbe284b343d29b5a1f306213379dce6,
   "/components/admin/IframeNotice#IframeNotice": IframeNotice_c73e7da4bb179c7e7d7b05a3ba0a5ed9,
   "/components/admin/NavHome#NavHome": NavHome_87b591596d21f57e5a57f95f7f1d62c4,
+  "/components/admin/NavCRM#NavCRM": NavCRM_cd4bacf172397e4ef0660bc619070951,
+  "/components/admin/CrmOverview#CrmOverview": CrmOverview_e83368c5bf27b82df3d7b86cecfb8f19,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

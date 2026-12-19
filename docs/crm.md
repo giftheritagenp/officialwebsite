@@ -140,6 +140,40 @@ stable idempotency keys (provider protection is limited to 24 hours). After an
 uncertain email result outside that window, **check Loops' sending history**
 before manually retrying to avoid a duplicate email.
 
+## Backend CRM sidebar and recovery
+
+In the authenticated Payload admin, **CRM** is a disclosure in the left sidebar
+under Home. It is not part of the storefront. It links to the automatic
+Acquisition/Retention customer filters, all customers, consented saved bags,
+the delivery outbox, a local-config readiness overview and the recovery/privacy
+procedures. The three CRM collections are hidden from Payload's default sidebar
+via `admin.group: false`; their staff-only admin routes remain available.
+Staff can view records and status. Admins can run **Preview missing Twenty
+events**, confirm a backup, and queue at most 100 missing orders plus 100
+missing people per click via `/api/crm/admin/queue`. This writes only local
+idempotent Twenty outbox rows, never sends any provider request or historic
+email. Admins can requeue one blocked event at a time after checking the
+provider's delivery history; privacy-erased and stale receipt events cannot
+be replayed. The same-origin action needs an authenticated admin cookie and
+explicit confirmation. The worker remains the only sender; a queued item is
+**not** proof of delivery. Do not use these recovery controls during an open
+privacy-erasure window. Export/erase remains a separately guarded admin API,
+not an automatic browser button; see the procedure below.
+
+The readiness overview inspects local switches and required environment only:
+it cannot confirm a live Twenty instance, Loops webhook or email, cron health,
+provider billing, backups, or a successful migration. A passing code test or
+present credential is **not** a go-live sign-off. Rotate the seeded admin
+passwords, set a strong `PAYLOAD_SECRET`, disable the one-time `SEED_TOKEN`
+after onboarding, and run provider-side smoke checks before enabling CRM.
+A brand-new production SQLite file does not bootstrap itself: initialize the
+Payload schema and first Admin **privately** before starting the production
+server (see [CMS first run](cms.md#first-run)); never expose the first-user
+registration route on a public empty install. The browser smoke test
+`npm run qa:navigation -- http://127.0.0.1:<port>` needs disposable
+`QA_ADMIN_EMAIL` and `QA_ADMIN_PASSWORD`; it exercises the CRM sidebar,
+mobile/tablet storefront nav and noindex metadata without sending messages.
+
 ## Backfill and recovery
 
 Backfill repairs missed *Twenty* outbox inserts; the default never queues

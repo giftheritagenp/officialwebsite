@@ -50,12 +50,17 @@ export default buildConfig({
         dashboard: {
           Component: "/components/admin/Dashboard#Dashboard",
         },
+        crm: {
+          path: "/crm",
+          Component: "/components/admin/CrmOverview#CrmOverview",
+          meta: { title: "CRM", robots: { index: false, follow: false } },
+        },
       },
       // warn when the admin is embedded: third-party cookie blocking breaks sign-in
       beforeLogin: ["/components/admin/IframeNotice#IframeNotice"],
-      // sidebar: "Home" row above the groups, count badges on the rows that
-      // need a decision
-      beforeNavLinks: ["/components/admin/NavHome#NavHome"],
+      // The storefront-themed flat admin rail keeps CRM as one expandable
+      // backend-only section; the other navigation rows remain unchanged.
+      beforeNavLinks: ["/components/admin/NavHome#NavHome", "/components/admin/NavCRM#NavCRM"],
       afterNavLinks: ["/components/admin/NavBadges#NavBadges"],
       graphics: {
         Logo: "/components/admin/Brand#BrandLogo",

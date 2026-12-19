@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ import { useCart } from "@/lib/cart";
 /**
  * Fixed chrome: 32px announcement marquee + 56px nav (z-10, bone bg),
  * split nav — primary links left, centered wordmark, bag right.
- * Below 1024px: hamburger opens a full-screen menu panel.
+ * Through 1024px (tablet landscape): hamburger opens a full-screen panel.
  */
 export type HeaderAnnouncement = { message: string; link?: string | null };
 
@@ -37,6 +38,7 @@ export function Header({
       ? cmsAnnouncements
       : fallbackAnnouncements.map((message) => ({ message }));
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const [slideIndex, setSlideIndex] = useState(0);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const { count } = useCart();
@@ -167,6 +169,37 @@ export function Header({
           <span className={cn(styles.burgerLine, open && styles.burgerLineOpen)} />
         </button>
       </nav>
+
+      {/* The desktop Bag link is hidden through tablet widths. Keep its live cart count
+          one tap away on mobile/tablet, but never behind the open menu dialog. */}
+      {!open && (
+        <nav className={styles.bottomNav} aria-label="Mobile quick navigation">
+          <Link href="/" className={styles.bottomLink} aria-current={pathname === "/" ? "page" : undefined}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m3 11 9-7 9 7v9H3z" /><path d="M9 20v-6h6v6" />
+            </svg>
+            <span>Home</span>
+          </Link>
+          <Link href="/shop" className={styles.bottomLink}
+            aria-current={pathname === "/shop" || pathname.startsWith("/shop/") ? "page" : undefined}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9h18l-2-5H5zM5 9v11h14V9M9 20v-7h6v7" />
+            </svg>
+            <span>Shop</span>
+          </Link>
+          <Link href="/bag" className={styles.bottomLink}
+            aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}
+            aria-current={pathname === "/bag" || pathname === "/checkout" ? "page" : undefined}>
+            <span className={styles.bottomBagIcon}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 8h16l-1 12H5zM9 9V7a3 3 0 0 1 6 0v2" />
+              </svg>
+              {count > 0 && <span className={styles.bottomCount} aria-hidden="true">{count > 99 ? "99+" : count}</span>}
+            </span>
+            <span>Bag</span>
+          </Link>
+        </nav>
+      )}
 
       <AnimatePresence>
         {open && (

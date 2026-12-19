@@ -16,7 +16,8 @@ Payload ──▶ SQLite file (payload.db) + uploads in public/media
 
 ```bash
 npm install
-cp .env.example .env          # then set PAYLOAD_SECRET
+cp .env.example .env          # set random PAYLOAD_SECRET, SEED_TOKEN (32+),
+                              # and SEED_ADMIN_PASSWORD (20+); do not commit .env
 npm run dev                   # http://localhost:3000
 ```
 
@@ -26,15 +27,31 @@ npm run dev                   # http://localhost:3000
 | `DATABASE_URI` | SQLite location, default `file:./payload.db`. |
 | `NEXT_PUBLIC_SITE_URL` | Public origin for canonical links and absolute Open Graph/Twitter image URLs. Default `https://giftheritagenepal.com`. |
 | `PAYLOAD_SERVER_URL` | Optional absolute Payload origin for emails; uploads are relative by default. |
-| `SEED_TOKEN` | Shared secret for the seed/verification endpoints. |
+| `SEED_TOKEN` | Unique random secret of 32+ characters for one-time seeding and local snippets QA. Unset after onboarding. No default token is accepted. |
+| `SEED_ADMIN_PASSWORD` | Unique 20+ character admin password required when seeding a new database. Set `SEED_ADMIN_EMAIL` if the default shop contact address should not be used as the admin login. |
 
 ### Seed the catalogue
 
-With the server running:
+Seed only on a private/local network. Generate independent random values for
+`PAYLOAD_SECRET`, `SEED_TOKEN` and `SEED_ADMIN_PASSWORD` in your private env
+file before starting the server. With the server running and your token loaded
+into your shell environment, run:
 
 ```bash
-curl -X POST http://localhost:3000/api/seed -H "x-seed-token: dev-seed-token"
+curl --fail -X POST http://localhost:3000/api/seed -H "x-seed-token: ${SEED_TOKEN}"
 ```
+
+Never pass seed credentials through a public URL or commit them to Git. Disable
+seeding after use: unset `SEED_TOKEN` from the server's environment and restart.
+A new Payload database also exposes a first-user bootstrap route until an
+admin exists; **do not expose an empty database on the public internet**.
+Production `npm run start` expects an initialized Payload schema: a completely
+blank SQLite file returns an error rather than silently running a schema push.
+For a first installation, initialize the database with the private `npm run dev`
+first-run procedure above, create your Admin or run the token-guarded seed, and
+only then use the backed-up database with the production build. Never run the
+dev schema push against a populated production database; it can prompt to drop
+tables. Restore and rehearse backups before an upgrade.
 
 This creates the admin account, imports the product images, the five
 collections, six occasions, all 16 products (with variants and bestseller
@@ -57,9 +74,10 @@ candle, bowl and candle-jar images are illustrative concepts, not photographs
 of confirmed inventory or materials. Confirm specifications, dimensions and
 makers, and replace concepts with real product photos before publishing.
 
-For a newly seeded database, the default admin account is
-`hello.giftheritagenp@gmail.com` / `Heritage@2026` (or the value of
-`SEED_ADMIN_EMAIL` if set). Change the password after the first login.
+For a newly seeded database, the admin login email defaults to the shop contact
+address (or `SEED_ADMIN_EMAIL`), with the unique `SEED_ADMIN_PASSWORD` you
+provided. There is no built-in password. Use a password manager and enable
+appropriate host/network protections for `/admin`.
 
 Existing CMS databases retain their saved admin login and Store settings when
 code defaults change. If upgrading one, update **Store settings → Support email**
@@ -73,8 +91,8 @@ The admin cannot be signed into inside an embedded preview: browsers refuse
 third-party cookies in framed pages, so the session never sticks and the form
 re-renders. Run through **First run** above, then open
 <http://localhost:3000/admin> in a normal browser tab and sign in with the
-default account. Nothing about the login is broken there — framing is the only
-difference.
+admin credentials you configured. Nothing about the login is broken there —
+framing is the only difference.
 
 If the admin has to run inside a frame (a hosted preview pane), start the server
 with `PAYLOAD_COOKIE_CROSS_SITE=true` so the session cookie is issued
@@ -88,9 +106,9 @@ Two helpers when something looks wrong:
 
 ## Ten-minute tour
 
-For a freshly seeded database, open `/admin` and sign in with
-`hello.giftheritagenp@gmail.com` / `Heritage@2026`. For an existing database,
-use its current admin credentials.
+For a freshly seeded database, open `/admin` and sign in with your configured
+admin email and `SEED_ADMIN_PASSWORD`. For an existing database, use its current
+admin credentials.
 
 1. **Home** — the KPIs, the 14-day revenue chart, Top products, recent orders,
    low stock. Every number is live from the database.
@@ -307,7 +325,8 @@ DATABASE_URI=file:./payload.db npm run cms:testimonials:upgrade
 DATABASE_URI=file:./payload.db npm run cms:crm:upgrade
 npm run build
 npm run start
-# then POST /api/seed with your private SEED_TOKEN to import the three posts
+# then POST /api/seed once behind private network access with a 32+ character
+# SEED_TOKEN; unset it and restart when the import is complete
 ```
 
 With a seeded **local** dev server running, verify the real dashboard controls,

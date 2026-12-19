@@ -10,7 +10,7 @@ const isAdmin = (user: unknown): boolean =>
 export const Customers: CollectionConfig = {
   slug: "customers",
   admin: {
-    group: "CRM",
+    group: false, // grouped with the other CRM tools by NavCRM in the admin sidebar
     useAsTitle: "email",
     defaultColumns: ["email", "fullName", "journeySegment", "journeyOrderCount", "marketingStatus", "eligibleOrderCount", "lifetimeValueNpr"],
     description: "Payload-owned buyer identity, automatic order journey and separate marketing consent. Never copy this into staff Users.",

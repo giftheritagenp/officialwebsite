@@ -32,7 +32,8 @@
     "crm:tick": "node scripts/tick-crm.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
     "qa:checkout": "node --import tsx --test scripts/tests/checkout.test.mjs",
-    "qa:admin": "node scripts/admin-shots.mjs"
+    "qa:admin": "node scripts/admin-shots.mjs",
+    "qa:navigation": "node scripts/qa-navigation.mjs"
   },
   "dependencies": {
     "@libsql/client": "0.14.0",
