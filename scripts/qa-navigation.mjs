@@ -53,15 +53,15 @@ try {
         sidebar?.querySelector(`#nav-${slug}`)),
       nativeGroups: sidebar?.querySelectorAll(".nav-group").length,
       visible: crm && getComputedStyle(crm).display !== "none",
-      labels: rows.map((row) => row.querySelector(".nav__link-label")?.textContent.trim()),
+      labels: rows.map((row) => row.querySelector(".nav__link-label")?.textContent.trim().replace(/\s*\d+$/, "")),
       positions: rows.map((row) => row.getBoundingClientRect().top),
       more: sidebar?.querySelector(".ghn-nav-more")?.open,
       open: crm?.open,
     };
   });
   const expectedRows = ["Home", "Products", "Orders", "Discounts", "Collections", "Occasions",
-    "Media", "Payment Proofs", "CRM", "Blog", "Announcements", "Code Snippets", "Users"];
-  check("backend has thirteen primary rows in DOM and visual order: CRM ninth, Blog tenth",
+    "Media", "Payment Proofs", "CRM", "Blog", "Redirection", "Announcements", "Code Snippets", "Users"];
+  check("backend has primary rows in DOM and visual order: CRM ninth, Blog tenth",
     nav.labels.join("|") === expectedRows.join("|") &&
     nav.positions.every((top, index) => index === 0 || top > nav.positions[index - 1]));
   check("CRM is one collapsed disclosure; other CMS tools are secondary, not duplicate native rows",

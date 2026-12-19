@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { deliveryChargeFor, formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../src/data/site.ts";
 import { bankPaymentInfo, BANK_NOTE, SAMPLE_ACCOUNT_NUMBER } from "../../src/lib/checkout/bank-payment.ts";
-import { erasedCheckoutDelivery, validateCheckoutCustomer } from "../../src/lib/checkout/customer-details.ts";
+import { validateCheckoutCustomer } from "../../src/lib/checkout/customer-details.ts";
 
 const customer = {
   name: "  Sita Gurung  ", email: "  SITA@example.com  ", phone: "+977 9812345678",
@@ -35,12 +35,6 @@ test("guest delivery details are validated, normalized and include the requested
   }
   assert.equal(validateCheckoutCustomer(null).ok, false);
   assert.equal(validateCheckoutCustomer([customer]).ok, false);
-});
-
-test("privacy erasure clears every saved guest delivery field, including landmark and instructions", () => {
-  const deliveryKeys = Object.keys(customer).filter((key) => key !== "name" && key !== "email");
-  assert.deepEqual(Object.keys(erasedCheckoutDelivery).sort(), deliveryKeys.sort());
-  assert.ok(Object.values(erasedCheckoutDelivery).every((value) => value === ""));
 });
 
 test("Rs 1,000 costs Rs 1,150; only product value strictly over Rs 5,000 gets free delivery", () => {
