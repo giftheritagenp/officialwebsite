@@ -192,6 +192,41 @@ const footerInstagram = await page.$eval('footer nav[aria-label="Follow"] a', (l
 check("footer Instagram link opens the brand profile",
   footerInstagram.href === "https://www.instagram.com/giftheritagenepal/" &&
   footerInstagram.target === "_blank" && footerInstagram.rel?.includes("noopener"));
+const footerColumns = await page.$$eval('footer nav[aria-label]', (columns) =>
+  columns.map((column) => ({
+    title: column.getAttribute("aria-label"),
+    links: [...column.querySelectorAll("a")].map((link) => ({
+      label: link.textContent?.replace(/↗$/, "").trim(),
+      href: link.getAttribute("href"),
+      target: link.getAttribute("target"),
+      rel: link.getAttribute("rel"),
+    })),
+  })));
+check("footer Shop, Brand, Help and Follow links match the requested order and destinations",
+  JSON.stringify(footerColumns.slice(0, 4).map(({ title, links }) => ({
+    title, links: links.map(({ label, href }) => [label, href]),
+  }))) === JSON.stringify([
+    { title: "Shop", links: [["All Products", "/shop"], ["Collection", "/collection"],
+      ["Occasions", "/occasions"], ["New Arrivals", "/shop?filter=new"]] },
+    { title: "Brand", links: [["About", "/about"], ["Journal", "/journal"]] },
+    { title: "Help", links: [["Help & FAQ", "/help"], ["Contact", "/contact"],
+      ["Shipping & Returns", "/help#shipping"]] },
+    { title: "Follow", links: [
+      ["Instagram", "https://www.instagram.com/giftheritagenepal/"],
+      ["Facebook", "https://www.facebook.com/giftheritagenp/"],
+      ["Tiktok", "https://www.tiktok.com/@giftheritagenepal"],
+      ["Whatsapp", "https://wa.me/+977976-9686192"],
+    ] },
+  ]));
+check("footer social links open safely in a new tab and Studio stays unchanged",
+  footerColumns[3].links.every(({ target, rel }) =>
+    target === "_blank" && rel?.includes("noopener") && rel?.includes("noreferrer")) &&
+  JSON.stringify(footerColumns[4]) === JSON.stringify({
+    title: "Studio", links: [
+      { label: "Bhaktapur, Nepal", href: "/about", target: null, rel: null },
+      { label: officialEmail, href: `mailto:${officialEmail}`, target: null, rel: null },
+    ],
+  }));
 await page.click('footer nav[aria-label="Help"] a[href="/help"]');
 await page.waitForFunction(() => location.pathname === "/help");
 check("footer Help link still opens the Help page", new URL(page.url()).pathname === "/help");
@@ -1137,9 +1172,6 @@ check("gifting CTA describes the business without a drop or waitlist",
 check("gifting CTA links to the gift edit",
   giftingCTA.link === "/shop?filter=gift" && /gift edit/i.test(giftingCTA.button ?? ""),
   giftingCTA.link ?? "missing link");
-check("footer's thoughtful gifting link reaches the CTA",
-  await page.$eval('footer a[href="/#gifting"]', (link) =>
-    Boolean(document.getElementById(link.hash.slice(1)))));
 for (const width of [1440, 360]) {
   if (width === 360) {
     await page.setViewport({ width, height: 780 });

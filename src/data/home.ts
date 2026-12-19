@@ -415,7 +415,7 @@ export const footer = {
   columns: [
     {
       title: "Shop",
-      links: ["All products", "Collection", "Occasions", "New arrivals", "Gift edit", "Thoughtful gifting"],
+      links: ["All Products", "Collection", "Occasions", "New Arrivals"],
     },
     {
       title: "Brand",
@@ -423,11 +423,11 @@ export const footer = {
     },
     {
       title: "Help",
-      links: ["Help & FAQ", "Contact", "Shipping & returns"],
+      links: ["Help & FAQ", "Contact", "Shipping & Returns"],
     },
     {
       title: "Follow",
-      links: ["Instagram", "TikTok", "YouTube", "Pinterest"],
+      links: ["Instagram", "Facebook", "Tiktok", "Whatsapp"],
     },
     {
       title: "Studio",
