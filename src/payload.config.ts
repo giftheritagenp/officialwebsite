@@ -2,7 +2,8 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
-import { postgresAdapter } from "@payloadcms/db-postgres";
+import { pushDevSchema } from "@payloadcms/drizzle";
+import { postgresAdapter, type PostgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
@@ -138,6 +139,23 @@ export default buildConfig({
   // Production schema changes use additive SQL, never destructive schema push.
   onInit: async (payload) => {
     if (process.env.NEXT_PHASE === "phase-production-build") return;
+
+    // One-time bootstrap for an explicitly opted-in, completely empty Neon DB.
+    // Refuse to push into any non-empty schema; regular production deploys stay
+    // migration-driven and never auto-sync their database schema.
+    if (process.env.PAYLOAD_INIT_EMPTY_POSTGRES === "true" && usesPostgres) {
+      const adapter = payload.db as unknown as PostgresAdapter;
+      const existingTables = await adapter.pool.query<{ table_name: string }>(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'",
+      );
+      if (existingTables.rows.length === 0) {
+        payload.logger.warn("[payload] Initializing Payload schema in the opted-in empty PostgreSQL database.");
+        await pushDevSchema(adapter as never);
+      } else {
+        payload.logger.info("[payload] Skipping empty-Postgres bootstrap because the database already contains tables.");
+      }
+    }
+
     if (process.env.NODE_ENV === "production" && !usesPostgres) {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeCustomersSchema(payload.db as unknown as SQLiteAdapter);
