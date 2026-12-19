@@ -9,8 +9,8 @@ import { NavHome } from "./NavHome";
 
 type Entry = { label: string; slug: string; type: "collection" | "global" };
 
-// One ordered source of truth for the twelve primary backend rows. Keep CRM a
-// disclosure in this list, not a collection link or a separate top-level group.
+// Primary backend rows in DOM and keyboard order. Keep CRM a disclosure in
+// this list and Blog immediately after it, never inside More tools.
 const beforeCRM: Entry[] = [
   { label: "Products", slug: "products", type: "collection" },
   { label: "Orders", slug: "orders", type: "collection" },
@@ -21,14 +21,14 @@ const beforeCRM: Entry[] = [
   { label: "Payment Proofs", slug: "payment-proofs", type: "collection" },
 ];
 const afterCRM: Entry[] = [
+  { label: "Blog", slug: "blog-posts", type: "collection" },
   { label: "Announcements", slug: "announcements", type: "collection" },
   { label: "Code Snippets", slug: "code-snippets", type: "global" },
   { label: "Users", slug: "users", type: "collection" },
 ];
-// These existing CMS screens remain reachable, but no longer interrupt the
+// These existing CMS screens remain reachable without interrupting the
 // requested shop-operations hierarchy. The disclosure is closed by default.
 const otherTools: Entry[] = [
-  { label: "Blog posts", slug: "blog-posts", type: "collection" },
   { label: "Testimonials", slug: "testimonials", type: "collection" },
   { label: "Store settings", slug: "store-settings", type: "global" },
   { label: "Collection page", slug: "collection-page", type: "global" },

@@ -118,8 +118,8 @@ h1,
 /* ============================================================
    Left sidebar — pill rows, icon column, count badges
    ------------------------------------------------------------
-   Twelve primary rows share one DOM/keyboard order, with CRM as a disclosure
-   at position nine. Unlisted CMS tools sit in a separate collapsed section.
+   Primary rows share one DOM/keyboard order: CRM is a disclosure at position
+   nine, with Blog directly after it. Less-used CMS tools are collapsed below.
    The current page gets a tinted fill and dark tab; icons inherit row colour.
    ============================================================ */
 
@@ -368,8 +368,8 @@ h1,
   outline-offset: -2px;
 }
 
-/* Infrequent CMS sections remain discoverable without interleaving the
-   twelve requested top-level destinations. */
+/* Infrequent CMS sections remain discoverable below the thirteen primary
+   destinations. */
 .ghn-nav-more {
   border-top: 1px solid var(--ghn-ink-8);
   padding-top: 10px;
@@ -435,6 +435,10 @@ h1,
 
 .nav__link#nav-products {
   --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l8 4.4v9.2L12 21l-8-4.4V7.4z'/><path d='M4 7.4l8 4.4 8-4.4M12 11.8V21'/></svg>");
+}
+
+.nav__link#nav-blog-posts {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='3' width='14' height='18' rx='2'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>");
 }
 
 .nav__link#nav-product-collections {

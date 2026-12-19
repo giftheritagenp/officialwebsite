@@ -79,8 +79,8 @@ try {
     };
   });
   const expectedRows = ["Home", "Products", "Orders", "Discounts", "Collections", "Occasions",
-    "Media", "Payment Proofs", "CRM", "Announcements", "Code Snippets", "Users"];
-  check("backend has exactly twelve primary rows in DOM and visual order, with CRM ninth",
+    "Media", "Payment Proofs", "CRM", "Blog", "Announcements", "Code Snippets", "Users"];
+  check("backend has thirteen primary rows in DOM and visual order: CRM ninth, Blog tenth",
     nav.labels.join("|") === expectedRows.join("|") &&
     nav.positions.every((top, index) => index === 0 || top > nav.positions[index - 1]));
   check("CRM is one collapsed disclosure; other CMS tools are secondary, not duplicate native rows",
@@ -93,17 +93,25 @@ try {
   await page.keyboard.press("Tab");
   check("keyboard order follows Payment Proofs → CRM",
     await page.evaluate(() => document.activeElement?.matches(".ghn-nav-crm__toggle")));
+  await page.keyboard.press("Tab");
+  check("keyboard order follows CRM → Blog",
+    await page.evaluate(() => document.activeElement?.id === "nav-blog-posts"));
   check("pinned laptop sidebar is interactive, not Payload-inert",
     await page.$eval("aside.nav", (node) => !node.inert));
   await page.click(".ghn-nav-more > summary");
   check("unlisted CMS tools stay reachable under More tools",
     await page.$eval(".ghn-nav-more", (node) => node.open) &&
     (await page.$$eval(".ghn-nav-more__links a", (nodes) => nodes.map((node) => node.textContent.trim()))).join("|") ===
-    "Blog posts|Testimonials|Store settings|Collection page|Occasions page");
-  await page.click("#nav-blog-posts");
-  await page.waitForFunction(() => location.pathname === "/admin/collections/blog-posts");
+    "Testimonials|Store settings|Collection page|Occasions page");
+  await page.click("#nav-testimonials");
+  await page.waitForFunction(() => location.pathname === "/admin/collections/testimonials");
   check("an extra CMS route opens with its disclosure expanded",
     await page.$eval(".ghn-nav-more", (node) => node.open));
+  await page.click("#nav-blog-posts");
+  await page.waitForFunction(() => location.pathname === "/admin/collections/blog-posts");
+  check("Blog opens as a primary row outside More tools",
+    await page.$('a#nav-blog-posts[aria-current="page"]') !== null &&
+    await page.$(".ghn-nav-more__links #nav-blog-posts") === null);
   await page.goto(`${base}/admin`, { waitUntil: "networkidle2" });
   await pause(650);
   await page.click(".ghn-nav-crm > summary");
@@ -172,7 +180,7 @@ try {
     await pause(400); // wait for Payload's off-canvas grid transition
     const mobileRows = await page.$$eval(".ghn-nav-menu > .nav__link, .ghn-nav-menu > .ghn-nav-crm",
       (nodes) => nodes.map((node) => node.querySelector(".nav__link-label")?.textContent.trim()));
-    check(`${width}px: drawer preserves the twelve-row hierarchy`, mobileRows.join("|") === expectedRows.join("|"));
+    check(`${width}px: drawer preserves the thirteen-row hierarchy`, mobileRows.join("|") === expectedRows.join("|"));
     await page.click(".ghn-nav-crm > summary");
     const state = await page.evaluate(() => {
       window.scrollTo({ left: 1000, top: 0, behavior: "instant" });
@@ -193,7 +201,15 @@ try {
       await pause(400);
       check("phone CRM view with drawer open passes axe accessibility rules",
         (await auditCrm(page)).length === 0);
-      await page.click("#nav-users"); // below the expanded CRM: the drawer must scroll to it
+      // The thirteenth row is below the expanded CRM on a phone; scroll the
+      // drawer itself as a person would, rather than asking Puppeteer to move
+      // the entire admin document behind the drawer.
+      await page.$eval(".nav__scroll", (drawer) => {
+        drawer.scrollTop += drawer.querySelector("#nav-users").getBoundingClientRect().bottom -
+          drawer.getBoundingClientRect().bottom + 20;
+      });
+      await page.waitForFunction(() => document.querySelector("#nav-users")?.getBoundingClientRect().bottom <= innerHeight);
+      await page.click("#nav-users");
       await page.waitForFunction(() => location.pathname === "/admin/collections/users");
       check("phone can reach Users after scrolling past the CRM submenu",
         await page.$('a#nav-users[aria-current="page"]') !== null);
