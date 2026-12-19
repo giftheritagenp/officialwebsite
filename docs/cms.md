@@ -42,11 +42,18 @@ is unset or uses a `file:` URL.
 **Do not point the live site at a new Neon database until its schema and data
 are ready.** SQLite contents are not copied to Neon automatically, and the
 existing production-only additive schema upgrades are SQLite-specific. PostgreSQL
-requires Payload migrations generated and applied for this app’s current
-collections/globals before production use. Back up the SQLite database and
-uploads, then plan/import the records and media separately; verify that the
-admin user exists in Neon before switching the live deployment. Do not set a
-schema-push or destructive database-reset flag in production.
+normally requires Payload migrations generated and applied for this app’s current
+collections/globals before production use. For a verified, completely empty
+Neon database only, the one-time `PAYLOAD_INIT_EMPTY_POSTGRES=true` bootstrap
+can create the schema on the first runtime request. It checks for existing
+current-schema tables and refuses to push if any exist. Remove the flag from
+Vercel after the first successful `/admin` request, then use versioned Payload
+migrations for future schema changes. Do not use this bootstrap on a database
+with data, or set any destructive database-reset flag in production.
+
+SQLite contents are not copied to Neon automatically. Back up the SQLite
+database and uploads, then plan/import records and media separately if they
+must be retained. The new empty database will need a new first admin account.
 
 ### Seed the catalogue
 

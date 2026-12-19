@@ -1,4 +1,3 @@
-import config from "@payload-config";
 import { getPayload } from "payload";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -23,6 +22,14 @@ type RedirectGlobal = typeof globalThis & { __giftHeritageRedirectCache?: Redire
 
 const cacheRoot = globalThis as RedirectGlobal;
 const CACHE_TTL_MS = 10_000;
+
+// Resolve the Payload config lazily: Redirects hooks import this module while
+// the config itself is still being evaluated. A top-level config import creates
+// a cycle that breaks Payload CLI commands such as migrate:create.
+async function getConfiguredPayload() {
+  const { default: config } = await import("@payload-config");
+  return getPayload({ config });
+}
 const INTERNAL_PREFIXES = ["/admin", "/api", "/_next", "/_vercel"];
 
 export function clearRedirectRulesCache() {
@@ -39,7 +46,7 @@ async function activeRules(): Promise<RedirectRule[]> {
   const cache: RedirectCache = { expiresAt: Date.now() + CACHE_TTL_MS, rules: [] };
   cacheRoot.__giftHeritageRedirectCache = cache;
   cache.pending = (async () => {
-    const payload = await getPayload({ config });
+    const payload = await getConfiguredPayload();
     const docs: RedirectRule[] = [];
     for (let page = 1; ; page += 1) {
       const result = await payload.find({
@@ -122,7 +129,7 @@ function buildDestination(rule: RedirectRule, request: NextRequest, match: RegEx
 
 async function incrementHit(rule: RedirectRule) {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getConfiguredPayload();
     rule.hits = (rule.hits ?? 0) + 1;
     await payload.update({
       collection: "redirects",
