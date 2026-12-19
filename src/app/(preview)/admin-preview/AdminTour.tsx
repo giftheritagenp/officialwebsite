@@ -28,6 +28,16 @@ export function AdminTour({ initialScreen }: { initialScreen: string }) {
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
+  const scrollContentIntoView = () => {
+    const content = contentRef.current;
+    if (!content) return;
+    const marginTop = Number.parseFloat(getComputedStyle(content).scrollMarginTop) || 0;
+    window.scrollTo({
+      top: content.getBoundingClientRect().top + window.scrollY - marginTop,
+      behavior: "instant",
+    });
+  };
+
   const navigate = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     // Preserve standard links for no-JS, middle clicks and open-in-new-tab.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -38,11 +48,13 @@ export function AdminTour({ initialScreen }: { initialScreen: string }) {
     if (screen !== id) {
       window.history.pushState(null, "", hrefFor(id));
       setScreen(id);
+      // Wait for React to commit the selected view; a shorter screenshot can
+      // shrink the document and clamp an immediate scroll to the old position.
+      if (!fromViewTabs) requestAnimationFrame(scrollContentIntoView);
+    } else if (!fromViewTabs) {
+      // Selecting the active section still returns its content to view.
+      scrollContentIntoView();
     }
-    // The tabs sit next to the image, so don't jump above them while cycling
-    // screenshots. A choice from the sticky sidebar or phone menu should bring
-    // the selected section back into view, even when it was already selected.
-    if (!fromViewTabs) contentRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
 
   const screenLink = (id: string) => ({ href: hrefFor(id), onClick: (event: MouseEvent<HTMLAnchorElement>) => navigate(event, id) });
