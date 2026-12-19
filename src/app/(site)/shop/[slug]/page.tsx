@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RichText } from "@payloadcms/richtext-lexical/react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -7,7 +8,8 @@ import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { allProducts, getProduct, getProductDetail, legacyProducts } from "@/data/site";
 import { brand } from "@/data/home";
-import { getCmsOnlyProduct, getUploadedProductVideos } from "@/lib/grouped-catalogue";
+import { getCmsOnlyProduct, getProductCmsContent } from "@/lib/grouped-catalogue";
+import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
 import { getProductSeo } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph, productEntity } from "@/lib/structured-data";
@@ -50,11 +52,19 @@ export default async function ProductPage({
   const product = staticProduct ?? cmsItem?.product;
   if (!product) notFound();
 
-  const detail = staticProduct ? getProductDetail(staticProduct) : cmsItem!.detail;
+  const staticDetail = staticProduct ? getProductDetail(staticProduct) : null;
+  const cmsContent = staticProduct ? await getProductCmsContent(slug) : null;
+  const detail = staticProduct
+    ? {
+        ...staticDetail!,
+        description: cmsContent?.description || staticDetail!.description,
+        descriptionContent: cmsContent?.descriptionContent,
+      }
+    : cmsItem!.detail;
   const media = staticProduct
     ? [
         ...detail.gallery.map((src) => ({ type: "image" as const, src })),
-        ...(await getUploadedProductVideos(slug)),
+        ...(cmsContent?.videos ?? []),
       ]
     : detail.media ?? detail.gallery.map((src) => ({ type: "image" as const, src }));
   const seo = await getProductSeo(slug);
@@ -120,7 +130,13 @@ export default async function ProductPage({
             </p>
           )}
           {showExcerpt && <p className={styles.copy}>{excerpt}</p>}
-          <p className={styles.copy}>{detail.description}</p>
+          {detail.descriptionContent ? (
+            <div className={`${styles.copy} ${styles.productDescription}`}>
+              <RichText data={detail.descriptionContent} converters={blogContentConverters} disableContainer />
+            </div>
+          ) : (
+            <p className={styles.copy}>{detail.description}</p>
+          )}
 
           <BuyPanel product={product} sizes={detail.sizes} />
 

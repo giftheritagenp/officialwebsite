@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 
+import { richContentEditor } from "@/fields/blog-editor/editor";
 import { seoFields } from "@/fields/seo";
 import { revalidateStorefront } from "@/lib/revalidate";
 
@@ -36,7 +37,15 @@ export const BlogPosts: CollectionConfig = {
         { name: "readTime", type: "text", label: "Reading time", admin: { placeholder: "5 min" } },
       ],
     },
-    { name: "body", type: "richText", label: "Article body" },
+    {
+      name: "body",
+      type: "richText",
+      label: "Article body",
+      admin: {
+        description: "Build a responsive article from paragraphs, H1–H6 headings, lists, quotes, images, galleries, tables, buttons, columns, media/text, embeds, spacers and separators. Type / to insert a block.",
+      },
+      editor: richContentEditor("Start with a paragraph, or type / to add a content block…"),
+    },
     {
       name: "conceptImage", type: "checkbox", label: "Featured image is an illustrative concept", defaultValue: false,
       admin: { description: "Display the illustrative-concept badge until a real photo replaces it." },
