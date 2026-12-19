@@ -51,8 +51,14 @@ export const Products: CollectionConfig = {
                   type: "array",
                   label: "Photos & video",
                   fields: [
-                    { name: "image", type: "upload", relationTo: "media" },
-                    { name: "videoUrl", type: "text", label: "Video URL (optional)" },
+                    {
+                      name: "image", type: "upload", relationTo: "media", label: "Uploaded photo or video",
+                      admin: { description: "Choose an original file from Media. Uploaded videos play directly on the product page without transcoding." },
+                    },
+                    {
+                      name: "videoUrl", type: "text", label: "External video URL (optional)",
+                      admin: { description: "External hosts may compress videos. Upload to Media and select it above for original-file playback on this site." },
+                    },
                   ],
                 },
               ],

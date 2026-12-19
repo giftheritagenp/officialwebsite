@@ -45,6 +45,7 @@ export const StoreSettings: GlobalConfig = {
           type: "upload",
           relationTo: "media",
           label: "Bank QR code",
+          filterOptions: { mimeType: { contains: "image/" } },
           admin: {
             description:
               "Upload the QR from your bank. Leave empty to use the default at /images/payment-qr.png.",

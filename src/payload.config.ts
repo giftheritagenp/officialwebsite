@@ -1,10 +1,10 @@
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
 import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
-import sharp from "sharp";
 
 import { Announcements } from "./collections/Announcements";
 import { BlogPosts } from "./collections/BlogPosts";
@@ -80,6 +80,15 @@ export default buildConfig({
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
     }
   },
-  sharp,
+  // No Sharp pipeline: Payload otherwise re-encodes animated GIF/WebP/TIFF
+  // even when no resize is configured. Header probes still read dimensions;
+  // original photo, animation and video bytes are saved unmodified.
+  // Stream large uploads to disk instead of buffering entire videos in RAM.
+  upload: {
+    useTempFiles: true,
+    tempFileDir: path.join(os.tmpdir(), "gift-heritage-uploads"),
+    limits: { fileSize: 256 * 1024 * 1024 },
+    requestSizeLimit: 257 * 1024 * 1024,
+  },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
 });

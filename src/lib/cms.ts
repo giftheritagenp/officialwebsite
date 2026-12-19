@@ -117,12 +117,12 @@ export const getBestsellerProducts = cache(async (): Promise<Product[]> => {
       const gallery = (doc.story?.gallery ?? [])
         .map((item: { image?: unknown }) => {
           const image = item.image as
-            | { url?: string | null; sizes?: { card?: { url?: string | null } } }
+            | { url?: string | null; mimeType?: string | null }
             | number
             | null
             | undefined;
-          if (!image || typeof image !== "object") return null;
-          return relativeMediaUrl(image.sizes?.card?.url ?? image.url);
+          if (!image || typeof image !== "object" || image.mimeType?.startsWith("video/")) return null;
+          return relativeMediaUrl(image.url);
         })
         .filter((url: string | null | undefined): url is string => Boolean(url));
       const slug = doc.meta?.slug ?? doc.sku;
