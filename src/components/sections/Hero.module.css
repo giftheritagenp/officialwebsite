@@ -103,6 +103,10 @@
   margin-top: 40px;
 }
 
+.hero:not(.collectionHero) .actions > a:hover {
+  color: var(--white);
+}
+
 .meta {
   list-style: none;
   margin: 40px 0 0;
