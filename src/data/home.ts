@@ -35,10 +35,10 @@ export const hero = {
   ctaPrimary: "Shop the collection",
   ctaSecondary: "Explore gifts",
   meta: [
-    "Est. 2019 — Bhaktapur",
-    "Candles · Bowls & Jars · Soaps",
-    "Apparel & lights",
-    "Gift-wrapped by hand",
+    { title: "Fast Delivery", description: "Delivery within 2 business days" },
+    { title: "Cash on Delivery Available", description: "Pay when your order arrives at your door" },
+    { title: "100% Genuine Products", description: "Authentic items, quality checked before dispatch" },
+    { title: "Dedicated Support", description: "Reach us anytime via call, WhatsApp, or email" },
   ],
 };
 
