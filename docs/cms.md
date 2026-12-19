@@ -105,16 +105,20 @@ use its current admin credentials.
    and it shows on the dashboard pill.
 5. **Discounts** — edit `WELCOME10` to 20% and try it at checkout; the bag
    total updates. Set `active` off and the code is rejected with a reason.
-6. **Announcements** — edit a message (or add one); the bar above the storefront
+6. **Testimonials** — immediately below Discounts in the left menu. Add a
+   customer's name, 1–5-star rating, content and Bought Product. Once a real
+   entry exists, the homepage shows editor-managed testimonials and calculates
+   their average rating and count without changing the existing card design.
+7. **Announcements** — edit a message (or add one); the bar above the storefront
    header picks it up and cycles through it every 5s. `Store settings` switches
    between slide and marquee, or turns the bar off.
-7. **Code snippets** — paste a tag into Head, save, then view source on the
+8. **Code snippets** — paste a tag into Head, save, then view source on the
    storefront: it sits between `<head>` and `</head>`. Body code appears as the
    first thing inside `<body>`; footer code inside `<footer>`. `npm run
    cms:verify` proves the placement automatically.
-8. **Media** — image and video uploads are kept as their original files and
+9. **Media** — image and video uploads are kept as their original files and
    served from `/api/media/file/...`; no new resized copies are generated.
-9. **Users** — add a second admin account, or change the seeded password.
+10. **Users** — add a second admin account, or change the seeded password.
 
 ### Sign-in loops? Open the admin in its own tab
 
@@ -138,9 +142,29 @@ there.
 | **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
 | **Orders** | Created by the storefront checkout; staff update status. |
 | **Discounts** | Codes validated server-side at checkout. |
+| **Testimonials** | Customer name, rating, content and Bought Product for the existing homepage reviews rail; no customer image. |
 | **Announcements** | Messages for the sliding bar above the header. |
 | **Media** | Original image and video files, served without resizing or transcoding. |
 | **Users** | Admin accounts. |
+
+### Homepage testimonials
+
+The **Testimonials** row appears directly below Discounts in the flat admin
+sidebar. Create a record with **Customer's name**, **Rating** (one to
+five stars), **Content** (up to 180 characters) and **Bought Product** (a text
+label, so historical or non-catalogue purchases can still be named). No
+customer photo is collected or displayed. Admins can edit or delete records;
+saving revalidates the homepage immediately.
+
+Until the first record is added, the existing checked-in reviews remain on the
+homepage so its current layout stays intact. Once records exist, the rail shows
+**only** CMS testimonials, newest first; the heading's average and count are
+computed from those displayed entries (not the old hard-coded 4.9/312), and
+the count is labelled *customer testimonials*, not *verified reviews*. If the
+collection becomes empty again or the CMS is unavailable, the checked-in
+fallback returns. The card structure, dimensions, motion and CSS are unchanged.
+Replace the illustrative fallback quotes with genuine customer feedback before
+relying on them as social proof.
 
 ### Media quality and future uploads
 
@@ -265,15 +289,16 @@ visible from checked-in data.
 ### Existing production SQLite database
 
 Back up `payload.db` **and** `public/media` first. For an existing production
-database, run this additive, idempotent upgrade against the same `DATABASE_URI`
+database, run these additive, idempotent upgrades against the same `DATABASE_URI`
 **before the production build**, then build/start and run `/api/seed` once to
 import the three pre-existing articles. Do not use Payload's development schema
-push on live data. The upgrade also runs safely on production startup in case
+push on live data. Both upgrades also run safely on production startup in case
 the pre-build step was missed; development performs the usual Payload schema
-push. It never alters existing product SEO values or category records.
+push. Neither alters existing product SEO values or category records.
 
 ```bash
 DATABASE_URI=file:./payload.db npm run cms:seo:upgrade
+DATABASE_URI=file:./payload.db npm run cms:testimonials:upgrade
 npm run build
 npm run start
 # then POST /api/seed with your private SEED_TOKEN to import the three posts
@@ -444,7 +469,7 @@ support email.
   retain their original type: self-hosted condensed **Mona Sans** on the
   storefront and **Helvetica** in the admin. Neither layout needs an external
   font request.
-- The sidebar is one flat column of twelve pill rows on a white rail: a 20px
+- The sidebar is one flat column of thirteen pill rows on a white rail: a 20px
   icon per row (CSS mask, so it takes the row's colour), 15px labels, 10px
   between rows and no group headers. The current page gets a pale success-green
   fill, a matching hairline and a 26px ink tab at its left edge. Counts ride on
@@ -472,6 +497,7 @@ support email.
 | `npm run cms:verify` | head/body/footer snippet placement |
 | `npm run qa:social-schema` | Read-only rendered Open Graph, Twitter and JSON-LD sweep across sitemap, filtered and noindex routes |
 | `npm run qa:seo` | Local-only dashboard save/CMS creation tests; mutates and then restores/deletes temporary fixtures |
+| `npm run qa:testimonials` | Local-only Testimonials sidebar, validation, create/edit/delete and rendered-homepage checks; cleans up its own fixtures |
 | `npm run qa:admin` | admin screens/admin overflow at 320–2560px |
 | `npm run conformance` | layout conformance (grid, wordmark scale) |
 

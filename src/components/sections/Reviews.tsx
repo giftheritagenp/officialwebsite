@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./Reviews.module.css";
-import { reviews } from "@/data/home";
+import type { HomepageTestimonials } from "@/lib/cms";
 import { motion } from "framer-motion";
 import { useScrollRegion } from "@/lib/useScrollRegion";
 import { enterContainer, enterItem } from "@/lib/motion";
@@ -10,7 +10,7 @@ import { enterContainer, enterItem } from "@/lib/motion";
  * Reviews — rating headline (count-up) plus a horizontal snap scroller
  * of bordered 340×515 cards (quote / name / city / item bought).
  */
-export function Reviews() {
+export function Reviews({ reviews }: { reviews: HomepageTestimonials }) {
   const { ref, regionProps } = useScrollRegion("Customer reviews — scroll for more");
 
   return (
@@ -42,14 +42,14 @@ export function Reviews() {
           viewport={{ once: true, margin: "-60px" }}
         >
           {reviews.items.map((r) => (
-            <motion.figure key={r.name} className={styles.card} variants={enterItem}>
-              <span className={styles.stars} aria-label="5 out of 5 stars">
-                ★★★★★
+            <motion.figure key={r.id} className={styles.card} variants={enterItem}>
+              <span className={styles.stars} aria-label={`${r.rating} out of 5 stars`}>
+                {"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}
               </span>
               <blockquote className={styles.quote}>“{r.quote}”</blockquote>
               <figcaption className={styles.caption}>
                 <span className={styles.name}>
-                  {r.name} — {r.city}
+                  {r.name}{r.city ? ` — ${r.city}` : ""}
                 </span>
                 <span className={styles.bought}>Bought: {r.bought}</span>
               </figcaption>

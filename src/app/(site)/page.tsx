@@ -9,7 +9,7 @@ import { Reviews } from "@/components/sections/Reviews";
 import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { GiftingCTA } from "@/components/sections/GiftingCTA";
-import { getBestsellerProducts } from "@/lib/cms";
+import { getBestsellerProducts, getHomepageTestimonials } from "@/lib/cms";
 import { getJournalArticles } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { homeGraph, JsonLd } from "@/lib/structured-data";
@@ -21,7 +21,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Home() {
-  const [bestsellerProducts, journalArticles] = await Promise.all([getBestsellerProducts(), getJournalArticles()]);
+  const [bestsellerProducts, journalArticles, testimonials] = await Promise.all([
+    getBestsellerProducts(), getJournalArticles(), getHomepageTestimonials(),
+  ]);
 
   return (
     <>
@@ -32,7 +34,7 @@ export default async function Home() {
       <StripMarquee />
       <Bestsellers products={bestsellerProducts} />
       <Process />
-      <Reviews />
+      <Reviews reviews={testimonials} />
       <Journal articles={journalArticles} />
       <Instagram />
       <GiftingCTA />
