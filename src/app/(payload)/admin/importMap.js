@@ -32,7 +32,6 @@ import { BrandLogo as BrandLogo_81fda60f3e3709e861f40982a767707d } from '../../.
 import { LoginWelcome as LoginWelcome_a8cc6f5d2dc08727fd6734a3818ec46d } from '../../../components/admin/LoginWelcome'
 import { IframeNotice as IframeNotice_c73e7da4bb179c7e7d7b05a3ba0a5ed9 } from '../../../components/admin/IframeNotice'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
-import { CrmOverview as CrmOverview_e83368c5bf27b82df3d7b86cecfb8f19 } from '../../../components/admin/CrmOverview'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -71,6 +70,5 @@ export const importMap = {
   "/components/admin/LoginWelcome#LoginWelcome": LoginWelcome_a8cc6f5d2dc08727fd6734a3818ec46d,
   "/components/admin/IframeNotice#IframeNotice": IframeNotice_c73e7da4bb179c7e7d7b05a3ba0a5ed9,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
-  "/components/admin/CrmOverview#CrmOverview": CrmOverview_e83368c5bf27b82df3d7b86cecfb8f19,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

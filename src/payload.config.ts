@@ -18,7 +18,6 @@ import { PaymentProofs } from "./collections/PaymentProofs";
 import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
 import { Redirects } from "./collections/Redirects";
-import { SavedCarts } from "./collections/SavedCarts";
 import { Testimonials } from "./collections/Testimonials";
 import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
