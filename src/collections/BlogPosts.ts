@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { richContentEditor } from "@/fields/blog-editor/editor";
 import { seoFields } from "@/fields/seo";
+import { createSlugChangeRedirect } from "@/lib/redirects/slug-change";
 import { revalidateStorefront } from "@/lib/revalidate";
 
 /** Each journal article has its own editable content and SEO, including the
@@ -53,7 +54,21 @@ export const BlogPosts: CollectionConfig = {
     { name: "meta", type: "group", label: "On-page SEO", fields: seoFields("Visible lead and journal-card summary; used as the meta-description fallback.") },
   ],
   hooks: {
-    afterChange: [() => revalidateStorefront()],
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        if (previousDoc?.status === "published" && doc.status === "published") {
+          await createSlugChangeRedirect({
+            payload: req.payload,
+            previousSlug: previousDoc.slug,
+            nextSlug: doc.slug,
+            prefix: "/journal",
+            category: "journal",
+          });
+        }
+        return doc;
+      },
+      () => revalidateStorefront(),
+    ],
     afterDelete: [() => revalidateStorefront()],
   },
 };

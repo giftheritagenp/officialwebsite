@@ -17,6 +17,7 @@ import { Orders } from "./collections/Orders";
 import { PaymentProofs } from "./collections/PaymentProofs";
 import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
+import { Redirects } from "./collections/Redirects";
 import { SavedCarts } from "./collections/SavedCarts";
 import { Testimonials } from "./collections/Testimonials";
 import { Users } from "./collections/Users";
@@ -28,6 +29,7 @@ import { upgradeCrmSchema } from "./lib/crm/schema-upgrade";
 import { dispatchCrmEvents } from "./lib/crm/worker";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
+import { upgradeRedirectsSchema } from "./lib/redirects/schema-upgrade";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -73,6 +75,7 @@ export default buildConfig({
     ProductCollections,
     Occasions,
     BlogPosts,
+    Redirects,
     Orders,
     PaymentProofs,
     Discounts,
@@ -119,6 +122,7 @@ export default buildConfig({
     if (process.env.NODE_ENV === "production") {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
+      await upgradeRedirectsSchema(payload.db as unknown as SQLiteAdapter);
     }
     await upgradeCrmSchema(payload.db as unknown as SQLiteAdapter);
   },
