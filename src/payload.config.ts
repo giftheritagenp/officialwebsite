@@ -58,10 +58,9 @@ export default buildConfig({
       },
       // warn when the admin is embedded: third-party cookie blocking breaks sign-in
       beforeLogin: ["/components/admin/IframeNotice#IframeNotice"],
-      // The storefront-themed flat admin rail keeps CRM as one expandable
-      // backend-only section; the other navigation rows remain unchanged.
-      beforeNavLinks: ["/components/admin/NavHome#NavHome", "/components/admin/NavCRM#NavCRM"],
-      afterNavLinks: ["/components/admin/NavBadges#NavBadges"],
+      // Preserve Payload's auth and drawer context while presenting the
+      // requested shop-operations hierarchy in actual DOM / keyboard order.
+      Nav: "/components/admin/AdminNav#AdminNav",
       graphics: {
         Logo: "/components/admin/Brand#BrandLogo",
         Icon: "/components/admin/Brand#BrandIcon",

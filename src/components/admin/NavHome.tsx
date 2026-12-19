@@ -4,10 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /**
- * "Home" row at the head of the sidebar. Payload's nav lists collections and
- * globals only, so the custom dashboard gets its own link — rendered through
- * admin.components.beforeNavLinks, which mounts inside `.nav__wrap` above the
- * groups.
+ * "Home" row at the head of the ordered backend sidebar. Payload's native
+ * nav lists only collections and globals, so the custom dashboard needs a
+ * dedicated link inside AdminNav.
  *
  * It carries the same classes as a Payload nav link, and sets aria-current the
  * way a Payload link does, so the active pill and its left tab apply unchanged.

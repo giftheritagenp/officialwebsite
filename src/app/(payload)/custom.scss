@@ -118,10 +118,9 @@ h1,
 /* ============================================================
    Left sidebar — pill rows, icon column, count badges
    ------------------------------------------------------------
-   Each row is its own block on a white rail: the current page gets a tinted
-   fill, a hairline and a dark tab at the left edge. Group headers are hidden so
-   the column reads as one flat list of thirteen targets, and every icon is a
-   mask-image so it inherits the row's colour.
+   Twelve primary rows share one DOM/keyboard order, with CRM as a disclosure
+   at position nine. Unlisted CMS tools sit in a separate collapsed section.
+   The current page gets a tinted fill and dark tab; icons inherit row colour.
    ============================================================ */
 
 .nav {
@@ -153,21 +152,15 @@ h1,
   color: var(--ghn-ink);
 }
 
-/* one flat list: no section headers, no rules between groups */
-.nav-group {
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: 0;
-}
-
-.nav-group__toggle {
-  display: none;
-}
-
-.nav-group__content {
+/* Real DOM order matches visual order and Tab traversal at every breakpoint. */
+.ghn-nav-menu {
   display: grid;
   gap: 10px;
-  padding-bottom: 0;
+}
+
+.ghn-nav-menu > .ghn-nav-home,
+.ghn-nav-menu > .ghn-nav-crm {
+  margin: 0;
 }
 
 /* 15px menu type, up from Payload's 12px */
@@ -217,7 +210,8 @@ h1,
 
 /* the current page: tinted pill, hairline, dark tab at the left edge */
 .nav__link:not([href]),
-.nav__link[aria-current="page"] {
+.nav__link[aria-current="page"],
+.nav__link[aria-current="location"] {
   background: color-mix(in srgb, var(--ghn-success) 12%, var(--ghn-white));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ghn-success) 28%, var(--ghn-white));
   color: var(--ghn-ink);
@@ -225,7 +219,8 @@ h1,
 }
 
 .nav__link:not([href])::after,
-.nav__link[aria-current="page"]::after {
+.nav__link[aria-current="page"]::after,
+.nav__link[aria-current="location"]::after {
   content: "";
   position: absolute;
   left: 0;
@@ -238,7 +233,8 @@ h1,
 }
 
 .nav__link:not([href]) .nav__link-label,
-.nav__link[aria-current="page"] .nav__link-label {
+.nav__link[aria-current="page"] .nav__link-label,
+.nav__link[aria-current="location"] .nav__link-label {
   color: var(--ghn-ink);
 }
 
@@ -262,6 +258,7 @@ h1,
 }
 
 .nav__link[aria-current="page"] .nav__link-badge,
+.nav__link[aria-current="location"] .nav__link-badge,
 .nav__link:not([href]) .nav__link-badge {
   background: color-mix(in srgb, var(--ghn-success) 16%, var(--ghn-white));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ghn-success) 34%, var(--ghn-white));
@@ -319,7 +316,8 @@ h1,
   outline-offset: -2px;
 }
 
-.ghn-nav-crm[open] > .ghn-nav-crm__toggle {
+.ghn-nav-crm[open] > .ghn-nav-crm__toggle,
+.ghn-nav-crm[data-active="true"] > .ghn-nav-crm__toggle {
   background: var(--ghn-success-wash);
   color: var(--ghn-ink);
 }
@@ -369,6 +367,66 @@ h1,
   outline: 2px solid var(--ghn-rust);
   outline-offset: -2px;
 }
+
+/* Infrequent CMS sections remain discoverable without interleaving the
+   twelve requested top-level destinations. */
+.ghn-nav-more {
+  border-top: 1px solid var(--ghn-ink-8);
+  padding-top: 10px;
+}
+
+.ghn-nav-more__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ghn-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ghn-nav-more__toggle::-webkit-details-marker { display: none; }
+
+.ghn-nav-more__toggle:hover,
+.ghn-nav-more__toggle:focus-visible {
+  background: var(--ghn-surface);
+  color: var(--ghn-ink);
+}
+
+.ghn-nav-more__toggle:focus-visible {
+  outline: 2px solid var(--ghn-ink);
+  outline-offset: -2px;
+}
+
+.ghn-nav-more__chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.ghn-nav-more[open] .ghn-nav-more__chevron { transform: rotate(225deg); }
+
+.ghn-nav-more__links {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0 0 12px;
+  border-left: 1px solid var(--ghn-line);
+  margin-left: 22px;
+}
+
+.ghn-nav-more__links .nav__link {
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.ghn-nav-more__links .nav__link::before { display: none; }
 
 /* ---- icons, one per row ------------------------------------- */
 .nav__link#nav-orders {
