@@ -120,7 +120,7 @@ h1,
    ------------------------------------------------------------
    Each row is its own block on a white rail: the current page gets a tinted
    fill, a hairline and a dark tab at the left edge. Group headers are hidden so
-   the column reads as one flat list of twelve targets, and every icon is a
+   the column reads as one flat list of thirteen targets, and every icon is a
    mask-image so it inherits the row's colour.
    ============================================================ */
 
@@ -295,6 +295,10 @@ h1,
 
 .nav__link#nav-discounts {
   --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M20.5 4.5v6L10.5 20.5 3.5 13.5 13.5 3.5h7z'/><circle cx='16.5' cy='7.5' r='1.2'/></svg>");
+}
+
+.nav__link#nav-testimonials {
+  --ghn-nav-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M5 6h14v10H9l-4 4z'/><path d='M9 10h6M9 13h4'/></svg>");
 }
 
 .nav__link#nav-announcements {

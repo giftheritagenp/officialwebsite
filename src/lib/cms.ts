@@ -2,7 +2,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { cache } from "react";
 
-import { announcements as fallbackAnnouncements, brand, type Product } from "@/data/home";
+import { announcements as fallbackAnnouncements, brand, reviews as fallbackReviews, type Product } from "@/data/home";
 import { getProduct, legacyProducts, parsePrice } from "@/data/site";
 import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
 
@@ -85,6 +85,63 @@ export const getAnnouncements = cache(async () => {
     speed: 5,
     items: fallbackAnnouncements.map((message) => ({ message, link: null })),
   });
+});
+
+export type HomepageTestimonial = {
+  id: string;
+  name: string;
+  city?: string;
+  quote: string;
+  bought: string;
+  rating: number;
+};
+
+export type HomepageTestimonials = {
+  label: string;
+  title: string;
+  rating: number;
+  ratingCaption: string;
+  count: number;
+  countCaption: string;
+  items: HomepageTestimonial[];
+};
+
+/** Keep the current homepage copy until a real testimonial is entered (or if
+ * the CMS is unavailable); never mix sample quotes with editor-managed ones. */
+const FALLBACK_TESTIMONIALS: HomepageTestimonials = {
+  ...fallbackReviews,
+  items: fallbackReviews.items.map((item, index) => ({ ...item, id: `sample-${index}`, rating: 5 })),
+};
+
+export const getHomepageTestimonials = cache(async (): Promise<HomepageTestimonials> => {
+  return safe(async () => {
+    const payload = await db();
+    const docs = [];
+    for (let page = 1; ; page += 1) {
+      const result = await payload.find({
+        collection: "testimonials", page, limit: 100,
+        sort: "-createdAt", depth: 0, overrideAccess: false,
+      });
+      docs.push(...result.docs);
+      if (!result.hasNextPage) break;
+    }
+    const items: HomepageTestimonial[] = docs.flatMap((doc) => {
+      const rating = Number(doc.rating);
+      const name = doc.customerName?.trim();
+      const quote = doc.content?.trim();
+      const bought = doc.boughtProduct?.trim();
+      if (!name || !quote || !bought || !Number.isInteger(rating) || rating < 1 || rating > 5) return [];
+      return [{ id: String(doc.id), name, quote, bought, rating }];
+    });
+    if (!items.length) return FALLBACK_TESTIMONIALS;
+    return {
+      ...fallbackReviews,
+      rating: items.reduce((total, item) => total + item.rating, 0) / items.length,
+      count: items.length,
+      countCaption: items.length === 1 ? "customer testimonial" : "customer testimonials",
+      items,
+    };
+  }, FALLBACK_TESTIMONIALS);
 });
 
 export const getStoreSettings = cache(async () => {

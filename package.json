@@ -17,11 +17,13 @@
     "qa:flows": "node scripts/qa-flows.mjs",
     "qa:grouped": "node scripts/qa-grouped-catalogue.mjs",
     "qa:media": "node scripts/qa-media.mjs",
+    "qa:testimonials": "node scripts/qa-testimonials.mjs",
     "qa:seo": "node scripts/qa-seo.mjs",
     "qa:social-schema": "node scripts/qa-social-schema.mjs",
     "qa:contact": "node scripts/qa-contact.mjs",
     "cms:verify": "node scripts/cms-verify.mjs",
     "cms:seo:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-seo.mjs",
+    "cms:testimonials:upgrade": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upgrade-testimonials.mjs",
     "qa:commerce": "node scripts/qa-commerce.mjs",
     "qa:admin": "node scripts/admin-shots.mjs"
   },

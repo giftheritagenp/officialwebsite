@@ -15,11 +15,13 @@ import { Orders } from "./collections/Orders";
 import { PaymentProofs } from "./collections/PaymentProofs";
 import { ProductCollections } from "./collections/ProductCollections";
 import { Products } from "./collections/Products";
+import { Testimonials } from "./collections/Testimonials";
 import { Users } from "./collections/Users";
 import { CodeSnippets } from "./globals/CodeSnippets";
 import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
+import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -63,6 +65,7 @@ export default buildConfig({
     Orders,
     PaymentProofs,
     Discounts,
+    Testimonials,
     Announcements,
     Media,
     Users,
@@ -78,6 +81,7 @@ export default buildConfig({
   onInit: async (payload) => {
     if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
+      await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
     }
   },
   // No Sharp pipeline: Payload otherwise re-encodes animated GIF/WebP/TIFF
