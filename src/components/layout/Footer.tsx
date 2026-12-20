@@ -79,7 +79,7 @@ export function Footer({ snippet }: { snippet?: string } = {}) {
             this box so it anchors the footer at any width */}
         <div className={styles.wordmarkBox}>
           <Link href="/" className={styles.wordmark} aria-label={brand.name}>
-            <span className={styles.wordmarkText}>{brand.name}</span>
+            <span className={styles.wordmarkText}>{brand.name.toUpperCase()}</span>
           </Link>
         </div>
 
