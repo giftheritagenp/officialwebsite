@@ -513,10 +513,11 @@ fields under Store settings are not the checkout pricing source.
 **Activating bank transfer:** in `Admin → Storefront → Store settings → Payment —
 bank transfer`, upload the QR **from your real bank**, enter its matching bank,
 account name and account number, and verify the recipient before accepting a
-customer transfer. No sample QR or account ships with the project (older
-installs that still hold the retired placeholder account number are refused at
-checkout). Until a valid uploaded QR and real account details are configured,
-checkout offers COD and displays bank transfer as unavailable. The API rejects
+customer transfer. No sample QR or account ships with the project. Older
+installs that still hold the retired placeholder `0123456789012` are refused at
+checkout; replace that value in Store settings rather than bypassing the guard.
+Until a valid uploaded QR and real account details are configured, checkout
+offers COD and displays bank transfer as unavailable. The API rejects
 forged bank-transfer orders even when a receipt is supplied. There is no
 card-payment gateway. `/api/payment-info` supplies the QR and account lines
 once configured; changes in the admin need no redeploy. Proofs stay private;

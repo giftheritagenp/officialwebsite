@@ -39,7 +39,7 @@ export const StoreSettings: GlobalConfig = {
     {
       type: "collapsible",
       label: "Payment — bank transfer",
-      admin: { description: "Bank transfer remains disabled until you upload a verified bank QR and enter the matching account details. Confirm both destinations match before accepting payments." },
+      admin: { description: "Bank transfer remains disabled until you upload a verified bank QR and enter the matching account details. The demo number 0123456789012 is deliberately blocked: replace it with the real verified account before accepting payments." },
       fields: [
         {
           name: "paymentQr",
@@ -63,7 +63,8 @@ export const StoreSettings: GlobalConfig = {
           type: "row",
           fields: [
             { name: "accountName", type: "text", label: "Account name", defaultValue: brand.legal },
-            { name: "accountNumber", type: "text", label: "Account number" },
+            { name: "accountNumber", type: "text", label: "Account number",
+              admin: { description: "Enter the real account matching this QR. While the demo placeholder 0123456789012 is present, checkout keeps bank transfer disabled." } },
           ],
         },
         {

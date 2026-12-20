@@ -27,6 +27,10 @@ import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
 import { upgradeCustomersSchema } from "./lib/customers-schema-upgrade";
 import {
+  privatePaymentProofBlobCollection,
+  publicMediaBlobCollection,
+} from "./lib/media-storage";
+import {
   upgradeMediaStorageSchemaPostgres,
   upgradeMediaStorageSchemaSqlite,
 } from "./lib/media-storage-schema-upgrade";
@@ -144,11 +148,15 @@ export default buildConfig({
   plugins: [
     // Public storefront imagery and videos. Client uploads go straight from
     // the admin browser to Blob, bypassing Vercel's 4.5 MB request-body limit.
+    // Media is intentionally public, so emit direct Blob URLs containing each
+    // record's _objectKey instead of proxying reads through the local-file route
+    // on Vercel's ephemeral filesystem. Payment proofs remain access-controlled
+    // through Payload's static handler in the separate plugin below.
     vercelBlobStorage({
       enabled: blobConfigured,
       token: blobToken,
       collections: {
-        media: true,
+        media: publicMediaBlobCollection,
       },
       clientUploads: true,
     }),
@@ -160,9 +168,7 @@ export default buildConfig({
       enabled: blobConfigured,
       token: blobToken,
       collections: {
-        "payment-proofs": {
-          prefix: "payment-proofs",
-        },
+        "payment-proofs": privatePaymentProofBlobCollection,
       },
       addRandomSuffix: true,
     }),
