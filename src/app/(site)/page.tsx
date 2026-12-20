@@ -10,6 +10,7 @@ import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { GiftingCTA } from "@/components/sections/GiftingCTA";
 import { getHomepageTestimonials } from "@/lib/cms";
+import { getHomepageSocialImages } from "@/lib/social-content";
 import { getFeaturedProducts, getCmsProducts, getProductGroups } from "@/lib/grouped-catalogue";
 import { getJournalArticles } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
@@ -24,9 +25,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Home() {
-  const [products, featured, collectionGroups, journalArticles, testimonials] = await Promise.all([
+  const [products, featured, collectionGroups, journalArticles, testimonials, socialImages] = await Promise.all([
     getCmsProducts(), getFeaturedProducts(), getProductGroups("collection"),
-    getJournalArticles(), getHomepageTestimonials(),
+    getJournalArticles(), getHomepageTestimonials(), getHomepageSocialImages(),
   ]);
 
   const categoryCards: CategoryCard[] = collectionGroups.map((group) => ({
@@ -47,7 +48,7 @@ export default async function Home() {
       <Process />
       <Reviews reviews={testimonials} />
       <Journal articles={journalArticles} />
-      <Instagram />
+      <Instagram tiles={socialImages} />
       <GiftingCTA />
     </>
   );

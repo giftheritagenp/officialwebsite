@@ -8,11 +8,12 @@ import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 import { useScrollRegion } from "@/lib/useScrollRegion";
 
-/** Six desktop tiles; on mobile the same images form a looping photo slider.
- * Renders nothing while no real tiles are configured. */
-export function Instagram() {
+type SocialImage = { img: string; alt: string };
+
+/** Six desktop tiles; on mobile the same images form a looping photo slider. */
+export function Instagram({ tiles }: { tiles: SocialImage[] }) {
   const { ref, regionProps } = useScrollRegion("Instagram image slider — focus to pause the motion");
-  if (!instagram.tiles.length) return null;
+  if (!tiles.length) return null;
 
   return (
     <section className={styles.section} aria-label="Instagram">
@@ -33,7 +34,7 @@ export function Instagram() {
         <div className={styles.track}>
           {[0, 1].map((copy) => (
             <div key={copy} className={styles.group} aria-hidden={copy > 0 ? true : undefined}>
-              {instagram.tiles.map((tile) => (
+              {tiles.map((tile) => (
                 <motion.a
                   key={tile.img}
                   href={brand.instagramUrl}
