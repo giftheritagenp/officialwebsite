@@ -1,7 +1,7 @@
 .strip {
   background: var(--ink);
   color: var(--bone);
-  padding-block: 44px calc(44px + var(--home-section-bottom-space));
+  padding-block: 44px;
   overflow: hidden;
 }
 
@@ -56,7 +56,7 @@
 
 @media (max-width: 1199.98px) {
   .strip {
-    padding-block: 36px calc(36px + var(--home-section-bottom-space));
+    padding-block: 36px;
   }
   .item {
     font-size: 44px;
@@ -67,7 +67,7 @@
 
 @media (max-width: 809.98px) {
   .strip {
-    padding-block: 26px calc(26px + var(--home-section-bottom-space));
+    padding-block: 26px;
   }
   .item {
     font-size: 32px;

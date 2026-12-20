@@ -1,5 +1,5 @@
 .section {
-  padding-block: 120px calc(120px + var(--home-section-bottom-space));
+  padding-block: 120px;
   background: var(--surface);
   /* small muted text needs the darker pairing on this tone */
   --muted: var(--muted-on-surface);
@@ -22,7 +22,7 @@
 
 @media (max-width: 1199.98px) {
   .section {
-    padding-block: 96px calc(96px + var(--home-section-bottom-space));
+    padding-block: 96px;
   }
   .grid {
     grid-template-columns: repeat(3, minmax(50px, 1fr));
@@ -35,7 +35,7 @@
    product grid instead of oversized cards in a sideways rail. */
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 72px calc(72px + var(--home-section-bottom-space));
+    padding-block: 72px;
     background: var(--bone);
   }
   .grid {
