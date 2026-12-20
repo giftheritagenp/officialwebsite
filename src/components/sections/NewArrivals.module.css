@@ -1,9 +1,9 @@
 /* ============================================================
    New arrivals — scroll-triggered sliding cards (infinite slider).
-   Geometry follows the reference: portrait 5:7-ish cards that clamp
-   between sensible min/max sizes (24vw desktop, 38vw tablet, 72vw
-   phone), on an edge-to-edge strip with a glass caption overlay
-   driven by --slider-moving (0 = settled, 1 = sliding).
+   Geometry follows the reference: portrait 5:7-ish rounded cards that
+   clamp between sensible min/max sizes (24vw desktop, 38vw tablet, 72vw
+   phone), on an edge-to-edge strip with a bottom-left caption over a
+   soft scrim driven by --slider-moving (0 = settled, 1 = sliding).
    ============================================================ */
 
 .section {
@@ -14,7 +14,8 @@
 .sliderRoot {
   --slide-w: clamp(260px, 24vw, 420px);
   --slide-h: clamp(372px, 34.3vw, 600px);
-  --slide-gap: 12px;
+  --slide-gap: 18px;
+  --card-radius: 24px;
   --slider-moving: 0;
   margin-top: 48px;
   user-select: none;
@@ -23,6 +24,10 @@
 
 .sliderViewport {
   overflow: hidden;
+  /* Vertical breathing room so hover lift and shadows are never clipped;
+     the negative margins keep the section's layout footprint unchanged. */
+  padding-block: 12px 24px;
+  margin-block: -12px -24px;
   cursor: grab;
   touch-action: pan-y;
 }
@@ -59,12 +64,29 @@
 
 .slideLink {
   display: block;
+  border-radius: var(--card-radius);
+  box-shadow:
+    0 0 0 1px rgb(14 14 14 / 0.06),
+    0 4px 14px -8px rgb(14 14 14 / 0.12);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.slideLink:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 1px rgb(14 14 14 / 0.08),
+    0 22px 40px -16px rgb(14 14 14 / 0.28),
+    0 8px 18px -12px rgb(14 14 14 / 0.14);
 }
 
 .slideMedia {
   position: relative;
   height: var(--slide-h);
   overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--card-radius);
   background: var(--ink);
 }
 
@@ -76,7 +98,7 @@
 }
 
 .slideLink:hover .slideImg {
-  transform: scale(1.03);
+  transform: scale(1.05);
 }
 
 .slideLink:focus-visible .slideMedia {
@@ -84,8 +106,9 @@
   outline-offset: 3px;
 }
 
-/* Glass caption plate: fully visible when the strip settles, faded while
-   it slides — the reference ties this to a --slider-moving variable. */
+/* Bottom-anchored scrim behind the caption: product photography stays sharp
+   above, while the title and price sit cleanly on darkened card area. Like
+   before, fades out while the strip moves via --slider-moving. */
 .slideOverlay {
   position: absolute;
   inset: 0;
@@ -93,12 +116,16 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 20px;
+  gap: 8px;
+  padding: 24px;
   text-align: left;
-  background: rgb(14 14 14 / 0.42);
-  backdrop-filter: blur(8px) saturate(1.05);
-  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  background: linear-gradient(
+    to top,
+    rgb(14 14 14 / 0.76) 0%,
+    rgb(14 14 14 / 0.52) 18%,
+    rgb(14 14 14 / 0.18) 38%,
+    rgb(14 14 14 / 0) 62%
+  );
   opacity: calc(1 - var(--slider-moving));
   pointer-events: none;
 }
@@ -110,8 +137,8 @@
   font-variation-settings: "wdth" 75, "wght" 800;
   text-transform: uppercase;
   letter-spacing: -0.01em;
-  line-height: 0.94;
-  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 0.98;
+  font-size: clamp(20px, 1.85vw, 28px);
   color: var(--bone);
 }
 
@@ -121,7 +148,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(241 239 234 / 0.78);
+  color: rgb(241 239 234 / 0.85);
 }
 
 /* Reduced motion: no scroll-driven slide — expose the single set as a
@@ -144,8 +171,13 @@
   .sliderRoot {
     --slide-w: clamp(220px, 38vw, 340px);
     --slide-h: clamp(315px, 54.3vw, 486px);
-    --slide-gap: 10px;
+    --slide-gap: 14px;
+    --card-radius: 22px;
     margin-top: 40px;
+  }
+
+  .slideOverlay {
+    padding: 22px;
   }
 
   .slideName {
@@ -161,13 +193,14 @@
   .sliderRoot {
     --slide-w: clamp(240px, 72vw, 340px);
     --slide-h: clamp(343px, 102.8vw, 486px);
-    --slide-gap: 8px;
+    --slide-gap: 12px;
+    --card-radius: 20px;
     margin-top: 32px;
   }
 
   .slideOverlay {
-    padding: 16px;
-    gap: 8px;
+    padding: 20px;
+    gap: 6px;
   }
 
   .slideMeta {
