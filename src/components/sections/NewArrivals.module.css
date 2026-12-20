@@ -1,61 +1,176 @@
+/* ============================================================
+   New arrivals — scroll-triggered sliding cards (infinite slider).
+   Geometry follows the reference: portrait 5:7-ish cards that clamp
+   between sensible min/max sizes (24vw desktop, 38vw tablet, 72vw
+   phone), on an edge-to-edge strip with a glass caption overlay
+   driven by --slider-moving (0 = settled, 1 = sliding).
+   ============================================================ */
+
 .section {
   /* first block under the hero: top padding only */
   padding-block: 64px 0;
 }
 
-/* Reference composition: one half-width editorial tile and four 4:5 cards. */
-.layout {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 16px;
+.sliderRoot {
+  --slide-w: clamp(260px, 24vw, 420px);
+  --slide-h: clamp(372px, 34.3vw, 600px);
+  --slide-gap: 12px;
+  --slider-moving: 0;
   margin-top: 48px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.featured,
-.supportGrid > * {
-  min-width: 0;
+.sliderViewport {
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-.supportGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 40px 16px;
-  min-width: 0;
+.sliderRoot[data-dragging="true"] .sliderViewport {
+  cursor: grabbing;
 }
 
-@media (max-width: 1199.98px) {
-  .section {
-    padding-block: 72px 0;
-  }
-  .layout {
-    gap: 12px;
+.sliderStage {
+  position: relative;
+  width: 100%;
+}
+
+.sliderTrack {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.set {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--slide-gap);
+  padding-right: var(--slide-gap);
+  margin: 0;
+  list-style: none;
+}
+
+.slide {
+  flex: 0 0 auto;
+  width: var(--slide-w);
+}
+
+.slideLink {
+  display: block;
+}
+
+.slideMedia {
+  position: relative;
+  height: var(--slide-h);
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.slideImg {
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform var(--dur-base) var(--ease-out);
+  -webkit-user-drag: none;
+}
+
+.slideLink:hover .slideImg {
+  transform: scale(1.03);
+}
+
+.slideLink:focus-visible .slideMedia {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+
+/* Glass caption plate: fully visible when the strip settles, faded while
+   it slides — the reference ties this to a --slider-moving variable. */
+.slideOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgb(14 14 14 / 0.42);
+  backdrop-filter: blur(8px) saturate(1.05);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  opacity: calc(1 - var(--slider-moving));
+  pointer-events: none;
+}
+
+.slideName {
+  margin: 0;
+  font-family: var(--font-mona);
+  font-weight: 400;
+  font-variation-settings: "wdth" 75, "wght" 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.94;
+  font-size: clamp(20px, 1.9vw, 30px);
+  color: var(--bone);
+}
+
+.slideMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(241 239 234 / 0.78);
+}
+
+/* Reduced motion: no scroll-driven slide — expose the single set as a
+   plain horizontally scrollable strip with captions always visible. */
+.sliderRoot[data-reduced="true"] .sliderViewport {
+  overflow-x: auto;
+  cursor: default;
+  scroll-snap-type: x proximity;
+}
+
+.sliderRoot[data-reduced="true"] .set[aria-hidden="true"] {
+  display: none;
+}
+
+.sliderRoot[data-reduced="true"] .slide {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1023.98px) {
+  .sliderRoot {
+    --slide-w: clamp(220px, 38vw, 340px);
+    --slide-h: clamp(315px, 54.3vw, 486px);
+    --slide-gap: 10px;
     margin-top: 40px;
   }
-  .supportGrid {
-    gap: 32px 12px;
+
+  .slideName {
+    font-size: clamp(18px, 2.6vw, 26px);
   }
 }
 
-/* Give the featured photograph the full row before the four-card edit gets
-   too narrow for legible product names and prices. */
-@media (max-width: 1023.98px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-}
-
-@media (max-width: 809.98px) {
+@media (max-width: 767.98px) {
   .section {
     padding-block: 48px 0;
   }
-  .layout {
-    gap: 24px;
+
+  .sliderRoot {
+    --slide-w: clamp(240px, 72vw, 340px);
+    --slide-h: clamp(343px, 102.8vw, 486px);
+    --slide-gap: 8px;
     margin-top: 32px;
   }
-  .supportGrid {
-    gap: 28px 8px;
+
+  .slideOverlay {
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .slideMeta {
+    font-size: 10px;
   }
 }
