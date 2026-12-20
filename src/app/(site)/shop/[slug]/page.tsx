@@ -60,8 +60,7 @@ export default async function ProductPage({
       <div className={styles.product}>
         <div className={styles.gallery}>
           {media.map((item, i) => (
-            <div key={`${item.type}-${item.src}-${i}`} className={styles.shot}
-              data-original={item.src.startsWith("/api/media/file/") ? "true" : undefined}>
+            <div key={`${item.type}-${item.src}-${i}`} className={styles.shot}>
               {item.type === "video" ? (
                 <video
                   className={styles.productVideo}

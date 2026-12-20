@@ -209,12 +209,6 @@
   object-fit: cover;
 }
 
-/* Uploaded originals are shown in full on detail pages; fixed-aspect cards
-   may still crop a preview, but neither path changes the file bytes. */
-.shot[data-original="true"] img {
-  object-fit: contain;
-}
-
 .productVideo {
   display: block;
   width: 100%;
