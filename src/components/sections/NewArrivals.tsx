@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import styles from "./NewArrivals.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { newArrivalShowcase } from "@/data/home";
+import type { Product } from "@/data/home";
 import { enterContainer, enterItem } from "@/lib/motion";
 
 /**
@@ -18,9 +18,6 @@ import { enterContainer, enterItem } from "@/lib/motion";
  * returns once it settles.
  */
 
-/** How many times the product set is repeated in the track (reference ships 8). */
-const COPIES = 4;
-
 /** Scroll-to-strip coupling: one page-scroll pixel slides the strip this much. */
 const SCROLL_FACTOR = 1.15;
 
@@ -30,7 +27,10 @@ const SLIDE_EASE = 0.1;
 /** Velocity (px per frame of lag) that counts as "fully moving" for the overlay. */
 const MOVING_RANGE = 40;
 
-export function NewArrivals() {
+/** Minimum total slides in the track so the wrap never shows an edge on wide screens. */
+const MIN_SLIDES = 12;
+
+export function NewArrivals({ products }: { products: Product[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const setRef = useRef<HTMLUListElement>(null);
@@ -140,13 +140,15 @@ export function NewArrivals() {
 
       current += (target - current) * k;
 
-      // Keep the offset bounded: identical sets make the wrap invisible.
-      if (current <= -setWidth * 2) {
-        current += setWidth * 2;
-        target += setWidth * 2;
-      } else if (current >= setWidth * 2) {
-        current -= setWidth * 2;
-        target -= setWidth * 2;
+      // Wrap within a single set period: identical sets make the wrap
+      // invisible, and keeping the offset in (-setWidth, 0] guarantees the
+      // track always covers the viewport.
+      if (current <= -setWidth) {
+        current += setWidth;
+        target += setWidth;
+      } else if (current > 0) {
+        current -= setWidth;
+        target -= setWidth;
       }
 
       const speed = Math.min(1, Math.abs(target - current) / MOVING_RANGE);
@@ -171,15 +173,12 @@ export function NewArrivals() {
       track.removeEventListener("click", onClickCapture, true);
     };
   }, []);
-import { ProductCard } from "@/components/ui/ProductCard";
-import type { Product } from "@/data/home";
-import { motion } from "framer-motion";
-import { enterContainer, enterItem } from "@/lib/motion";
 
-/** One editorial feature next to four smaller cards, from the live catalogue. */
-export function NewArrivals({ products }: { products: Product[] }) {
-  const [featured, ...moreArrivals] = products;
-  if (!featured) return null;
+  if (products.length === 0) return null;
+
+  // Repeat the set until the track holds enough slides for a seamless loop
+  // (at least four copies; more when the catalogue edit is short).
+  const copies = Math.max(4, Math.ceil(MIN_SLIDES / products.length));
 
   return (
     <section id="shop" className={styles.section} aria-label="New arrivals">
@@ -198,14 +197,14 @@ export function NewArrivals({ products }: { products: Product[] }) {
         <motion.div variants={enterItem} className={styles.sliderViewport}>
           <div className={styles.sliderStage}>
             <div className={styles.sliderTrack} ref={trackRef}>
-              {Array.from({ length: COPIES }, (_, copy) => (
+              {Array.from({ length: copies }, (_, copy) => (
                 <ul
                   key={copy}
                   ref={copy === 0 ? setRef : undefined}
                   className={styles.set}
                   aria-hidden={copy === 0 ? undefined : true}
                 >
-                  {newArrivalShowcase.map((product, index) => (
+                  {products.map((product, index) => (
                     <li key={`${copy}-${product.slug}`} className={styles.slide}>
                       <Link
                         href={`/shop/${product.slug}`}
@@ -217,13 +216,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
                           <Image
                             className={styles.slideImg}
                             src={product.img}
-                            alt={
-                              product.imagePending
-                                ? `Photo coming soon for ${product.name}`
-                                : product.conceptImage
-                                  ? `Illustrative concept for ${product.name}`
-                                  : product.name
-                            }
+                            alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.name}
                             fill
                             sizes="(max-width: 767px) 72vw, (max-width: 1023px) 38vw, 24vw"
                             priority={copy === 0 && index < 3}
