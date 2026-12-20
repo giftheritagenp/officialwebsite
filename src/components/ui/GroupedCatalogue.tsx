@@ -75,7 +75,7 @@ export function GroupedCatalogue({
                 {group.description && <p className={styles.groupDescription}>{group.description}</p>}
               </div>
               {group.products.length > 0 ? (
-                <CatalogueGrid products={group.products} priorityCount={index === 0 ? 4 : 0} />
+                <CatalogueGrid products={group.products} priorityCount={index === 0 ? 2 : 0} />
               ) : (
                 <p className={styles.groupEmpty}>No products in this {kind} yet.</p>
               )}

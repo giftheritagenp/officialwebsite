@@ -53,7 +53,10 @@
 .sliderTrack {
   display: flex;
   width: max-content;
-  will-change: transform;
+  /* No permanent will-change: the strip is six thousand CSS pixels wide, and
+     asking iOS to keep it promoted (and rastered at 3×) for the whole visit
+     wastes tens of megabytes of GPU memory. The transform below is already a
+     compositing hint while the strip is moving. */
   transform: translate3d(0, 0, 0);
 }
 
@@ -136,6 +139,8 @@
     rgb(14 14 14 / 0) 62%
   );
   opacity: calc(1 - var(--slider-moving));
+  /* The stripped value is quantised, so ease between the steps. */
+  transition: opacity 120ms linear;
   pointer-events: none;
 }
 

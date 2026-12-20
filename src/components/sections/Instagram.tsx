@@ -7,16 +7,18 @@ import { brand, instagram } from "@/data/home";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 import { useScrollRegion } from "@/lib/useScrollRegion";
+import { usePauseOffscreen } from "@/lib/usePauseOffscreen";
 
 type SocialImage = { img: string; alt: string };
 
 /** Six desktop tiles; on mobile the same images form a looping photo slider. */
 export function Instagram({ tiles }: { tiles: SocialImage[] }) {
   const { ref, regionProps } = useScrollRegion("Instagram image slider — focus to pause the motion");
+  const sectionRef = usePauseOffscreen<HTMLElement>();
   if (!tiles.length) return null;
 
   return (
-    <section className={styles.section} aria-label="Instagram">
+    <section ref={sectionRef} className={styles.section} aria-label="Instagram">
       <div className="wrap">
         <SectionHead label={instagram.label} title={instagram.title} cta={instagram.cta} ctaHref={brand.instagramUrl} />
         <p className={styles.copy}>{instagram.copy}</p>

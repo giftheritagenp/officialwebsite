@@ -5,7 +5,9 @@ import styles from "@/app/(site)/inner.module.css";
 /** The same product listing and purchase cards on every catalogue route. */
 export function CatalogueGrid({
   products,
-  priorityCount = 4,
+  // Only the first row is above the fold on a phone; preloading more competes
+  // with the largest-contentful paint.
+  priorityCount = 2,
 }: {
   products: readonly Product[];
   priorityCount?: number;

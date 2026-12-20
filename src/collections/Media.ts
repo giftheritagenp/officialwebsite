@@ -3,8 +3,14 @@ import type { CollectionConfig } from "payload";
 import { syncPublicMediaThumbnail } from "@/lib/media-storage";
 import { revalidateStorefront } from "@/lib/revalidate";
 
-/** Store the original image/video bytes; neither the CMS nor the storefront
- * should manufacture a smaller or re-encoded version for display.
+/** Store the original image/video bytes exactly as uploaded. Nothing here
+ * writes resized or re-encoded derivatives over the source file.
+ *
+ * Display renditions are produced on demand by `next/image` (see the `images`
+ * block in `next.config.ts`): a phone receives a phone-sized AVIF/WebP, while
+ * the stored original — and every download, admin thumbnail and CRM record —
+ * stays the untouched source. Sending 12-megapixel originals to mobile Safari
+ * was the main reason the storefront felt slow on iPhones.
  *
  * With `BLOB_READ_WRITE_TOKEN` set (docs/vercel-blob-storage.md), files are
  * stored in Vercel Blob object storage; otherwise they are written to

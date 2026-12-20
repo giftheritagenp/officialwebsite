@@ -98,8 +98,9 @@ async function diagnose(page) {
       },
       {
         font: "Mona Sans (headings, wordmark)",
+        // The wordmark's font family lives on its inner span, not the anchor.
         loaded: monaFace?.status === "loaded" &&
-          ["main h1", "main h2", "footer a[class*='wordmark']"].every(
+          ["main h1", "main h2", "footer [class*='wordmarkText']"].every(
             (selector) => uses(selector, "Mona Sans"),
           ),
       },
