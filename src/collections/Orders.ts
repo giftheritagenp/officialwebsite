@@ -1,6 +1,58 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionAfterChangeHook, CollectionConfig } from "payload";
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+/**
+ * Keep the customer directory in sync without breaking the order transaction.
+ *
+ * Every nested Local API call must receive the hook's `req`. Without it Payload
+ * creates independent transactions; on PostgreSQL the follow-up order update
+ * cannot see the outer create's uncommitted row and fails with Not Found. The
+ * order rolls back while an independent customer write may already have been
+ * committed. Passing `req` makes all writes atomic and lets the outer operation
+ * be the only one that commits them.
+ */
+export const syncOrderCustomer: CollectionAfterChangeHook = async ({ doc, req }) => {
+  const email = normalizeEmail(doc.customerEmail ?? "");
+  if (!email || !doc.customerName) return doc;
+
+  const existing = await req.payload.find({
+    collection: "customers",
+    where: { email: { equals: email } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+  const contact = { fullName: doc.customerName, email, phone: doc.phone ?? "" };
+  const customer = existing.docs[0]
+    ? await req.payload.update({
+        collection: "customers",
+        id: existing.docs[0].id,
+        data: contact,
+        overrideAccess: true,
+        req,
+      })
+    : await req.payload.create({
+        collection: "customers",
+        data: contact,
+        overrideAccess: true,
+        req,
+      });
+  const linkedCustomerId = typeof doc.customer === "object" && doc.customer
+    ? doc.customer.id
+    : doc.customer;
+  if (String(linkedCustomerId ?? "") !== String(customer.id)) {
+    await req.payload.update({
+      collection: "orders",
+      id: doc.id,
+      data: { customer: customer.id },
+      overrideAccess: true,
+      req,
+    });
+  }
+  return doc;
+};
 
 /** Orders placed from the storefront checkout. */
 export const Orders: CollectionConfig = {
@@ -121,34 +173,13 @@ export const Orders: CollectionConfig = {
           data.orderNumber = `GHN-${Date.now().toString(36).toUpperCase().slice(-6)}`;
         }
         // Guest checkout already does this; apply the same identity key to
-        // staff/imported order edits before the automatic funnel reconciliation.
+        // staff/imported order edits before the customer directory sync.
         if (data && typeof data.customerEmail === "string") {
           data.customerEmail = normalizeEmail(data.customerEmail);
         }
         return data;
       },
     ],
-    afterChange: [async ({ doc, req }) => {
-      const email = normalizeEmail(doc.customerEmail ?? "");
-      if (!email || !doc.customerName) return doc;
-      const existing = await req.payload.find({
-        collection: "customers",
-        where: { email: { equals: email } },
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
-      });
-      const contact = { fullName: doc.customerName, email, phone: doc.phone ?? "" };
-      const customer = existing.docs[0]
-        ? await req.payload.update({ collection: "customers", id: existing.docs[0].id, data: contact, overrideAccess: true })
-        : await req.payload.create({ collection: "customers", data: contact, overrideAccess: true });
-      const linkedCustomerId = typeof doc.customer === "object" && doc.customer
-        ? doc.customer.id
-        : doc.customer;
-      if (String(linkedCustomerId ?? "") !== String(customer.id)) {
-        await req.payload.update({ collection: "orders", id: doc.id, data: { customer: customer.id }, overrideAccess: true });
-      }
-      return doc;
-    }],
+    afterChange: [syncOrderCustomer],
   },
 };
