@@ -56,12 +56,15 @@ SQLite contents are not copied to Neon automatically. Back up the SQLite
 database and uploads, then plan/import records and media separately if they
 must be retained. The new empty database will need a new first admin account.
 
-### Seed the catalogue
+### Bootstrap the admin account
 
-Seed only on a private/local network. Generate independent random values for
-`PAYLOAD_SECRET`, `SEED_TOKEN` and `SEED_ADMIN_PASSWORD` in your private env
-file before starting the server. With the server running and your token loaded
-into your shell environment, run:
+The site ships with **no demo content**: products, collections, occasions,
+journal posts, customers, media and discount codes are created by you in the
+admin. The only thing a fresh database needs is its first admin account.
+
+Generate independent random values for `PAYLOAD_SECRET`, `SEED_TOKEN` and
+`SEED_ADMIN_PASSWORD` in your private env file before starting the server. With
+the server running and your token loaded into your shell environment, run:
 
 ```bash
 curl --fail -X POST http://localhost:3000/api/seed -H "x-seed-token: ${SEED_TOKEN}"
@@ -74,42 +77,44 @@ admin exists; **do not expose an empty database on the public internet**.
 Production `npm run start` expects an initialized Payload schema: a completely
 blank SQLite file returns an error rather than silently running a schema push.
 For a first installation, initialize the database with the private `npm run dev`
-first-run procedure above, create your Admin or run the token-guarded seed, and
-only then use the backed-up database with the production build. Never run the
-dev schema push against a populated production database; it can prompt to drop
-tables. Restore and rehearse backups before an upgrade.
+first-run procedure above, create your Admin or run the token-guarded bootstrap,
+and only then use the backed-up database with the production build. Never run
+the dev schema push against a populated production database; it can prompt to
+drop tables. Restore and rehearse backups before an upgrade.
 
-This creates the admin account, imports the product images, the five
-collections, six occasions, all 16 products (with variants and bestseller
-flags), **three editable journal posts**, the announcement messages and two demo
-discount codes. Concept listings are seeded without invented dimensions or
-manufacturer details. The seed is idempotent: existing journal posts, including
-their edited content and SEO, are never overwritten; product updates are limited
-to recognized demo records.
-The retired signup invitation is hidden from the storefront even in older CMS
-databases. If the catalogue seed is run again, it also deletes only that exact
-old announcement, leaving staff-edited announcement messages intact. There is
-no need to rerun the full catalogue seed solely to hide the invitation; you can
-remove the old record manually in the admin instead.
-
-After the bowls-and-candle-jars catalogue refresh, rerun this endpoint to update
-recognizable original demo products and the two affected collections in an
-existing CMS. It preserves prices, stock, SKUs and staff-edited product stories
-or primary images; custom CMS records should be reviewed manually. The new
-candle, bowl and candle-jar images are illustrative concepts, not photographs
-of confirmed inventory or materials. Confirm specifications, dimensions and
-makers, and replace concepts with real product photos before publishing.
-
-For a newly seeded database, the admin login email defaults to the shop contact
-address (or `SEED_ADMIN_EMAIL`), with the unique `SEED_ADMIN_PASSWORD` you
-provided. There is no built-in password. Use a password manager and enable
-appropriate host/network protections for `/admin`.
+The admin login email defaults to the shop contact address (or
+`SEED_ADMIN_EMAIL`), with the unique `SEED_ADMIN_PASSWORD` you provided. There
+is no built-in password. Use a password manager and enable appropriate
+host/network protections for `/admin`.
 
 Existing CMS databases retain their saved admin login and Store settings when
 code defaults change. If upgrading one, update **Store settings → Support email**
 to `hello.giftheritagenp@gmail.com` in `/admin`. Update the admin user's login
 email separately under **Users** only if you intend to change how they sign in;
 no account is silently renamed by this code change.
+
+### Purge retired demo records (older installs only)
+
+Earlier versions of this project seeded a demo catalogue (products, five
+collections, six occasions, three journal posts, demo media and two demo
+discount codes) and QA runs may have left test orders and throwaway customer
+records behind. If your database still holds them, delete them in one step with
+the same private token:
+
+```bash
+curl --fail -X POST http://localhost:3000/api/seed \
+  -H "x-seed-token: ${SEED_TOKEN}" -H "content-type: application/json" \
+  -d '{"action":"purge-demo"}'
+```
+
+The purge deletes **only exact known demo identifiers** — the retired demo
+product/collection/occasion/journal slugs, the demo discount codes
+(`WELCOME10`, `FESTIVE500`), the demo media filenames, and test orders and
+customers whose email uses a reserved test domain (e.g. `@example.com`) or whose
+name starts with `QA`. Staff-created records, real orders and real customers are
+untouched. The response reports what was deleted per collection; review
+anything left behind in the admin and delete it manually. Take a database
+backup first if you are unsure.
 
 ## Vercel deployment and the /admin URL
 
@@ -160,9 +165,11 @@ Two helpers when something looks wrong:
 
 ## Ten-minute tour
 
-For a freshly seeded database, open `/admin` and sign in with your configured
+On a freshly bootstrapped database, open `/admin` and sign in with your configured
 admin email and `SEED_ADMIN_PASSWORD`. For an existing database, use its current
-admin credentials.
+admin credentials. Start by creating a product (with a photo in **Media**, a
+price and a slug) and a collection or occasion to file it under — the storefront
+renders whatever you publish and shows an empty catalogue until then.
 
 1. **Home** — the KPIs, the 14-day revenue chart, Top products, recent orders,
    low stock. Every number is live from the database.
@@ -172,15 +179,17 @@ admin credentials.
 3. **Bestsellers round trip** — untick the checkbox, save, open `/` in the
    storefront: the product is gone from the Bestsellers grid. Tick it again,
    save, reload: it is back. (Collection hooks revalidate the page; no deploy.)
+   The Bestsellers section stays hidden until at least one product is flagged.
 4. **Orders → newest** — every order placed at `/checkout` lands here with its
    customer, delivery address, line items, discount and totals. Change a status
    and it shows on the dashboard pill.
-5. **Discounts** — edit `WELCOME10` to 20% and try it at checkout; the bag
-   total updates. Set `active` off and the code is rejected with a reason.
+5. **Discounts** — create a code (e.g. `WELCOME10`), try it at checkout; the
+   bag total updates. Set `active` off and the code is rejected with a reason.
 6. **Testimonials** — immediately below Discounts in the left menu. Add a
    customer's name, 1–5-star rating, content and Bought Product. Once a real
    entry exists, the homepage shows editor-managed testimonials and calculates
    their average rating and count without changing the existing card design.
+   The Reviews section stays hidden until at least one testimonial exists.
 7. **Announcements** — edit a message (or add one); the bar above the storefront
    header picks it up and cycles through it every 5s. `Store settings` switches
    between slide and marquee, or turns the bar off.
@@ -188,9 +197,10 @@ admin credentials.
    storefront: it sits between `<head>` and `</head>`. Body code appears as the
    first thing inside `<body>`; footer code inside `<footer>`. `npm run
    cms:verify` proves the placement automatically.
-9. **Media** — image and video uploads are kept as their original files and
-   served from `/api/media/file/...`; no new resized copies are generated.
-10. **Users** — add a second admin account, or change the seeded password.
+9. **Media** — image and video uploads are kept as their original files. With
+   Vercel Blob configured they are served from Blob storage; locally from
+   `/api/media/file/...`. No new resized copies are generated.
+10. **Users** — add a second admin account, or change the bootstrap password.
 
 ### Sign-in loops? Open the admin in its own tab
 
@@ -208,10 +218,10 @@ there.
 
 | Collection | What it holds |
 |---|---|
-| **Products** | Everything sold, in the eight sections the brief specifies; each product has its own SEO controls. |
+| **Products** | Everything sold, in the sections the brief specifies; each product has its own SEO controls. |
 | **Blog posts** | Journal articles, rich-text body, publication status and per-post SEO. |
-| **Collections** | Admin categories for products (Candles, Bowls & Jars, Soaps, Lights, Apparel). |
-| **Occasions** | A product's primary admin occasion: Dashain, Tihar, weddings, housewarming, birthdays or corporate. |
+| **Collections** | Admin categories for products — create the collections your catalogue needs. |
+| **Occasions** | A product's primary admin occasion — create the occasions you gift for (festivals, weddings, corporate, …). |
 | **Orders** | Created by the storefront checkout; staff update status. |
 | **Customers** | Name, email address and phone number of people who have placed an order; created or refreshed automatically at checkout. Not staff Users. |
 | **Discounts** | Codes validated server-side at checkout. |
@@ -229,25 +239,20 @@ label, so historical or non-catalogue purchases can still be named). No
 customer photo is collected or displayed. Admins can edit or delete records;
 saving revalidates the homepage immediately.
 
-Until the first record is added, the existing checked-in reviews remain on the
-homepage so its current layout stays intact. Once records exist, the rail shows
-**only** CMS testimonials, newest first; the heading's average and count are
-computed from those displayed entries (not the old hard-coded 4.9/312), and
-the count is labelled *customer testimonials*, not *verified reviews*. If the
-collection becomes empty again or the CMS is unavailable, the checked-in
-fallback returns. The card structure, dimensions, motion and CSS are unchanged.
-Replace the illustrative fallback quotes with genuine customer feedback before
-relying on them as social proof.
+Until the first record is added, the homepage Reviews section stays hidden —
+no sample quotes are shipped with the project. Once records exist, the rail
+shows CMS testimonials, newest first; the heading's average and count are
+computed from those displayed entries and the count is labelled *customer
+testimonials*. The card structure, dimensions, motion and CSS are unchanged.
 
 ### Media quality and future uploads
 
 Upload a photo or video under **Settings → Media**, then select it in a product's
-**Story & media → Photos & video → Uploaded photo or video** field. CMS-only
-product pages show uploaded images and videos in gallery order; existing
-checked-in products retain their established photos and show any uploaded
-videos after those photos. An external `videoUrl` is **not** used for original
-playback: external platforms control their own compression. The admin preview
-uses the original image too (large previews can take longer to load).
+**Story & media → Photos & video → Uploaded photo or video** field. Product
+pages show uploaded images and videos in gallery order. An external `videoUrl`
+is **not** used for original playback: external platforms control their own
+compression. The admin preview uses the original image too (large previews can
+take longer to load).
 
 Payload keeps original JPEG/PNG/GIF/WebP and video files without Sharp
 re-encoding, auto-cropping or generating new thumbnail/card/wide copies. The
@@ -263,18 +268,18 @@ not change the contents of the file.
 Uploads up to **256 MiB per file** are accepted by Payload's REST endpoint;
 larger files are rejected, not compressed. Uploads are streamed to a temporary
 file to avoid holding an entire video in server RAM. The hosting/proxy layer
-must also allow requests this large. For persistent future uploads, deploy
-`public/media` **and** `payload.db` on durable storage and back up both;
-serverless/ephemeral filesystems are not enough. Any CDN or image service must
-honour `no-transform` and avoid transcoding. Checked-in images keep their
-checked-in quality; this setting cannot recover detail already missing from a
-source image. Cards may crop a preview using CSS, while uploaded photos and
-videos on a product detail page show the full frame. Browser scaling, decoding,
-colour management and display hardware mean *on-screen pixels* cannot be
-guaranteed identical; the testable guarantee is that uploaded and delivered
-**file bytes** match exactly.
+must also allow requests this large. **On Vercel, store uploads in Vercel Blob
+object storage** (`BLOB_READ_WRITE_TOKEN`, see
+[docs/vercel-blob-storage.md](vercel-blob-storage.md)) — the serverless
+filesystem is ephemeral and cannot serve `public/media`. For local development,
+back up `public/media` **and** the database file together. Any CDN or image
+service must honour `no-transform` and avoid transcoding. Cards may crop a
+preview using CSS, while uploaded photos and videos on a product detail page
+show the full frame. Browser scaling, decoding, colour management and display
+hardware mean *on-screen pixels* cannot be guaranteed identical; the testable
+guarantee is that uploaded and delivered **file bytes** match exactly.
 
-On a **seeded local** server, run `BASE_URL=http://localhost:3000 npm run
+On a **local** server, run `BASE_URL=http://localhost:3000 npm run
 qa:media`. This uploads throwaway JPEG, PNG, animated GIF and playable video
 fixtures, compares the saved originals with their HTTP responses (including a
 video range), checks frontend media URLs/playback, then removes only its own
@@ -282,12 +287,12 @@ records and files.
 
 ### Storefront browsing
 
-`/shop` uses the checked-in catalogue. `/collection` and `/occasions` display
-sections from Payload, with products determined by their collection and occasion
-relationships; see `docs/grouped-catalogue.md`. Those three listings share
-the same framed card design. Candles, Soaps and Bowls & Jars also have editorial
-landing pages at `/collections/candles`, `/collections/soaps` and
-`/collections/bowls-jars` (copy and public slugs in `src/data/collection-pages.ts`).
+`/shop` lists the live CMS catalogue with collection filter chips; `/collection`
+and `/occasions` display sections from Payload, with products determined by
+their collection and occasion relationships; see `docs/grouped-catalogue.md`.
+Those three listings share the same framed card design. The old editorial
+landing pages under `/collections/...` now permanently redirect to the matching
+`/collection?category=...` view.
 Lights and Apparel category links open the shared Coming Soon design at
 `/collections/lights` and `/collections/apparel` (the editorial photos are in
 `public/images/coming-soon/`). These pages use the **same global Header and
@@ -338,8 +343,8 @@ path; category/occasion query filters canonicalise to their **parent** pages.
 A manual canonical must be an absolute http(s) URL without query/fragment.
 The selected Media **image** supplies the share preview with its Media alt
 text; leave it blank for a confirmed product photo, a journal image or the
-branded fallback image. Concept/pending product imagery uses the branded
-fallback rather than presenting an illustration as a real product photo.
+branded fallback image. Products without an uploaded photo use the branded
+fallback rather than presenting a placeholder as a real product photo.
 Video uploads are not used as SEO images.
 
 The Excerpt is also visible: on journal detail/cards/homepage cards, at the top
@@ -350,35 +355,33 @@ only override share previews, not the visible article heading. **noindex**
 removes that page from the sitemap; a canonical pointing to another URL also
 keeps the duplicate URL out. Edits revalidate the storefront and sitemap.
 
-The seed imports the three checked-in journal articles into **Blog posts** once.
-Rerunning `/api/seed` never overwrites their saved body, title, status, image
-or SEO. New published posts appear at `/journal/[slug]`, in the Journal
+Journal entries live only in **Blog posts** — nothing is checked into the
+repository. Published posts appear at `/journal/[slug]`, in the Journal
 listing, on the homepage editorial cards (most recent three) and in the
-sitemap. Drafts are not public; switch an imported post to Draft rather than
-deleting it if you need to hide its checked-in fallback. Until the articles
-are imported (or when the CMS is unavailable), the original three remain
-visible from checked-in data.
+sitemap. Drafts are not public. The Journal sections stay hidden until at
+least one post is published.
 
 ### Existing production SQLite database
 
 Back up `payload.db` **and** `public/media` first. For an existing production
 database, run these additive, idempotent upgrades against the same `DATABASE_URI`
-**before the production build**, then build/start and run `/api/seed` once to
-import the three pre-existing articles. Do not use Payload's development schema
-push on live data. All three upgrades also run safely on production startup in
-case the pre-build step was missed; development performs the usual Payload schema
-push. None alter existing product SEO values or category records.
+**before the production build**, then build/start. Do not use Payload's
+development schema push on live data. All three upgrades also run safely on
+production startup in case the pre-build step was missed; development performs
+the usual Payload schema push. None alter existing product SEO values or
+category records. If the database still holds retired demo records, run the
+token-guarded `purge-demo` action described above once.
 
 ```bash
 DATABASE_URI=file:./payload.db npm run cms:seo:upgrade
 DATABASE_URI=file:./payload.db npm run cms:testimonials:upgrade
 npm run build
 npm run start
-# then POST /api/seed once behind private network access with a 32+ character
-# SEED_TOKEN; unset it and restart when the import is complete
+# optionally POST /api/seed {"action":"purge-demo"} behind private network
+# access with a 32+ character SEED_TOKEN; unset it and restart when done
 ```
 
-With a seeded **local** dev server running, verify the real dashboard controls,
+With a **local** dev server running, verify the real dashboard controls,
 a Save-button round trip, all four sets of rendered metadata, sitemap, draft
 behaviour and cleanup:
 
@@ -409,20 +412,18 @@ The server renders JSON-LD from **the same data shown on each page**:
 
 | Route | Schema | Notes |
 |---|---|---|
-| Home | `WebPage`, `WebSite`, `OnlineStore` | Known company name, Bhaktapur address, email, Instagram and the stable `/images/brand-icon.png` logo; no guessed phone or ratings. |
-| Shop, Collection, Occasions, `/collections/[slug]`, Journal | `CollectionPage`, `BreadcrumbList`, and an `ItemList` when items are visible | ItemList links reflect the actual cards or backend-defined group sections, including selected CMS category/occasion filters. Listings do **not** pretend to be individual Product results. |
-| `/shop/[slug]` | `WebPage`, `BreadcrumbList`, `Product` + `Offer` for a valid positive displayed price | The Offer currency is NPR; the name, description, SKU and price are the values on that detail page. Concept/pending imagery is **not** marked as a real product photo. No unverified availability, rating or review is emitted. Google's merchant listings require an actual product image, so concept-only pages are not yet eligible for that feature. |
+| Home | `WebPage`, `WebSite`, `OnlineStore` | Known company name, Bhaktapur address, email, Instagram and the stable `/brand/website-logo.svg` logo; no guessed phone or ratings. |
+| Shop, Collection, Occasions, Journal | `CollectionPage`, `BreadcrumbList`, and an `ItemList` when items are visible | ItemList links reflect the actual cards or backend-defined group sections, including selected CMS category/occasion filters. Listings do **not** pretend to be individual Product results. |
+| `/shop/[slug]` | `WebPage`, `BreadcrumbList`, `Product` + `Offer` for a valid positive displayed price | The Offer currency is NPR; the name, description, SKU and price are the values on that detail page. Products without uploaded photos are **not** marked with a product photo. No unverified availability, rating or review is emitted. Google's merchant listings require an actual product image. |
 | `/journal/[slug]` | `WebPage`, `BreadcrumbList`, `BlogPosting` | The visible title/excerpt, actual article hero and displayed publication date are used. No author is invented while the posts have no public author/byline. |
-| About, Help, Contact, legal pages, Coming Soon teasers | `AboutPage`, `ContactPage` or `WebPage` with appropriate breadcrumbs | A teaser has no product list; Help is not falsely marked up as an FAQ. |
+| About, Help, Contact, legal pages | `AboutPage`, `ContactPage` or `WebPage` with appropriate breadcrumbs | Help is not falsely marked up as an FAQ. |
 | Bag, Checkout, diagnostics, admin walkthrough, redirects and 404s | No rich-result JSON-LD | Utility pages retain noindex. 404s remain actual 404 responses with a single noindex tag. |
 
 Generic WebPage/CollectionPage/ItemList schema helps describe the site but
-is **not** a promise of a Google rich result. If a product photo replaces an
-illustrative concept, update the storefront image and its concept flag, then
-recheck both the gallery and structured data. For **CMS-only products**, put
-only confirmed item photos in the Story gallery; leave the gallery empty when
-only a concept is available, so no unverified image is marked up as a product
-photo. An SEO Featured Image is a share preview, not proof of a product photo.
+is **not** a promise of a Google rich result. Put only confirmed item photos in
+a product's Story gallery; leave the gallery empty when no real photo exists
+yet, so no placeholder is marked up as a product photo. An SEO Featured Image
+is a share preview, not proof of a product photo.
 If stock, author or review information later becomes reliable and visible,
 only then consider marking it up. CMS saves revalidate the storefront; newly
 published posts and CMS-only products receive the same schema automatically,
@@ -492,7 +493,7 @@ Checkout offers two methods, and the order stores which one was used:
 
 | Method | What happens |
 |---|---|
-| **Online payment (bank transfer)** | Available only after staff upload a real bank QR and replace the demo account number. The page shows the QR and account details; the customer transfers the displayed total and must attach a receipt (image or PDF, max 8 MB) before placing an order. No card is charged by the website. Transfer is **not verified** until staff confirm it. |
+| **Online payment (bank transfer)** | Available only after staff upload a real bank QR and enter its matching account details. The page shows the QR and account details; the customer transfers the displayed total and must attach a receipt (image or PDF, max 8 MB) before placing an order. No card is charged by the website. Transfer is **not verified** until staff confirm it. |
 | **Cash on delivery** | Always available. Nothing to upload. The page says “Keep Rs … ready at your delivery location” and the order is placed straight away, with payment still pending collection. |
 
 The receipt is stored in the **Payment proofs** collection (`Admin → Sales →
@@ -511,16 +512,15 @@ fields under Store settings are not the checkout pricing source.
 **Activating bank transfer:** in `Admin → Storefront → Store settings → Payment —
 bank transfer`, upload the QR **from your real bank**, enter its matching bank,
 account name and account number, and verify the recipient before accepting a
-customer transfer. The checked-in `public/images/payment-qr.png`, the original
-account number `0123456789012`, and `scripts/make-payment-qr.mjs` are **demo
-material, not a payment destination**. They are never displayed at checkout.
-Until a valid uploaded QR and a replacement account are configured, checkout
-offers COD and displays bank transfer as unavailable. The API rejects forged
-bank-transfer orders even when a receipt is supplied. There is no card-payment
-gateway. `/api/payment-info` supplies the QR and account lines once configured;
-changes in the admin need no redeploy. Proofs stay private; staff must verify
-the receipt against the bank statement before marking **Payment verified**.
-A placed order and verified payment are distinct.
+customer transfer. No sample QR or account ships with the project (older
+installs that still hold the retired placeholder account number are refused at
+checkout). Until a valid uploaded QR and real account details are configured,
+checkout offers COD and displays bank transfer as unavailable. The API rejects
+forged bank-transfer orders even when a receipt is supplied. There is no
+card-payment gateway. `/api/payment-info` supplies the QR and account lines
+once configured; changes in the admin need no redeploy. Proofs stay private;
+staff must verify the receipt against the bank statement before marking
+**Payment verified**. A placed order and verified payment are distinct.
 
 ## Store settings
 
@@ -586,10 +586,8 @@ those legacy fields alone.
 | Command | What it checks |
 |---|---|
 | `npm run qa` | Sitemap routes × 4 widths: overflow, console, failed requests, titles, OG, axe |
-| `npm run qa:flows` | Menu, filters, bag, policies, contact form, catalogue and link checks |
 | `npm run qa:contact` | No-JavaScript form validation and intercepted FormSubmit POST (no email sent) |
 | `npm run qa:checkout` | Delivery fields, bank-QR gating, Rs 1,000 / Rs 5,000 / over Rs 5,000 pricing unit tests |
-| `npm run qa:commerce` | Bag → guest checkout → discount, COD or configured bank-proof upload, saved-order totals and private CMS access. Use `QA_CHECKOUT_FIXTURES=1 QA_CHECKOUT_DB=file:./.arena/checkout-qa/payload.db` against a **disposable** local demo database for API price-boundary and persistence checks. `scripts/qa-checkout-fixtures.mjs` adds QA-only products; `--bank` opts into a visibly fake bank QR/account for receipt testing. **Never run it against live orders, copied production customer records, or a real payment destination.** |
 | `npm run cms:verify` | head/body/footer snippet placement |
 | `npm run qa:social-schema` | Read-only rendered Open Graph, Twitter and JSON-LD sweep across sitemap, filtered and noindex routes |
 | `npm run qa:seo` | Local-only dashboard save/CMS creation tests; mutates and then restores/deletes temporary fixtures |

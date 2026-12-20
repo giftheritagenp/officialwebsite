@@ -9,9 +9,11 @@ import { enterContainer, enterItem } from "@/lib/motion";
 /**
  * Reviews — rating headline (count-up) plus a horizontal snap scroller
  * of bordered 340×515 cards (quote / name / city / item bought).
+ * The section shows nothing until real testimonials exist in the CMS.
  */
 export function Reviews({ reviews }: { reviews: HomepageTestimonials }) {
   const { ref, regionProps } = useScrollRegion("Customer reviews — scroll for more");
+  if (!reviews.items.length) return null;
 
   return (
     <section className={styles.section} aria-label="Reviews">

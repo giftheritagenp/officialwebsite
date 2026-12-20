@@ -3,13 +3,20 @@
 import Image from "next/image";
 import styles from "./Categories.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { categories } from "@/data/home";
-import { collectionHref } from "@/data/collection-pages";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
-/** Five gift categories: desktop 3 + 2; mobile Candles then two paired rows. */
-export function Categories() {
+export type CategoryCard = {
+  slug: string;
+  title: string;
+  desc: string;
+  img: string;
+};
+
+/** Homepage category cards, built from the live collection records. */
+export function Categories({ categories }: { categories: CategoryCard[] }) {
+  if (!categories.length) return null;
+
   return (
     <section className={styles.section} aria-label="Find your fit">
       <div className="wrap">
@@ -25,19 +32,18 @@ export function Categories() {
           {categories.map((cat) => (
             <motion.a
               key={cat.slug}
-              href={collectionHref(cat.slug)}
+              href={`/collection?category=${encodeURIComponent(cat.slug)}`}
               className={styles.card}
               variants={enterItem}
             >
               <Image
                 className={styles.img}
                 src={cat.img}
-                alt={cat.conceptImage ? `Illustrative concept for ${cat.title}` : cat.title}
+                alt={cat.title}
                 fill
                 sizes="(max-width: 809px) 85vw, 33vw"
               />
               <span className={styles.shade} aria-hidden="true" />
-              {cat.conceptImage && <span className={styles.conceptBadge}>Illustrative concept</span>}
               <span className={styles.cardBody}>
                 <span className={styles.cardTitle}>{cat.title}</span>
                 <span className={styles.cardDesc}>{cat.desc}</span>

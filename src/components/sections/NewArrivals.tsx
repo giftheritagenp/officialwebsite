@@ -3,13 +3,14 @@
 import styles from "./NewArrivals.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { newArrivalShowcase } from "@/data/home";
+import type { Product } from "@/data/home";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
-/** One editorial feature next to four smaller cards, using the existing catalogue. */
-export function NewArrivals() {
-  const [featured, ...moreArrivals] = newArrivalShowcase;
+/** One editorial feature next to four smaller cards, from the live catalogue. */
+export function NewArrivals({ products }: { products: Product[] }) {
+  const [featured, ...moreArrivals] = products;
+  if (!featured) return null;
 
   return (
     <section id="shop" className={styles.section} aria-label="New arrivals">

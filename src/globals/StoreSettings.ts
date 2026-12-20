@@ -38,7 +38,7 @@ export const StoreSettings: GlobalConfig = {
     {
       type: "collapsible",
       label: "Payment — bank transfer",
-      admin: { description: "Bank transfer remains disabled until you upload a verified bank QR and replace the sample account number. Confirm both destinations match before accepting payments." },
+      admin: { description: "Bank transfer remains disabled until you upload a verified bank QR and enter the matching account details. Confirm both destinations match before accepting payments." },
       fields: [
         {
           name: "paymentQr",
@@ -48,21 +48,21 @@ export const StoreSettings: GlobalConfig = {
           filterOptions: { mimeType: { contains: "image/" } },
           admin: {
             description:
-              "Upload your bank-issued PNG, JPEG or WEBP QR and enter its matching account. Replace the sample account number before bank transfer becomes available; otherwise only COD is offered.",
+              "Upload your bank-issued PNG, JPEG or WEBP QR and enter its matching account. Checkout offers bank transfer only once a QR and the full account details are filled in; otherwise only COD is offered.",
           },
         },
         {
           type: "row",
           fields: [
-            { name: "bankName", type: "text", label: "Bank", defaultValue: "Nabil Bank" },
+            { name: "bankName", type: "text", label: "Bank" },
             { name: "bankBranch", type: "text", label: "Branch" },
           ],
         },
         {
           type: "row",
           fields: [
-            { name: "accountName", type: "text", label: "Account name", defaultValue: "Gift Heritage Nepal Pvt. Ltd." },
-            { name: "accountNumber", type: "text", label: "Account number", defaultValue: "0123456789012" },
+            { name: "accountName", type: "text", label: "Account name", defaultValue: brand.legal },
+            { name: "accountNumber", type: "text", label: "Account number" },
           ],
         },
         {

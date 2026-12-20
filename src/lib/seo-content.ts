@@ -4,11 +4,10 @@ import { cache } from "react";
 import type { SerializedEditorState } from "lexical";
 
 import { brand } from "@/data/home";
-import { articles, type Article } from "@/data/site";
+import { type Article } from "@/data/site";
 import { uploadedImage, type SeoValues } from "@/lib/seo-metadata";
 
-/** Missing/unseeded databases retain the checked-in storefront while a new
- * deployment is being prepared. Edits to an existing record win immediately. */
+/** Product SEO comes straight from the CMS record's meta group. */
 export const getProductSeo = cache(async (slug: string): Promise<SeoValues | null> => {
   if (!slug || slug.includes("/")) return null;
   try {
@@ -60,55 +59,45 @@ function bodyText(value: unknown): string {
   return node.root ? bodyText(node.root) : (node.children ?? []).map(bodyText).filter(Boolean).join(" ");
 }
 
-/** A draft suppresses the checked-in fallback of the same slug (the owner can
- * unpublish a seeded story). New CMS posts appear alongside original entries;
- * saved title, excerpt, body, featured image and SEO all take precedence. */
+/** Journal entries are CMS posts only. A draft is simply not listed; nothing
+ * checked-in is mixed into the feed. */
 export const getJournalArticles = cache(async (): Promise<JournalArticle[]> => {
   try {
     const payload = await getPayload({ config });
-    const records = [];
+    const articles: JournalArticle[] = [];
     for (let page = 1; ; page += 1) {
-      // Server-only read of all statuses so a draft can hide an old static post.
+      // Server-only read of all statuses so the feed logic is explicit.
       // REST access still restricts anonymous readers to published records.
       const batch = await payload.find({
         collection: "blog-posts", page, limit: 100, depth: 1,
         sort: "-publishedAt", overrideAccess: true,
       });
-      records.push(...batch.docs);
+      for (const doc of batch.docs) {
+        if (!doc.slug || doc.slug.includes("/") || doc.status !== "published") continue;
+        const seo = doc.meta as SeoValues | undefined;
+        const image = uploadedImage(seo?.featuredImage);
+        articles.push({
+          slug: doc.slug,
+          title: doc.title,
+          category: doc.category?.trim() || "Journal",
+          read: doc.readTime?.trim() || "",
+          date: readableDate(doc.publishedAt || doc.createdAt, undefined),
+          excerpt: seo?.excerpt?.trim() || seo?.metaDescription?.trim() ||
+            bodyText(doc.body).slice(0, 155).trim() || `Read ${doc.title} in the ${brand.name} journal.`,
+          img: image?.src || "/images/product-placeholder.svg",
+          conceptImage: doc.conceptImage ?? false,
+          richBody: doc.body as SerializedEditorState | undefined,
+          seo,
+          publishedAt: doc.publishedAt || doc.createdAt,
+          updatedAt: doc.updatedAt,
+        });
+      }
       if (!batch.hasNextPage) break;
     }
-
-    const bySlug = new Map<string, JournalArticle>(articles.map((article) => [article.slug, article]));
-    for (const doc of records) {
-      if (!doc.slug || doc.slug.includes("/")) continue;
-      if (doc.status !== "published") {
-        bySlug.delete(doc.slug);
-        continue;
-      }
-      const fallback = bySlug.get(doc.slug);
-      const seo = doc.meta as SeoValues | undefined;
-      const image = uploadedImage(seo?.featuredImage);
-      bySlug.set(doc.slug, {
-        slug: doc.slug,
-        title: doc.title,
-        category: doc.category?.trim() || fallback?.category || "Journal",
-        read: doc.readTime?.trim() || fallback?.read || "",
-        date: readableDate(doc.publishedAt || doc.createdAt, fallback?.date),
-        excerpt: seo?.excerpt?.trim() || seo?.metaDescription?.trim() || fallback?.excerpt ||
-          bodyText(doc.body).slice(0, 155).trim() || `Read ${doc.title} in the ${brand.name} journal.`,
-        img: image?.src || fallback?.img || "/images/product-placeholder.svg",
-        conceptImage: doc.conceptImage ?? fallback?.conceptImage ?? false,
-        body: fallback?.body,
-        richBody: doc.body as SerializedEditorState | undefined,
-        seo,
-        publishedAt: doc.publishedAt || doc.createdAt,
-        updatedAt: doc.updatedAt,
-      });
-    }
-    return [...bySlug.values()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+    return articles.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   } catch (error) {
     console.warn("[seo] journal fallback:", (error as Error).message);
-    return articles;
+    return [];
   }
 });
 
