@@ -141,6 +141,12 @@
   }
 }
 
+/* Keep the mobile photo slider from animating while the section is off-screen. */
+.section[data-paused="true"] .track {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
 @media (max-width: 809.98px) and (prefers-reduced-motion: reduce) {
   /* No motion: keep the six unique images swipeable and hide the repeat. */
   .viewport {

@@ -27,8 +27,13 @@ const SLIDE_EASE = 0.1;
 /** Velocity (px per frame of lag) that counts as "fully moving" for the overlay. */
 const MOVING_RANGE = 40;
 
-/** Minimum total slides in the track so the wrap never shows an edge on wide screens. */
-const MIN_SLIDES = 12;
+/**
+ * Minimum slides needed for a seamless wrap. Two identical sets cover the
+ * viewport even on a 1920px desktop (a set is ~2200–4400px wide), so a longer
+ * track only adds raster memory: on iOS the repeated strip is one huge
+ * composited layer, and every megapixel of it costs GPU memory.
+ */
+const MIN_SLIDES = 10;
 
 export function NewArrivals({ products }: { products: Product[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -40,6 +45,10 @@ export function NewArrivals({ products }: { products: Product[] }) {
     const track = trackRef.current;
     const set = setRef.current;
     if (!root || !track || !set) return;
+    // Narrowed aliases: the animation callbacks below are declared separately
+    // and cannot hold the guard's narrowing.
+    const rootEl = root;
+    const trackEl = track;
 
     // Reduced motion: leave the strip static and let the viewport scroll
     // horizontally (see the `[data-reduced]` rules in the stylesheet).
@@ -52,6 +61,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
     let setWidth = set.getBoundingClientRect().width || 1;
     const measure = () => {
       setWidth = set.getBoundingClientRect().width || 1;
+      requestTick();
     };
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(set);
@@ -71,69 +81,27 @@ export function NewArrivals({ products }: { products: Product[] }) {
       ([entry]) => {
         active = entry.isIntersecting;
         if (!active) lastScrollY = window.scrollY;
+        else if (!settled()) requestTick();
       },
       { rootMargin: "12% 0px" },
     );
     visibility.observe(root);
 
-    const onScroll = () => {
-      const y = window.scrollY;
-      const dy = y - lastScrollY;
-      lastScrollY = y;
-      if (active && !dragging) target -= dy * SCROLL_FACTOR;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // Horizontal trackpad swipes / shift-wheel nudge the strip directly.
-    const onWheel = (event: WheelEvent) => {
-      if (!active || dragging) return;
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) target -= event.deltaX;
-    };
-    window.addEventListener("wheel", onWheel, { passive: true });
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      dragging = true;
-      dragMoved = 0;
-      dragX = event.clientX;
-      dragVel = 0;
-      root.dataset.dragging = "true";
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
-      const dx = event.clientX - dragX;
-      dragX = event.clientX;
-      dragMoved += Math.abs(dx);
-      dragVel = dragVel * 0.7 + dx * 0.3;
-      target += dx;
-    };
-
-    const onPointerUp = () => {
-      if (!dragging) return;
-      dragging = false;
-      root.dataset.dragging = "false";
-      target += dragVel * 12; // momentum carry
-    };
-
-    track.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
-
-    // A drag must not follow its ending link.
-    const onClickCapture = (event: MouseEvent) => {
-      if (dragMoved > 6) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      dragMoved = 0;
-    };
-    track.addEventListener("click", onClickCapture, true);
-
+    // The strip only needs frames while it is visible or still catching up with
+    // its target. Running rAF forever (as this used to) keeps a phone's main
+    // thread and compositor awake for the whole visit — scroll jank, heat and
+    // battery drain on iOS even when the section is far below the fold.
     let frame = 0;
     let lastTime = performance.now();
-    const tick = (time: number) => {
+    let lastTransform = "";
+    let lastMoving = -1;
+
+    function settled() {
+      return Math.abs(target - current) < 0.05 && Math.abs(moving) < 0.005;
+    }
+
+    function tick(time: number) {
+      frame = 0;
       const dt = Math.min(64, time - lastTime);
       lastTime = time;
       const k = 1 - Math.pow(1 - SLIDE_EASE, dt / 16.667);
@@ -154,11 +122,99 @@ export function NewArrivals({ products }: { products: Product[] }) {
       const speed = Math.min(1, Math.abs(target - current) / MOVING_RANGE);
       moving += (speed - moving) * (1 - Math.pow(1 - 0.14, dt / 16.667));
 
-      track.style.transform = `translate3d(${current.toFixed(2)}px, 0, 0)`;
-      root.style.setProperty("--slider-moving", moving.toFixed(3));
+      // Only touch the DOM when a value actually changed: each write to the
+      // transform or the CSS variable invalidates style/composite work.
+      const transform = `translate3d(${current.toFixed(2)}px, 0, 0)`;
+      if (transform !== lastTransform) {
+        trackEl.style.transform = transform;
+        lastTransform = transform;
+      }
+      // Quantise the custom property: every write invalidates style for all
+      // slide overlays, so only cross a meaningful threshold.
+      if (Math.abs(moving - lastMoving) > 0.02) {
+        rootEl.style.setProperty("--slider-moving", moving.toFixed(2));
+        lastMoving = moving;
+      }
+
+      // Keep animating only while there is motion left to resolve. Once the
+      // strip has settled the loop stops and the page goes idle.
+      if (document.visibilityState === "visible" && !settled()) requestTick();
+    }
+
+    function requestTick() {
+      if (frame) return;
+      lastTime = performance.now();
       frame = requestAnimationFrame(tick);
+    }
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastScrollY;
+      lastScrollY = y;
+      if (active && !dragging) {
+        target -= dy * SCROLL_FACTOR;
+        requestTick();
+      }
     };
-    frame = requestAnimationFrame(tick);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // Horizontal trackpad swipes / shift-wheel nudge the strip directly.
+    const onWheel = (event: WheelEvent) => {
+      if (!active || dragging) return;
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+        target -= event.deltaX;
+        requestTick();
+      }
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragging = true;
+      dragMoved = 0;
+      dragX = event.clientX;
+      dragVel = 0;
+      root.dataset.dragging = "true";
+      requestTick();
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging) return;
+      const dx = event.clientX - dragX;
+      dragX = event.clientX;
+      dragMoved += Math.abs(dx);
+      dragVel = dragVel * 0.7 + dx * 0.3;
+      target += dx;
+    };
+
+    const onPointerUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      root.dataset.dragging = "false";
+      target += dragVel * 12; // momentum carry
+      requestTick();
+    };
+
+    track.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+
+    // A drag must not follow its ending link.
+    const onClickCapture = (event: MouseEvent) => {
+      if (dragMoved > 6) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      dragMoved = 0;
+    };
+    track.addEventListener("click", onClickCapture, true);
+
+    // Coming back to a backgrounded tab must not resume a stalled slide.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && !settled()) requestTick();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -171,14 +227,16 @@ export function NewArrivals({ products }: { products: Product[] }) {
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
       track.removeEventListener("click", onClickCapture, true);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
   if (products.length === 0) return null;
 
-  // Repeat the set until the track holds enough slides for a seamless loop
-  // (at least four copies; more when the catalogue edit is short).
-  const copies = Math.max(4, Math.ceil(MIN_SLIDES / products.length));
+  // Repeat the set only as far as a seamless wrap requires: two sets are
+  // enough whenever one set is wider than the viewport, and a short edit gets
+  // extra copies so the strip still spans the screen.
+  const copies = Math.max(2, Math.ceil(MIN_SLIDES / products.length));
 
   return (
     <section id="shop" className={styles.section} aria-label="New arrivals">
@@ -207,7 +265,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
                   className={styles.set}
                   aria-hidden={copy === 0 ? undefined : true}
                 >
-                  {products.map((product, index) => (
+                  {products.map((product) => (
                     <li key={`${copy}-${product.slug}`} className={styles.slide}>
                       <Link
                         href={`/shop/${product.slug}`}
@@ -222,7 +280,10 @@ export function NewArrivals({ products }: { products: Product[] }) {
                             alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.name}
                             fill
                             sizes="(max-width: 767px) 72vw, (max-width: 1023px) 38vw, 24vw"
-                            priority={copy === 0 && index < 3}
+                            // This rail sits below the hero on phones. Preloading
+                            // its photos competed with the hero's LCP image and
+                            // pulled several megapixels of decode work forward.
+                            loading="lazy"
                             draggable={false}
                           />
                           <div className={styles.slideOverlay} aria-hidden="true">

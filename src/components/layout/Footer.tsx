@@ -4,8 +4,6 @@ import Link from "next/link";
 import styles from "./Footer.module.css";
 import { brand } from "@/data/home";
 import { footerColumns } from "@/data/site";
-import { motion } from "framer-motion";
-import { hoverSpring } from "@/lib/motion";
 import { RawSnippet } from "@/components/system/CodeSnippet";
 
 /**
@@ -34,21 +32,10 @@ export function Footer({ snippet }: { snippet?: string } = {}) {
                         <span className={styles.external}>↗</span>
                       </a>
                     ) : (
-                      <motion.a
-                        href={link.href}
-                        className={styles.colLink}
-                        initial={false}
-                        whileHover="hover"
-                        transition={hoverSpring}
-                      >
+                      <Link href={link.href} className={styles.colLink}>
                         {link.label}
-                        <motion.span
-                          className={styles.underline}
-                          variants={{ hover: { scaleX: 1 } }}
-                          style={{ originX: 0 }}
-                          transition={hoverSpring}
-                        />
-                      </motion.a>
+                        <span className={styles.underline} aria-hidden="true" />
+                      </Link>
                     )}
                   </li>
                 ))}

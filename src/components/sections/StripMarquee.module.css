@@ -28,6 +28,13 @@
   will-change: transform;
 }
 
+/* Off-screen sections pause their marquee (see usePauseOffscreen): iOS keeps
+   animating composited layers that are not visible, which burns battery. */
+.strip[data-paused="true"] .track {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
 .group {
   display: flex;
   align-items: center;

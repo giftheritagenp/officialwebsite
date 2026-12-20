@@ -51,6 +51,22 @@ The storefront exposes three root-level discovery files:
 
 Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin when deploying to a different domain. It is used to generate absolute metadata and discovery-file URLs; the default is `https://giftheritagenepal.com`.
 
+## Performance
+
+The storefront is measured on an iPhone-class profile (390 × 844 @3×, CPU ÷4,
+4G) rather than only on a desktop browser:
+
+```bash
+npm run build && npm run start -- --port 3100 &
+BASE_URL=http://localhost:3100/ npm run perf:ios
+```
+
+Image optimization is enabled (`next.config.ts`): CMS originals stay stored
+untouched, while phones receive phone-sized AVIF/WebP renditions. `sharp` is a
+runtime dependency for that reason. See
+[docs/mobile-performance.md](docs/mobile-performance.md) for what was slow on
+iOS, the changes, the before/after numbers and the guardrails for new sections.
+
 ## Notes
 
 - **Contact delivery:** `/contact` sends via FormSubmit. The inbox owner must confirm FormSubmit's first-use activation email before messages will arrive; follow the launch checklist in [docs/contact-form.md](docs/contact-form.md).

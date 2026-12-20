@@ -125,6 +125,14 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
+  transition: transform 0.22s var(--ease-out);
+}
+
+/* Hover/focus rule is CSS, not a Motion spring: the header no longer hydrates
+   one animation instance per navigation link. */
+.navLink:hover .underline,
+.navLink:focus-visible .underline {
+  transform: scaleX(1);
 }
 
 /* Bag is label + count on one line, unlike the stacked label/underline links. */

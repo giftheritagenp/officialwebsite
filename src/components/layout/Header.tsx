@@ -9,8 +9,6 @@ import { cn } from "@/lib/utils";
 import styles from "./Header.module.css";
 import { announcements as fallbackAnnouncements, brand } from "@/data/home";
 import { navLinks } from "@/data/site";
-import { hoverSpring } from "@/lib/motion";
-import { MotionLink } from "@/lib/motionLink";
 import { useCart } from "@/lib/cart";
 
 /**
@@ -97,21 +95,10 @@ export function Header({
         <ul className={styles.linksLeft}>
           {navLinks.map((item) => (
             <li key={item.label}>
-              <MotionLink
-                href={item.href}
-                className={styles.navLink}
-                initial={false}
-                whileHover="hover"
-                transition={hoverSpring}
-              >
+              <Link href={item.href} className={styles.navLink}>
                 {item.label}
-                <motion.span
-                  className={styles.underline}
-                  variants={{ hover: { scaleX: 1 } }}
-                  style={{ originX: 0 }}
-                  transition={hoverSpring}
-                />
-              </MotionLink>
+                <span className={styles.underline} aria-hidden="true" />
+              </Link>
             </li>
           ))}
         </ul>

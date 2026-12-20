@@ -1,10 +1,9 @@
 "use client";
 
+import Link from "next/link";
+
 import { cn } from "@/lib/utils";
 import styles from "./TextLink.module.css";
-import { motion } from "framer-motion";
-import { MotionLink } from "@/lib/motionLink";
-import { hoverSpring } from "@/lib/motion";
 
 type Props = {
   href?: string;
@@ -12,26 +11,28 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Small uppercase link with a 1px rule that grows from left on hover. */
+/**
+ * Small uppercase link with a 1px rule that grows from the left on hover or
+ * keyboard focus. The rule is a CSS transform (see TextLink.module.css) rather
+ * than a Motion spring, so the link hydrates as a normal anchor.
+ */
 export function TextLink({ href = "#", className, children }: Props) {
-  // internal links keep the hover spring but navigate client-side
-  const Link_ = (href.startsWith("/") ? MotionLink : motion.a) as typeof motion.a;
-
-  return (
-    <Link_
-      href={href}
-      className={cn(styles.link, className)}
-      initial={false}
-      whileHover="hover"
-      transition={hoverSpring}
-    >
+  const cls = cn(styles.link, className);
+  const body = (
+    <>
       <span>{children}</span>
-      <motion.span
-        className={styles.rule}
-        variants={{ hover: { scaleX: 1 } }}
-        style={{ originX: 0 }}
-        transition={hoverSpring}
-      />
-    </Link_>
+      <span className={styles.rule} aria-hidden="true" />
+    </>
+  );
+
+  // internal links keep client-side navigation
+  return href.startsWith("/") ? (
+    <Link href={href} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <a href={href} className={cls}>
+      {body}
+    </a>
   );
 }

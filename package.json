@@ -25,7 +25,8 @@
     "qa:checkout": "node --import tsx --test scripts/tests/checkout.test.mjs",
     "qa:media-storage": "node --import tsx --test scripts/tests/media-storage-schema.test.mjs scripts/tests/media-storage-urls.test.mjs",
     "qa:admin": "node scripts/admin-shots.mjs",
-    "qa:navigation": "node scripts/qa-navigation.mjs"
+    "qa:navigation": "node scripts/qa-navigation.mjs",
+    "perf:ios": "node scripts/ios-perf.mjs"
   },
   "dependencies": {
     "@libsql/client": "0.14.0",
@@ -45,6 +46,7 @@
     "payload": "^3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
@@ -60,7 +62,6 @@
     "eslint-config-next": "16.5.3",
     "puppeteer-core": "^26.3.0",
     "qrcode": "^1.5.4",
-    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

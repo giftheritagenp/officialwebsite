@@ -108,6 +108,15 @@
   opacity: 0;
 }
 
+/* Phones and tablets never fire :hover, so the cross-fade second photo is
+   pure waste there: no box means the lazy image is never fetched or decoded,
+   which halves the photo requests on a mobile grid. */
+@media (hover: none) {
+  .imgHover {
+    display: none;
+  }
+}
+
 .card:hover .imgHover {
   opacity: 1;
 }

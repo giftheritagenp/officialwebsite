@@ -57,6 +57,12 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
+  transition: transform 0.22s var(--ease-out);
+}
+
+.colLink:hover .underline,
+.colLink:focus-visible .underline {
+  transform: scaleX(1);
 }
 
 .legalRow {

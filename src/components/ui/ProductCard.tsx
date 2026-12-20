@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import styles from "./ProductCard.module.css";
 import type { Product } from "@/data/home";
-import { MotionLink } from "@/lib/motionLink";
 import { useCart } from "@/lib/cart";
 
 type Props = {
@@ -38,7 +38,10 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
       ? "(max-width: 1023px) 50vw, (max-width: 1439px) 25vw, 336px"
       : mobileEditorial
         ? "(max-width: 599px) calc((100vw - 84px) / 2), (max-width: 809px) calc((100vw - 122px) / 3), (max-width: 1199px) 33vw, (max-width: 1439px) 25vw, 342px"
-        : "(max-width: 809px) 80vw, 33vw";
+        // Catalogue grids are 2 columns on phones, 3 through tablets and 4 on
+        // desktop. The old "80vw" told the browser a phone card was nearly
+        // full-bleed, so it downloaded a 1080px rendition for a 153px card.
+        : "(max-width: 809px) calc((100vw - 84px) / 2), (max-width: 1199px) 30vw, (max-width: 1439px) 22vw, 300px";
 
   return (
     <article
@@ -51,7 +54,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
       {/* the quick-add button cannot live inside the card link, so both sit in
           a positioned wrapper that clips the slide */}
       <div className={styles.mediaWrap}>
-        <MotionLink
+        <Link
           href={href}
           className={styles.media}
           aria-label={variant === "feature" ? undefined : product.name}
@@ -79,7 +82,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
               <span className={styles.featurePrice}>{product.price}</span>
             </div>
           )}
-        </MotionLink>
+        </Link>
         <button
           type="button"
           className={styles.bar}
@@ -92,9 +95,9 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
       {variant !== "feature" && product.featured && <span className={styles.badge}>Featured</span>}
       {variant !== "feature" && (
         <div className={styles.info}>
-          <MotionLink href={href} className={styles.name}>
+          <Link href={href} className={styles.name}>
             {product.name}
-          </MotionLink>
+          </Link>
           <span className={styles.infoMeta}>
             <span className={styles.price}>{product.price}</span>
           </span>
