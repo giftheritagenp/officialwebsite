@@ -41,6 +41,16 @@ npm run build    # production build
 npm run lint     # eslint
 ```
 
+## Search and AI discovery
+
+The storefront exposes three root-level discovery files:
+
+- `/sitemap.xml` is generated from public static pages and indexable CMS products and published journal entries. Pages marked noindex or using an external canonical are omitted where applicable.
+- `/robots.txt` points crawlers to the sitemap, allows the public storefront and SEO media, and disallows the private API and bag route.
+- `/llms.txt` is a Markdown plain-text guide to the brand and key public pages. Product availability and prices remain live in the shop rather than being duplicated in this file.
+
+Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin when deploying to a different domain. It is used to generate absolute metadata and discovery-file URLs; the default is `https://giftheritagenepal.com`.
+
 ## Notes
 
 - **Contact delivery:** `/contact` sends via FormSubmit. The inbox owner must confirm FormSubmit's first-use activation email before messages will arrive; follow the launch checklist in [docs/contact-form.md](docs/contact-form.md).

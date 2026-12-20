@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Verify the actual Googlebot HTML, not just metadata config. This read-only
- * sweep covers sitemap routes, filtered views, noindex utilities and 404s.
+ * sweep covers discovery files, sitemap routes, filtered views, noindex utilities and 404s.
  * Run against a built local storefront: BASE_URL=http://localhost:3000 npm run qa:social-schema
  */
 import { strict as assert } from "node:assert";
@@ -25,7 +25,11 @@ function attributes(tag) {
 
 async function load(path) {
   const response = await fetch(`${BASE}${path}`, { headers: { "user-agent": "Googlebot" } });
-  return { status: response.status, html: await response.text() };
+  return {
+    status: response.status,
+    contentType: response.headers.get("content-type") ?? "",
+    html: await response.text(),
+  };
 }
 
 function parse(html) {
@@ -69,10 +73,32 @@ function visibleLinks(main, pattern) {
     .map((href) => absolute(href)))];
 }
 
-const xml = (await load("/sitemap.xml")).html;
+const [sitemapResponse, robotsResponse, llmsResponse] = await Promise.all([
+  load("/sitemap.xml"), load("/robots.txt"), load("/llms.txt"),
+]);
+check(sitemapResponse.status === 200 && sitemapResponse.contentType.includes("xml"),
+  "sitemap.xml is served as XML");
+check(robotsResponse.status === 200 && robotsResponse.contentType.includes("text/plain") &&
+  robotsResponse.html.includes(`Sitemap: ${absolute("/sitemap.xml")}`) &&
+  robotsResponse.html.includes("Allow: /") && robotsResponse.html.includes("Disallow: /api/"),
+  "robots.txt is plain text, allows public pages and points to the sitemap");
+check(llmsResponse.status === 200 && llmsResponse.contentType.includes("text/plain") &&
+  llmsResponse.html.startsWith("# Gift Heritage Nepal") &&
+  llmsResponse.html.includes("Bhaktapur") && llmsResponse.html.includes("hand-poured candles"),
+  "llms.txt is plain text and describes the official brand");
+const llmsPaths = [
+  "/", "/shop", "/collection", "/occasions", "/journal", "/about", "/help",
+  "/contact", "/legal/privacy", "/legal/terms", "/sitemap.xml", "/robots.txt",
+];
+check(llmsPaths.every((path) => llmsResponse.html.includes(absolute(path))),
+  "llms.txt links to the core public pages and discovery files");
+
+const xml = sitemapResponse.html;
 const sitemapPaths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(([, url]) => new URL(unescapeHtml(url)).pathname);
 check(sitemapPaths.length >= 20, "sitemap discovers public pages");
+check(["/", "/shop", "/about", "/help", "/contact", "/legal/privacy", "/legal/terms"]
+  .every((path) => sitemapPaths.includes(path)), "sitemap includes core public and legal pages");
 const categoryLink = (html, route, key) =>
   unescapeHtml(html.match(new RegExp(`href="(${route}\\?${key}=[^"]+)"`))?.[1] ?? "");
 const shop = await load("/shop");
