@@ -74,7 +74,7 @@ async function activeRules(): Promise<RedirectRule[]> {
 
 export function isInternalPath(pathname: string): boolean {
   return INTERNAL_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)) ||
-    ["/favicon.ico", "/robots.txt", "/sitemap.xml"].includes(pathname) ||
+    ["/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt"].includes(pathname) ||
     /\.(?:css|js|mjs|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|mp4|webm)$/i.test(pathname);
 }
 
