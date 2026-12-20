@@ -9,7 +9,9 @@
 
 .statement {
   color: var(--ink);
-  max-width: 18ch;
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(16px, 3vw, 48px);
 }
 
 .word {
