@@ -84,13 +84,12 @@ export const journal = {
   cta: "All notes",
 };
 
-/** Section chrome only; the photo tiles stay empty until real ones are added. */
+/** Social section chrome; photos are selected from uploaded CMS media. */
 export const instagram = {
   label: "( @giftheritagenepal )",
   title: "Crafted, Gifted, Cherished.",
   copy: "Tag #GiftHeritageNepal to be featured.",
   cta: "Follow on Instagram",
-  tiles: [] as { img: string; alt: string }[],
 };
 
 export const giftingCTA = {
