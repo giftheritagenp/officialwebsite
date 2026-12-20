@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { allProducts, articles, legalPages } from "@/data/site";
 import { isInternalPath, resolveRedirection } from "@/lib/redirects/runtime";
 
-/**
- * The detail routes are partially prerendered, so an unknown slug streams the
- * not-found UI inside an already-sent 200 shell — a soft 404. The status cannot
- * be corrected from the page, but unknown detail URLs are marked noindex.
- */
-const known = new Set<string>([
-  ...allProducts.map((p) => `/shop/${p.slug}`),
-  ...articles.map((a) => `/journal/${a.slug}`),
-  ...Object.keys(legalPages).map((s) => `/legal/${s}`),
-]);
+/** The old editorial collection landings were replaced by the live
+ * Collection directory; keep their links and search results working. */
+const LEGACY_COLLECTION_ROUTES: Record<string, string> = {
+  "/collections/candles": "/collection?category=candles",
+  "/collections/soaps": "/collection?category=soaps",
+  "/collections/bowls-jars": "/collection?category=tableware",
+  "/collections/lights": "/collection?category=lighting",
+  "/collections/apparel": "/collection?category=apparel",
+};
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -31,12 +29,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const normalizedPath = path.replace(/\/+$/, "") || "/";
-  const isDetail = /^\/(shop|journal|legal)\/.+/.test(normalizedPath);
-
-  if (isDetail && !known.has(normalizedPath)) {
-    const response = NextResponse.next();
-    response.headers.set("X-Robots-Tag", "noindex");
-    return response;
+  const legacyTarget = LEGACY_COLLECTION_ROUTES[normalizedPath];
+  if (legacyTarget) {
+    return NextResponse.redirect(new URL(legacyTarget, request.url), 308);
   }
 
   return NextResponse.next();

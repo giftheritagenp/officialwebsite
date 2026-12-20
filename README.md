@@ -23,9 +23,14 @@ Official website built with **Next.js (App Router) + TypeScript + Tailwind CSS**
 
 ## Admin & CMS
 
-The site ships with a **Payload CMS 3** admin at `/admin` (SQLite, run in the same
-Next app). See [docs/cms.md](docs/cms.md) for setup, seeding, the product form,
-code-snippet injection, discounts and the QA scripts.
+The site ships with a **Payload CMS 3** admin at `/admin` (SQLite locally, or
+PostgreSQL on Vercel — run in the same Next app). The project contains **no
+demo content**: products, collections, occasions, journal posts, media and
+discounts are created in the admin. See [docs/cms.md](docs/cms.md) for setup,
+the admin bootstrap, the product form, code-snippet injection, discounts and
+the QA scripts. CMS uploads are stored in **Vercel Blob** object storage on
+Vercel — see [docs/vercel-blob-storage.md](docs/vercel-blob-storage.md) for the
+one-time dashboard setup (`BLOB_READ_WRITE_TOKEN`).
 
 ## Getting started
 

@@ -52,7 +52,7 @@ export function BagView() {
                   <Link href={`/shop/${line.slug}`} className={bag.thumb}>
                     <Image
                       src={product.img}
-                      alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
+                      alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.name}
                       fill
                       sizes="120px"
                     />
@@ -63,7 +63,6 @@ export function BagView() {
                     </Link>
                     <span className={bag.meta}>
                       {product.category} · {line.size === "One size" ? "One size" : `Size ${line.size}`}
-                      {product.conceptImage && " · Illustrative concept"}
                     </span>
                     <div className={bag.qtyRow}>
                       <div className={bag.qty}>

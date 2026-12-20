@@ -4,17 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { articles } from "@/data/site";
 import { brand } from "@/data/home";
 import { getJournalArticle } from "@/lib/seo-content";
 import { pageMetadata, uploadedImage } from "@/lib/seo-metadata";
 import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
 import { articleEntity, JsonLd, pageGraph, publicationDate } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
-
-export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }));
-}
 
 export async function generateMetadata({
   params,

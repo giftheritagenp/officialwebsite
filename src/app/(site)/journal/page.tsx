@@ -32,6 +32,9 @@ export default async function JournalPage() {
       />
 
       <div className={styles.cards}>
+        {articles.length === 0 && (
+          <p className={styles.empty}>The journal is being prepared. Please check back soon.</p>
+        )}
         {articles.map((a) => (
           <article key={a.slug} className={styles.card}>
             <Link

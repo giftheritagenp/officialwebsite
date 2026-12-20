@@ -92,11 +92,14 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 22px;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  color: var(--ink);
-  text-transform: uppercase;
+  display: block;
+  line-height: 0;
+}
+
+.logoImg {
+  display: block;
+  width: auto;
+  height: 38px;
 }
 
 .navLink {
@@ -215,7 +218,9 @@
   .logo {
     left: var(--pad-x);
     transform: none;
-    font-size: 20px;
+  }
+  .logoImg {
+    height: 32px;
   }
   .nav {
     padding-inline: var(--pad-x);

@@ -6,7 +6,7 @@ import { pushDevSchema } from "@payloadcms/drizzle";
 import { postgresAdapter, type PostgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter, type SQLiteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { s3Storage } from "@payloadcms/storage-s3";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
 
 import { Announcements } from "./collections/Announcements";
@@ -67,20 +67,16 @@ const dbAdapter = usesPostgres
   ? postgresAdapter({ pool: { connectionString: databaseURI } })
   : sqliteAdapter({ client: { url: databaseURI }, busyTimeout: 5000 });
 
-const r2Vars = [
-  process.env.R2_ACCOUNT_ID,
-  process.env.R2_ACCESS_KEY_ID,
-  process.env.R2_SECRET_ACCESS_KEY,
-  process.env.R2_BUCKET,
-];
-const r2Configured = r2Vars.every(Boolean);
-const r2PartiallyConfigured = r2Vars.some(Boolean) && !r2Configured;
-if (r2PartiallyConfigured) {
-  throw new Error("R2 configuration is incomplete. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET together.");
-}
-const r2PublicUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "");
-if (r2Configured && !r2PublicUrl) {
-  throw new Error("R2_PUBLIC_URL must be set when R2 storage is configured (for example, your public media domain).");
+// Vercel Blob object storage serves CMS uploads when BLOB_READ_WRITE_TOKEN is
+// set (usually added by Vercel when Blob storage is attached to the project).
+// Without it, local storage remains enabled, which keeps local development and
+// builds without Blob credentials usable.
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim() || undefined;
+const blobConfigured = Boolean(blobToken);
+if (isVercelRuntime && !blobConfigured) {
+  throw new Error(
+    "Vercel CMS media storage is not configured: set BLOB_READ_WRITE_TOKEN (Vercel Blob). See docs/vercel-blob-storage.md.",
+  );
 }
 
 export default buildConfig({
@@ -99,6 +95,11 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: "— Gift Heritage Nepal",
+      // The brand mark in the browser tab and on the admin shell.
+      icons: [
+        { rel: "icon", url: "/brand/website-logo.svg", type: "image/svg+xml" },
+        { rel: "apple-touch-icon", url: "/brand/website-logo-180.png" },
+      ],
     },
     components: {
       // Shopify-style home replaces Payload's default dashboard
@@ -137,35 +138,29 @@ export default buildConfig({
   globals: [CodeSnippets, StoreSettings, CollectionPage, OccasionsPage],
   editor: lexicalEditor(),
   plugins: [
-    s3Storage({
-      enabled: r2Configured,
-      bucket: process.env.R2_BUCKET ?? "disabled",
+    // Public storefront imagery and videos. Client uploads go straight from
+    // the admin browser to Blob, bypassing Vercel's 4.5 MB request-body limit.
+    vercelBlobStorage({
+      enabled: blobConfigured,
+      token: blobToken,
       collections: {
-        media: {
-          // Generate URLs for the public R2 custom domain, not the private S3 API endpoint.
-          generateFileURL: ({ filename: fileName, prefix }) => {
-            const key = [prefix, fileName]
-              .filter(Boolean)
-              .flatMap((part) => String(part).split("/"))
-              .map(encodeURIComponent)
-              .join("/");
-            return `${r2PublicUrl}/${key}`;
-          },
-        },
+        media: true,
       },
-      // Client-to-R2 uploads bypass Vercel's 4.5 MB serverless request limit.
-      // Restrict the R2 bucket's CORS origins to the production/preview sites.
       clientUploads: true,
-      config: {
-        region: "auto",
-        endpoint: process.env.R2_ACCOUNT_ID
-          ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
-          : "https://invalid.r2.cloudflarestorage.com",
-        credentials: {
-          accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "disabled",
-          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "disabled",
+    }),
+    // Bank-transfer receipts live on the same storage but with unguessable
+    // object keys. They are uploaded server-side from checkout, so the random
+    // suffix always applies and the URL only ever appears in staff-only
+    // records. See docs/vercel-blob-storage.md for the privacy model.
+    vercelBlobStorage({
+      enabled: blobConfigured,
+      token: blobToken,
+      collections: {
+        "payment-proofs": {
+          prefix: "payment-proofs",
         },
       },
+      addRandomSuffix: true,
     }),
   ],
   db: dbAdapter,

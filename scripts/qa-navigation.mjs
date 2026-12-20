@@ -22,6 +22,16 @@ function check(label, condition) {
 }
 const pause = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** First live product URL from the site's own sitemap — the catalogue is CMS
+ * data, so the smoke test must not hardcode any particular product. */
+async function firstProductRoute() {
+  const response = await fetch(`${base}/sitemap.xml`);
+  if (!response.ok) return null;
+  const xml = await response.text();
+  const match = xml.match(/<loc>([^<]*\/shop\/[^<]+)<\/loc>/);
+  return match ? new URL(match[1]).pathname : null;
+}
+
 try {
   const page = await browser.newPage();
   const pageErrors = [];
@@ -204,8 +214,12 @@ try {
         (Math.abs(state.bottom - 900) < 1 && state.wordmarkBottom <= state.top)));
   }
 
+  const productRoute = await firstProductRoute();
+  if (!productRoute) {
+    console.log("SKIP  mobile cart checks — the CMS catalogue has no products yet");
+  } else {
   await page.setViewport({ width: 375, height: 900, deviceScaleFactor: 1 });
-  await page.goto(`${base}/shop/himalayan-cedar-candle`, { waitUntil: "networkidle2" });
+  await page.goto(`${base}${productRoute}`, { waitUntil: "networkidle2" });
   const addButton = await page.$("xpath/.//button[contains(., 'Add to bag')]");
   assert.ok(addButton, "Add to bag is missing");
   await addButton.click();
@@ -222,6 +236,7 @@ try {
   await pause(350);
   check("Escape restores bottom bar", await page.$('nav[aria-label="Mobile quick navigation"]') !== null);
   check("browser has no uncaught navigation errors", pageErrors.length === 0);
+  }
 
   console.log(`Navigation smoke passed: ${passes} checks.`);
 } finally {

@@ -63,6 +63,10 @@ test("sample QR/account or missing configuration cannot accept a bank-transfer o
     { available: false });
   assert.deepEqual(bankPaymentInfo({ ...valid, paymentQr: { ...qr, url: "https://elsewhere.example/image.png" } }),
     { available: false });
+  // Vercel Blob object-storage QR uploads are accepted; other hosts are not.
+  const blobQr = bankPaymentInfo({ ...valid, paymentQr: { ...qr, url: "https://abc123.public.blob.vercel-storage.com/qr.png" } });
+  assert.equal(blobQr.available, true);
+  if (blobQr.available) assert.equal(blobQr.qrImage, "https://abc123.public.blob.vercel-storage.com/qr.png");
   const configured = bankPaymentInfo({ ...valid, bankBranch: "Jhamsikhel, Lalitpur" });
   assert.equal(configured.available, true);
   assert.equal(configured.qrImage, qr.url);

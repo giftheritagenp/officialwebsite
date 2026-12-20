@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -115,8 +116,16 @@ export function Header({
           ))}
         </ul>
 
-        <Link href="/" className={`mona ${styles.logo}`} aria-label={`${brand.wordmark} — ${brand.name} home`}>
-          {brand.wordmark}
+        <Link href="/" className={styles.logo} aria-label={`${brand.name} home`}>
+          {/* The uploaded brand mark, served from public/brand. */}
+          <Image
+            src="/brand/website-logo.svg"
+            alt=""
+            width={38}
+            height={38}
+            className={styles.logoImg}
+            priority
+          />
         </Link>
 
         <ul className={styles.linksRight}>

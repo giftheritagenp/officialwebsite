@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import styles from "./Footer.module.css";
 import { brand } from "@/data/home";
 import { footerColumns } from "@/data/site";
@@ -75,11 +76,18 @@ export function Footer({ snippet }: { snippet?: string } = {}) {
           </ul>
         </div>
 
-        {/* container-query wrapper: the wordmark is sized as a share of this
-            box so it fills the footer exactly like the reference (102%) */}
+        {/* container-query wrapper: the brand mark is sized as a share of
+            this box so it anchors the footer at any width */}
         <div className={styles.wordmarkBox}>
-          <Link href="/" className={`mona ${styles.wordmark}`} aria-label={brand.name}>
-            {brand.wordmarkLong}
+          <Link href="/" className={styles.wordmark} aria-label={brand.name}>
+            {/* The uploaded brand mark, inverted for the ink footer. */}
+            <Image
+              src="/brand/website-logo.svg"
+              alt=""
+              width={240}
+              height={240}
+              className={styles.wordmarkLogo}
+            />
           </Link>
         </div>
 

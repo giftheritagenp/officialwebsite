@@ -22,16 +22,29 @@ type UploadedImage = {
   mimeType?: string | null;
 };
 
-/** Payload uploads may have an old server origin, which is not the public URL
- * of a preview/production site. Serve the same file from the current origin. */
+/** Payload uploads may carry a server origin that is not the public URL of a
+ * preview/production site. Local file URLs are made origin-relative; external
+ * object-storage URLs (Vercel Blob) are absolute and served as-is. */
 export function uploadedImage(value: unknown): { src: string; alt: string } | null {
   if (!value || typeof value !== "object") return null;
   const media = value as UploadedImage;
   if (media.mimeType && !media.mimeType.startsWith("image/")) return null;
   if (!media.url) return null;
-  const local = media.url.replace(/^https?:\/\/[^/]+/, "");
+  const alt = media.alt?.trim() || "";
+  if (/^https?:\/\//i.test(media.url)) {
+    try {
+      const parsed = new URL(media.url);
+      if (parsed.pathname.startsWith("/api/media/file/")) {
+        return { src: `${parsed.pathname}${parsed.search}`, alt };
+      }
+      return { src: media.url, alt };
+    } catch {
+      return null;
+    }
+  }
+  const local = media.url;
   if (!local.startsWith("/") || local.startsWith("//") || local.includes("\\")) return null;
-  return { src: local, alt: media.alt?.trim() || "" };
+  return { src: local, alt };
 }
 
 function text(value: string | null | undefined): string | null {

@@ -3,9 +3,8 @@ import { getPayload } from "payload";
 import { cache } from "react";
 import type { SerializedEditorState } from "lexical";
 
-import { categories, type Product } from "@/data/home";
-import { occasions as fallbackOccasions } from "@/data/occasions";
-import { allProducts, formatPrice, getProduct, productCategorySlug, type ProductDetail, type ProductMedia } from "@/data/site";
+import { formatPrice, type ProductDetail, type ProductMedia } from "@/data/site";
+import { type Product } from "@/data/home";
 
 export type GroupKind = "collection" | "occasion";
 export type ProductGroup = {
@@ -13,6 +12,8 @@ export type ProductGroup = {
   slug: string;
   title: string;
   description: string;
+  /** Cover image of the collection/occasion record, if one is uploaded. */
+  image: string | null;
   products: Product[];
 };
 
@@ -36,6 +37,8 @@ type CmsProduct = {
   featuredBestSeller?: boolean | null;
 };
 
+export type ShopFilter = { label: string; value: string };
+
 const PLACEHOLDER = "/images/product-placeholder.svg";
 
 function isCmsProduct(value: unknown): value is CmsProduct {
@@ -57,19 +60,47 @@ async function allPages<T>(read: (page: number) => Promise<{ docs: T[]; hasNextP
 }
 
 function refId(ref: Ref | undefined): string | null {
-  if (ref == null) return null;
-  return String(typeof ref === "object" ? ref.id : ref);
+  return ref == null ? null : String(typeof ref === "object" ? ref.id : ref);
 }
 
 function refTitle(ref: Ref | undefined): string {
   return ref && typeof ref === "object" ? ref.title ?? "" : "";
 }
 
-/** Payload may store media URLs with a server origin; cards always load them
- * from this storefront's own origin (also in preview deployments). */
+function refSlug(ref: Ref | undefined): string {
+  return ref && typeof ref === "object" ? ref.slug ?? "" : "";
+}
+
+/**
+ * Payload may store upload URLs with a server origin. Local file URLs
+ * (`/api/media/file/...`) are made origin-relative so they work from every
+ * host — localhost, preview deployments, production. URLs on external object
+ * storage (Vercel Blob) are absolute and are returned untouched.
+ */
 function localMediaUrl(url: string | null | undefined): string | null {
   if (!url) return null;
-  return url.replace(/^https?:\/\/[^/]+/, "");
+  if (/^https?:\/\//i.test(url)) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.pathname.startsWith("/api/media/file/")) {
+        return `${parsed.pathname}${parsed.search}`;
+      }
+      return url;
+    } catch {
+      return null;
+    }
+  }
+  return url;
+}
+
+/** An upload URL usable on the storefront: a local path or an absolute
+ * external-storage URL. Protocol-relative and malformed URLs are rejected. */
+function storefrontMediaUrl(url: string | null | undefined): string | null {
+  const src = localMediaUrl(url);
+  if (!src) return null;
+  if (src.startsWith("//") || src.includes("\\")) return null;
+  if (src.startsWith("/") || /^https:\/\//i.test(src)) return src;
+  return null;
 }
 
 /** Only Payload's original URL is a storefront source. Old records may
@@ -77,8 +108,8 @@ function localMediaUrl(url: string | null | undefined): string | null {
 function uploadedMedia(doc: CmsProduct): ProductMedia[] {
   return (doc.story?.gallery ?? []).flatMap(({ image }): ProductMedia[] => {
     if (!image || typeof image !== "object") return [];
-    const src = localMediaUrl(image.url);
-    if (!src || !src.startsWith("/") || src.startsWith("//") || src.includes("\\")) return [];
+    const src = storefrontMediaUrl(image.url);
+    if (!src) return [];
     if (image.mimeType?.startsWith("video/")) return [{ type: "video" as const, src }];
     if (!image.mimeType || image.mimeType.startsWith("image/")) return [{ type: "image" as const, src }];
     return [];
@@ -89,18 +120,14 @@ function photos(doc: CmsProduct): string[] {
   return uploadedMedia(doc).filter((item) => item.type === "image").map((item) => item.src);
 }
 
+/** Build a storefront card from a CMS product record. */
 function cmsCard(doc: CmsProduct): Product | null {
   const slug = doc.meta?.slug?.trim();
   if (!slug || slug.includes("/")) return null;
 
-  // Existing Shop products keep their established names, imagery and prices.
-  // The CMS controls their *membership* here; CMS-only additions use the
-  // record's own card data and can still open a product page and be ordered.
-  const existing = getProduct(slug);
-  if (existing) return existing;
-
   const images = photos(doc);
   const value = Number(doc.pricing?.price);
+  const categorySlugs = (doc.collections ?? []).map(refSlug).filter(Boolean);
   return {
     slug,
     name: doc.title,
@@ -110,60 +137,82 @@ function cmsCard(doc: CmsProduct): Product | null {
     imgHover: images[1] ?? images[0] ?? PLACEHOLDER,
     imagePending: images.length === 0,
     featured: Boolean(doc.featuredBestSeller),
+    categorySlugs,
   };
 }
 
-function staticGroups(kind: GroupKind): ProductGroup[] {
-  if (kind === "collection") {
-    return categories.map((category) => ({
-      id: category.slug,
-      slug: category.slug,
-      title: category.title,
-      description: category.desc,
-      products: allProducts.filter((product) => productCategorySlug(product) === category.slug),
-    }));
-  }
-  return fallbackOccasions.map((occasion) => {
-    const slugs = new Set(occasion.productSlugs);
-    return {
-      id: occasion.slug,
-      slug: occasion.slug,
-      title: occasion.title,
-      description: occasion.description,
-      products: allProducts.filter((product) => slugs.has(product.slug)),
-    };
-  });
+async function fetchAllProducts(): Promise<CmsProduct[]> {
+  const payload = await getPayload({ config });
+  return allPages((page) => payload.find({
+    collection: "products", page, limit: 100, depth: 1,
+    sort: "-createdAt", overrideAccess: false,
+  })) as unknown as Promise<CmsProduct[]>;
 }
 
-/** Live category/occasion records define the sections. Product relationships,
- * not the Shop's static filters or a manually curated slug list, define the
- * contents. An empty CMS category stays visible with an empty state. */
+/** Every catalogue product as storefront cards, newest first. */
+export const getCmsProducts = cache(async (): Promise<Product[]> => {
+  try {
+    const docs = await fetchAllProducts();
+    return docs.map(cmsCard).filter((card): card is Product => card !== null);
+  } catch (error) {
+    console.warn("[cms] product catalogue fallback:", (error as Error).message);
+    return [];
+  }
+});
+
+/** Products flagged "Show in Bestsellers" in the admin, newest first. */
+export const getFeaturedProducts = cache(async (): Promise<Product[]> => {
+  const products = await getCmsProducts();
+  return products.filter((product) => product.featured);
+});
+
+/** Shop filter chips: the live collection records plus the two standing views. */
+export const getShopFilters = cache(async (): Promise<ShopFilter[]> => {
+  try {
+    const payload = await getPayload({ config });
+    const groups = await allPages((page) => payload.find({
+      collection: "product-collections", page, limit: 100, depth: 0,
+      sort: "createdAt", overrideAccess: false,
+    }));
+    return groups.map((group) => ({ label: group.title, value: group.slug }));
+  } catch (error) {
+    console.warn("[cms] shop filter fallback:", (error as Error).message);
+    return [];
+  }
+});
+
+/**
+ * Live category/occasion records define the sections. Product relationships,
+ * not manually curated slug lists, define the contents. An empty CMS category
+ * stays visible with an empty state; without a database nothing renders.
+ */
 export const getProductGroups = cache(async (kind: GroupKind): Promise<ProductGroup[]> => {
   try {
     const payload = await getPayload({ config });
     const [groupDocs, productDocs] = await Promise.all([
       kind === "collection"
         ? allPages((page) => payload.find({
-            collection: "product-collections", page, limit: 100, depth: 0,
+            collection: "product-collections", page, limit: 100, depth: 1,
             sort: "createdAt", overrideAccess: false,
           }))
         : allPages((page) => payload.find({
-            collection: "occasions", page, limit: 100, depth: 0,
+            collection: "occasions", page, limit: 100, depth: 1,
             sort: "createdAt", overrideAccess: false,
           })),
-      allPages((page) => payload.find({
-        collection: "products", page, limit: 100, depth: 1,
-        sort: "createdAt", overrideAccess: false,
-      })),
+      fetchAllProducts(),
     ]);
 
-    const groups: ProductGroup[] = groupDocs.map((doc) => ({
-      id: String(doc.id),
-      slug: doc.slug,
-      title: doc.title,
-      description: doc.description ?? "",
-      products: [],
-    }));
+    const groups: ProductGroup[] = groupDocs.map((doc) => {
+      const image = (doc as { image?: Media | number | string | null }).image;
+      return {
+        id: String(doc.id),
+        slug: doc.slug,
+        title: doc.title,
+        description: doc.description ?? "",
+        image: image && typeof image === "object" ? storefrontMediaUrl(image.url) : null,
+        products: [],
+      };
+    });
     const byId = new Map(groups.map((group) => [group.id, group]));
     const seen = new Map(groups.map((group) => [group.id, new Set<string>()]));
 
@@ -186,7 +235,7 @@ export const getProductGroups = cache(async (kind: GroupKind): Promise<ProductGr
     return groups;
   } catch (error) {
     console.warn("[cms] grouped catalogue fallback:", (error as Error).message);
-    return staticGroups(kind);
+    return [];
   }
 });
 
@@ -207,10 +256,9 @@ function serializedContent(value: unknown): SerializedEditorState | undefined {
     : undefined;
 }
 
-/** CMS-only products need a working destination for their cards. Existing
- * checked-in Shop products retain their established detail pages. */
+/** Resolve one CMS product to its storefront card and detail page content. */
 export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: Product; detail: ProductDetail } | null> => {
-  if (getProduct(slug) || !slug || slug.includes("/")) return null;
+  if (!slug || slug.includes("/")) return null;
   try {
     const payload = await getPayload({ config });
     const result = await payload.find({
@@ -246,32 +294,6 @@ export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: 
     };
   } catch (error) {
     console.warn("[cms] product detail fallback:", (error as Error).message);
-    return null;
-  }
-});
-
-/** Read the CMS story and uploaded video overrides for a checked-in product. */
-export const getProductCmsContent = cache(async (slug: string): Promise<{
-  description: string;
-  descriptionContent?: SerializedEditorState;
-  videos: ProductMedia[];
-} | null> => {
-  if (!slug || slug.includes("/")) return null;
-  try {
-    const payload = await getPayload({ config });
-    const result = await payload.find({
-      collection: "products", where: { "meta.slug": { equals: slug } },
-      limit: 1, depth: 1, overrideAccess: false,
-    });
-    const doc = result.docs[0];
-    if (!isCmsProduct(doc)) return null;
-    return {
-      description: lexicalText(doc.story?.description).trim(),
-      descriptionContent: serializedContent(doc.story?.description),
-      videos: uploadedMedia(doc).filter((item) => item.type === "video"),
-    };
-  } catch (error) {
-    console.warn("[cms] product content fallback:", (error as Error).message);
     return null;
   }
 });

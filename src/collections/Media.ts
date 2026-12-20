@@ -3,7 +3,11 @@ import type { CollectionConfig } from "payload";
 import { revalidateStorefront } from "@/lib/revalidate";
 
 /** Store the original image/video bytes; neither the CMS nor the storefront
- * should manufacture a smaller or re-encoded version for display. */
+ * should manufacture a smaller or re-encoded version for display.
+ *
+ * With `BLOB_READ_WRITE_TOKEN` set (docs/vercel-blob-storage.md), files are
+ * stored in Vercel Blob object storage; otherwise they are written to
+ * `public/media` for local development. */
 export const Media: CollectionConfig = {
   slug: "media",
   admin: { group: "Settings", description: "Original images and videos used across the storefront." },
@@ -15,11 +19,14 @@ export const Media: CollectionConfig = {
     // storefront getters select `url` rather than any `sizes.*.url`.
     crop: false,
     focalPoint: false,
-    adminThumbnail: ({ doc }) =>
-      typeof doc?.mimeType === "string" && doc.mimeType.startsWith("image/") &&
-      typeof doc.filename === "string"
+    adminThumbnail: ({ doc }) => {
+      if (typeof doc?.mimeType !== "string" || !doc.mimeType.startsWith("image/")) return null;
+      // Object storage (Vercel Blob) serves its own absolute URLs.
+      if (typeof doc?.url === "string" && /^https?:\/\//i.test(doc.url)) return doc.url;
+      return typeof doc?.filename === "string"
         ? `/api/media/file/${encodeURIComponent(doc.filename)}`
-        : null,
+        : null;
+    },
     mimeTypes: ["image/*", "video/*"],
     modifyResponseHeaders: ({ headers }) => {
       // Ask intermediaries not to recompress the original file or video ranges.

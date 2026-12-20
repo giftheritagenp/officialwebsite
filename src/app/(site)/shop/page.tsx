@@ -3,50 +3,45 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/layout/PageHead";
 import { CatalogueGrid } from "@/components/ui/CatalogueGrid";
-import { allProducts, productCategorySlug, shopFilters } from "@/data/site";
-import { brand, newArrivalShowcase } from "@/data/home";
+import { brand } from "@/data/home";
+import { getCmsProducts, getShopFilters, type ShopFilter } from "@/lib/grouped-catalogue";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { itemList, JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
 
-type Search = { category?: string | string[]; filter?: string | string[]; drop?: string | string[] };
+type Search = { category?: string | string[]; filter?: string | string[] };
 const shopLead = "Explore hand-poured candles, aesthetic bowls, premium candle jars, cold-process soaps, warm lighting and heavyweight apparel.";
-const giftLead = "Explore hand-poured candles, soaps, and selected aesthetic bowls and premium candle jars — considered for gifting and wrapped by hand in Bhaktapur.";
+const NEW_IN_LIMIT = 8;
+
+function one(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 /** Metadata and ItemList use exactly the same filtered set as the visible
  * CatalogueGrid. Query views canonically belong to Shop, but share links can
  * still reopen the actual filter. */
-function shopView(search: Search) {
-  const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
+function shopView(search: Search, products: Awaited<ReturnType<typeof getCmsProducts>>, filters: ShopFilter[]) {
   const category = one(search.category) ?? "";
-  const filter = one(search.filter);
-  const drop = one(search.drop);
-  const isGiftEdit = filter === "gift" || Boolean(drop);
-  const selectedCategory = shopFilters.find((item) => item.value && item.value === category);
-  let products = allProducts;
-  if (category) products = products.filter((product) => productCategorySlug(product) === category);
-  if (filter === "new") {
-    const arrivalSlugs = new Set(newArrivalShowcase.map((product) => product.slug));
-    products = products.filter((product) => arrivalSlugs.has(product.slug));
-  }
-  if (isGiftEdit) products = products.filter((product) => product.gift);
+  const isNewIn = one(search.filter) === "new";
+  const selectedCategory = filters.find((item) => item.value && item.value === category);
+  let visible = category
+    ? products.filter((product) => product.categorySlugs?.includes(category))
+    : products;
+  if (isNewIn) visible = visible.slice(0, NEW_IN_LIMIT);
 
-  const title = isGiftEdit ? "Gift edit" : "Shop";
-  const lead = isGiftEdit ? giftLead : selectedCategory
+  const title = selectedCategory ? selectedCategory.label : "Shop";
+  const lead = selectedCategory
     ? `Explore ${selectedCategory.label.toLowerCase()} in the ${brand.name} catalogue.`
     : shopLead;
   const query = new URLSearchParams();
   if (category) query.set("category", category);
-  if (filter === "new") {
-    query.set("filter", "new");
-    if (isGiftEdit) query.set("drop", "gift");
-  } else if (isGiftEdit) query.set("filter", "gift");
+  if (isNewIn) query.set("filter", "new");
   const path = query.size ? `/shop?${query}` : "/shop";
-  return { category, filter, drop, isGiftEdit, products, title, lead, path, selectedCategory };
+  return { category, isNewIn, products: visible, title, lead, path, selectedCategory, filters };
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
-  const view = shopView(await searchParams);
+  const view = shopView(await searchParams, await getCmsProducts(), await getShopFilters());
   return pageMetadata({
     path: "/shop",
     socialPath: view.path,
@@ -58,26 +53,29 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 /** The results depend on the query string, so they stream in behind Suspense
  * rather than holding up the whole route's prerender. */
 async function Results({ searchParams }: { searchParams: Promise<Search> }) {
-  const view = shopView(await searchParams);
-  const { category, filter, drop, isGiftEdit, products, title, lead, path } = view;
+  const [search, products, filters] = await Promise.all([
+    searchParams, getCmsProducts(), getShopFilters(),
+  ]);
+  const view = shopView(search, products, filters);
+  const { category, isNewIn, products: visible, title, lead, path } = view;
   return (
     <>
       <JsonLd graph={pageGraph({
         path, name: title, description: lead, kind: "CollectionPage",
-        mainEntity: itemList(path, products.map((product) => ({ name: product.name, path: `/shop/${product.slug}` }))),
+        mainEntity: itemList(path, visible.map((product) => ({ name: product.name, path: `/shop/${product.slug}` }))),
       })} />
       <PageHead
-        label={isGiftEdit ? "( Gifts, wrapped by hand )" : "( Catalogue )"}
+        label={isNewIn ? "( Just landed )" : "( Catalogue )"}
         title={title}
         lead={lead}
-        aside={<span className={styles.count}>{products.length} pieces</span>}
+        aside={<span className={styles.count}>{visible.length} pieces</span>}
       />
 
       <div className={styles.filterBar}>
         <div className={styles.chips}>
-          {shopFilters.map((f) => {
-            const href = f.value ? `/shop?category=${f.value}` : "/shop";
-            const on = (category || "") === f.value && (f.value !== "" || (!filter && !drop));
+          {[{ label: "All", value: "" }, ...filters].map((f) => {
+            const href = f.value ? `/shop?category=${encodeURIComponent(f.value)}` : "/shop";
+            const on = f.value === "" ? (!category && !isNewIn) : category === f.value;
             return (
               <Link
                 key={f.label}
@@ -91,23 +89,24 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
           })}
           <Link
             href="/shop?filter=new"
-            className={`${styles.chip} ${filter === "new" ? styles.chipOn : ""}`}
-            aria-current={filter === "new" ? "page" : undefined}
+            className={`${styles.chip} ${isNewIn ? styles.chipOn : ""}`}
+            aria-current={isNewIn ? "page" : undefined}
           >
             New in
-          </Link>
-          <Link
-            href="/shop?filter=gift"
-            className={`${styles.chip} ${isGiftEdit ? styles.chipOn : ""}`}
-            aria-current={isGiftEdit ? "page" : undefined}
-          >
-            Gift edit
           </Link>
         </div>
         <span className={styles.count}>Free delivery over Rs 5,000</span>
       </div>
 
-      <CatalogueGrid products={products} />
+      {visible.length > 0 ? (
+        <CatalogueGrid products={visible} />
+      ) : (
+        <p className={styles.empty}>
+          {products.length === 0
+            ? "The catalogue is being prepared. Please check back soon."
+            : "No pieces match this view yet."}
+        </p>
+      )}
     </>
   );
 }

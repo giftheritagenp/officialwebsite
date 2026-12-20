@@ -2,7 +2,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 import { NextResponse } from "next/server";
 
-import { deliveryChargeFor, FREE_SHIPPING_THRESHOLD, getProduct, parsePrice, SHIPPING_FEE } from "@/data/site";
+import { deliveryChargeFor, FREE_SHIPPING_THRESHOLD, parsePrice, SHIPPING_FEE } from "@/data/site";
 import { bankPaymentInfo } from "@/lib/checkout/bank-payment";
 import { validateCheckoutCustomer } from "@/lib/checkout/customer-details";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
@@ -91,9 +91,9 @@ export async function POST(request: Request) {
       && (typeof item.size !== "string" || item.size.length > 80))) {
       return NextResponse.json({ ok: false, message: "An item in your bag is unavailable." }, { status: 400 });
     }
-    // A client-side CMS card snapshot is only for display. Resolve new items
-    // and their prices from Payload here, never from localStorage or the POST.
-    const product = getProduct(item.slug) ?? (await getCmsOnlyProduct(item.slug))?.product;
+    // A client-side card snapshot is only for display. Resolve every item
+    // and its price from the CMS here, never from localStorage or the POST.
+    const product = (await getCmsOnlyProduct(item.slug))?.product;
     const qty = Math.floor(Number(item.qty));
     if (!product || !Number.isFinite(qty) || qty < 1 || qty > 20) {
       return NextResponse.json({ ok: false, message: "An item in your bag is unavailable." }, { status: 400 });
