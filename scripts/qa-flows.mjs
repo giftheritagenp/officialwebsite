@@ -327,7 +327,7 @@ check("apparel retains sizes and links to the remaining Help sections",
   apparelHelp.shippingLink === "Shipping details" && !apparelHelp.deadLink,
   JSON.stringify(apparelHelp));
 
-/* ---------- homepage hero benefits ---------- */
+/* ---------- homepage hero ---------- */
 await page.goto(`${BASE}/`, { waitUntil: "networkidle2" });
 const heroActions = await page.$$('main section[aria-label="Hero"] div[class*="actions"] > a');
 check("homepage hero has two CTA buttons", heroActions.length === 2);
@@ -337,19 +337,14 @@ for (const [index, action] of heroActions.entries()) {
   const color = await action.$eval('span[class*="labelGhost"]', (label) => getComputedStyle(label).color);
   check(`homepage hero CTA ${index + 1} has white hover text`, color === "rgb(255, 255, 255)", color);
 }
+// The four service benefits were removed from the bottom of the hero.
 const heroBenefits = await page.$$eval('main section[aria-label="Hero"] ul[class*="meta"] > li',
-  (items) => items.map((item) => ({
-    index: item.querySelector('span[class*="metaIndex"]')?.textContent?.trim(),
-    title: item.querySelector('strong[class*="metaHeading"]')?.textContent?.trim(),
-    description: item.querySelector('span[class*="metaDescription"]')?.textContent?.trim(),
-  })));
-check("homepage hero shows all four requested service benefits",
-  JSON.stringify(heroBenefits) === JSON.stringify([
-    { index: "01", title: "Fast Delivery", description: "Delivery within 2 business days" },
-    { index: "02", title: "Cash on Delivery Available", description: "Pay when your order arrives at your door" },
-    { index: "03", title: "100% Genuine Products", description: "Authentic items, quality checked before dispatch" },
-    { index: "04", title: "Dedicated Support", description: "Reach us anytime via call, WhatsApp, or email" },
-  ]), JSON.stringify(heroBenefits));
+  (items) => items.length);
+check("homepage hero no longer shows the service-benefit row", heroBenefits === 0, String(heroBenefits));
+const heroBackground = await page.$eval('main section[aria-label="Hero"] img',
+  (img) => decodeURIComponent(img.getAttribute("src") ?? ""));
+check("homepage hero uses the uploaded Hero 02.webp background",
+  heroBackground.includes("Hero 02"), heroBackground);
 
 /* ---------- shared product card styling ---------- */
 const cardAppearance = (card) => {

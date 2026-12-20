@@ -1,11 +1,14 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import styles from "./Hero.module.css";
 import { Button } from "@/components/ui/Button";
 import { hero as homeHero } from "@/data/home";
 import { motion } from "framer-motion";
 import { enter } from "@/lib/motion";
+
+// The uploaded `Hero 02.webp` at the repo root — the homepage background.
+import heroBackground from "../../../Hero 02.webp";
 
 type HeroCopy = {
   eyebrow: string;
@@ -13,12 +16,13 @@ type HeroCopy = {
   description: string;
   ctaPrimary: string;
   ctaSecondary: string;
-  meta: readonly (string | { title: string; description: string })[];
+  /** Collection landings add a labelled row under the actions; the homepage has none. */
+  meta?: readonly (string | { title: string; description: string })[];
 };
 
 type Props = {
   content?: HeroCopy;
-  image?: string;
+  image?: string | StaticImageData;
   conceptImage?: boolean;
   primaryHref?: string;
   secondaryHref?: string;
@@ -28,12 +32,13 @@ type Props = {
 
 /**
  * Shared hero composition: Mona Sans headline over a softly veiled image,
- * supporting copy and actions on the left, four-part mono row at the bottom.
- * The homepage retains its exact Pexels photo and original layout by default.
+ * supporting copy and actions on the left, and — on collection landings only —
+ * a labelled mono row at the bottom. The homepage uses the uploaded
+ * Hero 02.webp background and carries no bottom row.
  */
 export function Hero({
   content = homeHero,
-  image = "/images/hero-leaves-pexels-1084510.jpg",
+  image = heroBackground,
   conceptImage = false,
   primaryHref = "/collection",
   secondaryHref = "/occasions",
@@ -47,7 +52,7 @@ export function Hero({
     >
       <div className={styles.background} aria-hidden="true">
         <div className={styles.imageFrame}>
-          {/* The homepage default is the supplied Pexels 1084510 photo. */}
+          {/* The homepage background is the uploaded Hero 02.webp. */}
           <Image
             src={image}
             alt=""
@@ -76,25 +81,29 @@ export function Hero({
           </Button>
         </div>
 
-        <ul className={styles.meta}>
-          {content.meta.map((item, i) => (
-            <motion.li
-              key={typeof item === "string" ? item : item.title}
-              className={`label-mono ${styles.metaItem}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...enter, delay: 0.5 + i * 0.08 }}
-            >
-              <span className={styles.metaIndex}>0{i + 1}</span>
-              {typeof item === "string" ? item : (
-                <span className={styles.metaCopy}>
-                  <strong className={styles.metaHeading}>{item.title}</strong>
-                  <span className={styles.metaDescription}>{item.description}</span>
-                </span>
-              )}
-            </motion.li>
-          ))}
-        </ul>
+        {/* The homepage hero ends after the actions; collection landings keep
+            their own labelled row. */}
+        {content.meta && content.meta.length > 0 && (
+          <ul className={styles.meta}>
+            {content.meta.map((item, i) => (
+              <motion.li
+                key={typeof item === "string" ? item : item.title}
+                className={`label-mono ${styles.metaItem}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...enter, delay: 0.5 + i * 0.08 }}
+              >
+                <span className={styles.metaIndex}>0{i + 1}</span>
+                {typeof item === "string" ? item : (
+                  <span className={styles.metaCopy}>
+                    <strong className={styles.metaHeading}>{item.title}</strong>
+                    <span className={styles.metaDescription}>{item.description}</span>
+                  </span>
+                )}
+              </motion.li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
