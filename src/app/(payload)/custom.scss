@@ -62,8 +62,13 @@
   --theme-error-100: var(--ghn-error-wash);
 }
 
-html[data-theme="light"] {
-  /* pure white canvas; contrast comes from hairlines, bone bands and the type */
+/* The admin is light-only, so the palette is pinned to either value of
+   data-theme: a stray dark attribute must never fall back to Payload's dark
+   elevation colours and repaint the dashboard background. */
+html[data-theme="light"],
+html[data-theme="dark"] {
+  color-scheme: light;
+  /* pure white canvas (#ffffff); contrast comes from hairlines, bone bands and the type */
   --theme-bg: var(--ghn-white);
   --theme-input-bg: var(--ghn-white);
   --theme-elevation-0: var(--ghn-white);

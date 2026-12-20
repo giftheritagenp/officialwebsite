@@ -550,6 +550,12 @@ those legacy fields alone.
   muted `#6b6862` for descriptions (5.55:1 on white), `#cfcabf` edges on tables,
   panels, inputs and the search box, bone on the controls bar and table headers,
   surface on pills and secondary buttons.
+- That white is pinned, not incidental: `admin.theme` is `"light"` in
+  `payload.config.ts`. Payload's default `"all"` follows the OS/cookie
+  preference, sets `data-theme="dark"` and repaints the canvas with its dark
+  elevation colours; `custom.scss` therefore declares its palette for both
+  `data-theme` values as a second guard, so the dashboard background stays
+  `#ffffff`.
 - Where it shows: an ink revenue card beside a rust-wash orders card, rust chart
   bars, rust/ink/surface/green status pills, a rust rule under the wordmark and
   under table headers, rust focus rings and tab underlines.

@@ -91,6 +91,11 @@ export default buildConfig({
   secret: configuredPayloadSecret ?? "gift-heritage-dev-secret-change-me",
   admin: {
     user: Users.slug,
+    // The admin is a light-only design: custom.scss defines the white canvas
+    // (#ffffff) only for the light palette. Leave the theme on 'all' and the
+    // OS/cookie preference flips data-theme to dark, which repaints the
+    // dashboard background with Payload's dark elevation colours instead.
+    theme: "light",
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: "— Gift Heritage Nepal",
