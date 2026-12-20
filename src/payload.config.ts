@@ -26,6 +26,10 @@ import { CodeSnippets } from "./globals/CodeSnippets";
 import { CollectionPage, OccasionsPage } from "./globals/DirectoryPages";
 import { StoreSettings } from "./globals/StoreSettings";
 import { upgradeCustomersSchema } from "./lib/customers-schema-upgrade";
+import {
+  upgradeMediaStorageSchemaPostgres,
+  upgradeMediaStorageSchemaSqlite,
+} from "./lib/media-storage-schema-upgrade";
 import { upgradeSeoSchema } from "./lib/seo-schema-upgrade";
 import { upgradeTestimonialsSchema } from "./lib/testimonials-schema-upgrade";
 import { upgradeRedirectsSchema } from "./lib/redirects/schema-upgrade";
@@ -168,12 +172,6 @@ export default buildConfig({
   onInit: async (payload) => {
     const isOptedInEmptyPostgresBootstrap =
       process.env.PAYLOAD_INIT_EMPTY_POSTGRES === "true" && usesPostgres;
-    // Normally Payload must not query or mutate the database while Next is
-    // collecting static pages. The one explicitly opted-in empty-Postgres
-    // bootstrap is the exception: initialize its schema before build-time CMS
-    // reads, otherwise every generated page observes missing tables.
-    if (process.env.NEXT_PHASE === "phase-production-build" && !isOptedInEmptyPostgresBootstrap) return;
-
     // One-time bootstrap for an explicitly opted-in, completely empty Neon DB.
     // Refuse to push into any non-empty schema; normal production deploys stay
     // migration-driven and never auto-sync their database schema.
@@ -190,7 +188,26 @@ export default buildConfig({
       }
     }
 
+    // Existing Neon databases predate enabling Vercel Blob, so their `media` and
+    // `payment_proofs` tables lack the plugin's `_objectkey`/`prefix` columns.
+    // Apply these additive columns during build and runtime init so uploads
+    // work as soon as the deployment (or current one, at build time) runs.
+    if (usesPostgres) {
+      try {
+        await upgradeMediaStorageSchemaPostgres(payload.db as unknown as PostgresAdapter);
+        payload.logger.info("[media-storage] Verified Vercel Blob storage columns in PostgreSQL.");
+      } catch (error) {
+        payload.logger.error({ err: error, msg: "[media-storage] Could not verify PostgreSQL Blob storage columns" });
+      }
+    }
+
+    // Normally Payload must not query or mutate the database while Next is
+    // collecting static pages (apart from the opted-in bootstrap and the
+    // additive Blob column check above).
+    if (process.env.NEXT_PHASE === "phase-production-build") return;
+
     if (process.env.NODE_ENV === "production" && !usesPostgres) {
+      await upgradeMediaStorageSchemaSqlite(payload.db as unknown as SQLiteAdapter);
       await upgradeSeoSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeCustomersSchema(payload.db as unknown as SQLiteAdapter);
       await upgradeTestimonialsSchema(payload.db as unknown as SQLiteAdapter);
