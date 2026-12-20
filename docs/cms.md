@@ -249,7 +249,8 @@ testimonials*. The card structure, dimensions, motion and CSS are unchanged.
 
 Upload a photo or video under **Settings → Media**, then select it in a product's
 **Story & media → Photos & video → Uploaded photo or video** field. Product
-pages show uploaded images and videos in gallery order. An external `videoUrl`
+pages show uploaded images and videos in gallery order. Images fill the gallery
+cards and may be visually cropped, without changing the original files. An external `videoUrl`
 is **not** used for original playback: external platforms control their own
 compression. The admin preview uses the original image too (large previews can
 take longer to load).

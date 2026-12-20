@@ -181,8 +181,9 @@ try {
   }));
   check("product gallery uses original image URLs in editor order", gallery.images.length === 3 &&
     gallery.images[0].src === jpg.url && gallery.images[1].src === png.url &&
-    gallery.images[2].src === gif.url &&
-    gallery.images.every((image) => image.fit === "contain"), JSON.stringify(gallery.images));
+    gallery.images[2].src === gif.url, JSON.stringify(gallery.images));
+  check("product gallery images cover their cards",
+    gallery.images.every((image) => image.fit === "cover"), JSON.stringify(gallery.images));
   check("product video points to the untranscoded upload with controls",
     gallery.video === video.url && gallery.videoControls);
   await page.waitForFunction(() => {
