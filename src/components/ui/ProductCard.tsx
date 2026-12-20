@@ -96,7 +96,6 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
             {product.name}
           </MotionLink>
           <span className={styles.infoMeta}>
-            <span className={styles.meta}>{product.category}</span>
             <span className={styles.price}>{product.price}</span>
           </span>
         </div>

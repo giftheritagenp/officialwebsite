@@ -187,8 +187,8 @@
   text-transform: uppercase;
 }
 
-/* Name wraps freely on the left; category + price stay glued to the right so
-   long titles never split the meta pair across lines. */
+/* Name wraps freely on the left; price stays glued to the right so
+   long titles never split the price across lines. */
 .info {
   display: flex;
   align-items: flex-start;
@@ -211,7 +211,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Reference detail rhythm: product and price on the first line, category below.
+/* Reference detail rhythm: product name and price on the first line.
    The inner span is presentational so the existing card semantics stay intact. */
 .card[data-variant="arrival"] .info {
   display: grid;
@@ -227,10 +227,6 @@
 
 .card[data-variant="arrival"] .name {
   grid-area: 1 / 1;
-}
-
-.card[data-variant="arrival"] .meta {
-  grid-area: 2 / 1;
 }
 
 .card[data-variant="arrival"] .price {
@@ -258,8 +254,7 @@
   padding-top: 1px;
 }
 
-/* Catalogue cards keep the currency with its amount while letting the meta
-   pair wrap together rather than splitting the price across two lines. */
+/* Catalogue cards keep the currency with its amount. */
 .card[data-variant="grid"] .infoMeta {
   flex-wrap: wrap;
   max-width: 100%;
@@ -273,14 +268,6 @@
 .name:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .price {
@@ -328,7 +315,7 @@
   .bar {
     display: none; /* touch: no hover state — keep card static */
   }
-  /* Catalogue cards still stack meta under long names on phones. */
+  /* Catalogue cards stack the price under long names on phones. */
   .info {
     flex-direction: column;
     align-items: flex-start;
@@ -342,8 +329,8 @@
     padding-top: 0;
   }
 
-  /* Bestsellers keeps its compact 4:5 imagery and full name / price / category
-     stack on smaller screens, but now retains the same white image mat and
+  /* Bestsellers keeps its compact 4:5 imagery and name / price
+     stack on smaller screens, but retains the same white image mat and
      inset text as the framed Shop cards (including equal-height grid rows). */
   .card[data-mobile-editorial="true"] .media {
     height: auto;
@@ -394,8 +381,5 @@
   }
   .card[data-variant="arrival"] .price {
     grid-area: 2 / 1;
-  }
-  .card[data-variant="arrival"] .meta {
-    grid-area: 3 / 1;
   }
 }
