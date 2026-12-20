@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import styles from "./Footer.module.css";
 import { brand } from "@/data/home";
 import { footerColumns } from "@/data/site";
@@ -11,7 +10,7 @@ import { RawSnippet } from "@/components/system/CodeSnippet";
 
 /**
  * Footer — ink background, bone text. 5 link columns + legal row,
- * then the giant Mona wordmark scaled to container width.
+ * then the Dongra brand wordmark scaled to container width.
  */
 export function Footer({ snippet }: { snippet?: string } = {}) {
   return (
@@ -76,18 +75,11 @@ export function Footer({ snippet }: { snippet?: string } = {}) {
           </ul>
         </div>
 
-        {/* container-query wrapper: the brand mark is sized as a share of
+        {/* container-query wrapper: the wordmark is sized as a share of
             this box so it anchors the footer at any width */}
         <div className={styles.wordmarkBox}>
           <Link href="/" className={styles.wordmark} aria-label={brand.name}>
-            {/* The uploaded brand mark, inverted for the ink footer. */}
-            <Image
-              src="/brand/website-logo.svg"
-              alt=""
-              width={240}
-              height={240}
-              className={styles.wordmarkLogo}
-            />
+            <span className={styles.wordmarkText}>{brand.name}</span>
           </Link>
         </div>
 

@@ -9,6 +9,15 @@
   font-display: swap;
 }
 
+/* Dongra display face — used for the footer wordmark. Single Regular weight. */
+@font-face {
+  font-family: "Dongra";
+  src: url("/fonts/Dongra.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Metric-matched fallback prevents the large hero headline from jumping while
    the self-hosted display font loads. */
 @font-face {
