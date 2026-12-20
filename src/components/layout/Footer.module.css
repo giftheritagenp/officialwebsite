@@ -119,7 +119,7 @@
   font-family: "Dongra", var(--font-mona), serif;
   font-weight: 400;
   /* fluid size tied to the footer width (~5.5em wide, so it always fits) */
-  font-size: clamp(44px, 14cqw, 192px);
+  font-size: clamp(46px, 16cqw, 220px);
   line-height: 1.1;
   letter-spacing: 0.01em;
   white-space: nowrap;
