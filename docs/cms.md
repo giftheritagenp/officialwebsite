@@ -110,6 +110,34 @@ to `hello.giftheritagenp@gmail.com` in `/admin`. Update the admin user's login
 email separately under **Users** only if you intend to change how they sign in;
 no account is silently renamed by this code change.
 
+## Vercel deployment and the /admin URL
+
+The `/admin` route is part of the Next.js deployment and is included in the
+production build. Vercel Deployment Protection is separate from Payload's login:
+when a `*.vercel.app` deployment URL is protected by Vercel SSO, Vercel intercepts
+`/admin` before this app runs, so you see a Vercel access screen (or no Payload
+login at all). Open `/admin` on an assigned custom domain, or change the Vercel
+project's Deployment Protection policy if the `vercel.app` URL itself must be
+public. Do not disable protection on preview deployments unless that is intended.
+
+Before using the admin on Vercel, configure these variables in **Production and
+Preview** (and Development if using `vercel dev`):
+
+- `DATABASE_URI`: a persistent PostgreSQL/Neon connection string. Vercel's
+  filesystem is ephemeral; the local SQLite default is deliberately rejected
+  at Vercel runtime.
+- `PAYLOAD_SECRET`: a unique random secret of at least 32 characters. Do not
+  reuse the development value.
+- `NEXT_PUBLIC_SITE_URL`: the canonical public site URL for this environment.
+
+A deployment can build successfully while runtime-only secrets/database access
+are still misconfigured. After setting or changing variables, redeploy so the
+functions receive them. On the first install only, initialize an empty database
+using the safe procedure in **Using Neon / PostgreSQL** and remove the bootstrap
+flag afterward. Create an admin using the private seed process or Payload's
+first-user setup. There is no built-in staff password. Never seed credentials
+or expose an empty first-user database publicly.
+
 ## Seeing the admin (previews and local)
 
 The admin cannot be signed into inside an embedded preview: browsers refuse

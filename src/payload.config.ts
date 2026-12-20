@@ -33,7 +33,35 @@ import { upgradeRedirectsSchema } from "./lib/redirects/schema-upgrade";
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-const databaseURI = process.env.DATABASE_URI ?? "file:./payload.db";
+const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+const isVercelRuntime = process.env.VERCEL === "1" && !isProductionBuild;
+const configuredDatabaseURI = process.env.DATABASE_URI?.trim();
+
+// SQLite is a useful local default, but a Vercel function's filesystem is
+// ephemeral and cannot be the CMS database. Fail clearly rather than rendering
+// a storefront backed by an accidental per-instance/empty SQLite database.
+if (isVercelRuntime && !configuredDatabaseURI) {
+  throw new Error(
+    "Vercel CMS is not configured: set DATABASE_URI to a persistent PostgreSQL connection string (for example, Neon). See docs/cms.md.",
+  );
+}
+if (
+  isVercelRuntime &&
+  !(configuredDatabaseURI?.toLowerCase().startsWith("postgres://") ||
+    configuredDatabaseURI?.toLowerCase().startsWith("postgresql://"))
+) {
+  throw new Error(
+    "Vercel CMS requires PostgreSQL: DATABASE_URI must start with postgres:// or postgresql://. SQLite is not persistent on Vercel.",
+  );
+}
+
+const databaseURI = configuredDatabaseURI || "file:./payload.db";
+const configuredPayloadSecret = process.env.PAYLOAD_SECRET?.trim();
+if (isVercelRuntime && (!configuredPayloadSecret || configuredPayloadSecret.length < 32)) {
+  throw new Error(
+    "Vercel CMS is not configured securely: set PAYLOAD_SECRET to a random value of at least 32 characters in every Vercel environment used by the app.",
+  );
+}
 const usesPostgres = /^postgres(?:ql)?:\/\//i.test(databaseURI);
 const dbAdapter = usesPostgres
   ? postgresAdapter({ pool: { connectionString: databaseURI } })
@@ -60,7 +88,7 @@ export default buildConfig({
   // and work from any host — localhost, a preview domain, or production.
   // Set PAYLOAD_SERVER_URL only if you need absolute URLs (e.g. emails).
   serverURL: process.env.PAYLOAD_SERVER_URL ?? "",
-  secret: process.env.PAYLOAD_SECRET ?? "gift-heritage-dev-secret-change-me",
+  secret: configuredPayloadSecret ?? "gift-heritage-dev-secret-change-me",
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
