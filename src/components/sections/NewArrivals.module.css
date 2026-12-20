@@ -11,6 +11,14 @@
   padding-block: 64px 0;
 }
 
+.description {
+  max-width: 620px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
 .sliderRoot {
   --slide-w: clamp(260px, 24vw, 420px);
   --slide-h: clamp(372px, 34.3vw, 600px);

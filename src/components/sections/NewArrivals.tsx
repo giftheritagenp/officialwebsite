@@ -184,6 +184,9 @@ export function NewArrivals({ products }: { products: Product[] }) {
     <section id="shop" className={styles.section} aria-label="New arrivals">
       <div className="wrap">
         <SectionHead label="( Just landed )" title="New arrivals" cta="View all" ctaHref="/shop?filter=new" bold />
+        <p className={styles.description}>
+          Fresh from the atelier—handcrafted pieces that just joined the catalogue, ready to gift across Nepal.
+        </p>
       </div>
 
       <motion.div
