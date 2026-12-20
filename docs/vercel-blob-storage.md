@@ -88,6 +88,7 @@ database and media before any storage migration.
 
 | Symptom | Likely cause |
 |---|---|
+| `Failed to initialize Vercel Blob Client Upload` | The init request `/api/vercel-blob-client-upload-route?issue-client-upload=1` failed. The usual cause on an existing Neon DB is that the database schema was created before Blob was enabled, leaving `_objectkey` off `media` (and `prefix`/`_objectkey` off `payment_proofs`). Payload now runs an additive, idempotent PostgreSQL column check on every init (build and runtime) that adds missing Blob columns with `ADD COLUMN IF NOT EXISTS`; it also runs alongside the production SQLite column upgrades. Otherwise sign in again (the route returns 403 for logged-out users) or check the server logs for the route's underlying error. |
 | Upload fails with the app's config error on Vercel | `BLOB_READ_WRITE_TOKEN` missing in that environment — add it and redeploy. |
 | Upload works in admin but the image 404s on the storefront | The record still points at a deleted local file — re-upload and re-select the media. |
 | Upload works locally without the token | Expected: local disk storage. |
