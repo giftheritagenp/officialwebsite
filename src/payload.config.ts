@@ -166,12 +166,18 @@ export default buildConfig({
   db: dbAdapter,
   // Production schema changes use additive SQL, never destructive schema push.
   onInit: async (payload) => {
-    if (process.env.NEXT_PHASE === "phase-production-build") return;
+    const isOptedInEmptyPostgresBootstrap =
+      process.env.PAYLOAD_INIT_EMPTY_POSTGRES === "true" && usesPostgres;
+    // Normally Payload must not query or mutate the database while Next is
+    // collecting static pages. The one explicitly opted-in empty-Postgres
+    // bootstrap is the exception: initialize its schema before build-time CMS
+    // reads, otherwise every generated page observes missing tables.
+    if (process.env.NEXT_PHASE === "phase-production-build" && !isOptedInEmptyPostgresBootstrap) return;
 
     // One-time bootstrap for an explicitly opted-in, completely empty Neon DB.
-    // Refuse to push into any non-empty schema; regular production deploys stay
+    // Refuse to push into any non-empty schema; normal production deploys stay
     // migration-driven and never auto-sync their database schema.
-    if (process.env.PAYLOAD_INIT_EMPTY_POSTGRES === "true" && usesPostgres) {
+    if (isOptedInEmptyPostgresBootstrap) {
       const adapter = payload.db as unknown as PostgresAdapter;
       const existingTables = await adapter.pool.query<{ table_name: string }>(
         "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'",

@@ -45,9 +45,10 @@ existing production-only additive schema upgrades are SQLite-specific. PostgreSQ
 normally requires Payload migrations generated and applied for this app’s current
 collections/globals before production use. For a verified, completely empty
 Neon database only, the one-time `PAYLOAD_INIT_EMPTY_POSTGRES=true` bootstrap
-can create the schema on the first runtime request. It checks for existing
-current-schema tables and refuses to push if any exist. Remove the flag from
-Vercel after the first successful `/admin` request, then use versioned Payload
+can create the schema during the first production build's Payload initialization
+(or on the first runtime initialization). It checks for existing current-schema
+tables and refuses to push if any exist. Remove the flag from Vercel after the
+schema is initialized and the first admin is created, then use versioned Payload
 migrations for future schema changes. Do not use this bootstrap on a database
 with data, or set any destructive database-reset flag in production.
 
