@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { deliveryChargeFor, FREE_SHIPPING_THRESHOLD, parsePrice, SHIPPING_FEE } from "@/data/site";
 import { bankPaymentInfo } from "@/lib/checkout/bank-payment";
 import { validateCheckoutCustomer } from "@/lib/checkout/customer-details";
+import { orderSaveErrorLog } from "@/lib/checkout/order-save-error";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
 import { resolveDiscount } from "@/lib/discounts";
 import { deliveryDates } from "@/lib/delivery-estimate";
@@ -221,10 +222,13 @@ export async function POST(request: Request) {
           ? `Keep Rs ${total.toLocaleString("en-IN")} ready at your delivery location.`
           : "We will confirm your transfer before dispatch.",
     });
-  } catch {
-    // Payload errors may contain addresses or proof metadata; keep the public
-    // checkout log free of buyer data and never print provider/API responses.
-    console.error("[checkout] Order could not be saved; check validation and persistence logs.");
+  } catch (error) {
+    // Keep the public response generic, but retain enough sanitized server-side
+    // detail to diagnose the failure. Never log Payload's raw error object.
+    console.error("[checkout] Order could not be saved", orderSaveErrorLog(error, [
+      name, email, phone, city, preferredDeliveryLocation, address,
+      nearbyLandmark, deliveryInstructions, proof?.name,
+    ]));
     return NextResponse.json(
       { ok: false, message: "We could not save your order. Please try again." },
       { status: 503 },
