@@ -34,12 +34,8 @@ export const hero = {
     "Handcrafted gifts made with heart and attention to detail. Find something meaningful that shows you care, and make every occasion feel unforgettable.",
   ctaPrimary: "Shop the collection",
   ctaSecondary: "Explore gifts",
-  meta: [
-    { title: "Fast Delivery", description: "Delivery within 2 business days" },
-    { title: "Cash on Delivery Available", description: "Pay when your order arrives at your door" },
-    { title: "100% Genuine Products", description: "Authentic items, quality checked before dispatch" },
-    { title: "Dedicated Support", description: "Reach us anytime via call, WhatsApp, or email" },
-  ],
+  // No meta row on the homepage hero: the four service benefits were removed
+  // at the bottom of the section. Collection landings still pass their own.
 };
 
 export type Product = {
