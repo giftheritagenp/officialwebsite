@@ -20,6 +20,7 @@ export const StoreSettings: GlobalConfig = {
       name: "announcementBehaviour",
       type: "select",
       label: "Animation",
+      admin: { hidden: true, description: "Legacy setting; the storefront uses a continuous ticker." },
       defaultValue: "slide",
       options: [
         { label: "Slide one message at a time", value: "slide" },

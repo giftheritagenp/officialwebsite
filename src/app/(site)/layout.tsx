@@ -68,7 +68,6 @@ export default async function SiteLayout({
         <Header
           announcements={announcements.items}
           announcementEnabled={announcements.enabled}
-          announcementBehaviour={announcements.behaviour}
           announcementSpeed={announcements.speed}
         />
         <main>{children}</main>

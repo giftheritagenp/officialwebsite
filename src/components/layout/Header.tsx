@@ -23,14 +23,12 @@ type HeaderProps = {
   /** Messages come from the CMS; the static list is only a build-time fallback. */
   announcements?: HeaderAnnouncement[];
   announcementEnabled?: boolean;
-  announcementBehaviour?: "slide" | "marquee";
   announcementSpeed?: number;
 };
 
 export function Header({
   announcements: cmsAnnouncements,
   announcementEnabled = true,
-  announcementBehaviour = "slide",
   announcementSpeed = 5,
 }: HeaderProps = {}) {
   const items: HeaderAnnouncement[] =
@@ -39,19 +37,8 @@ export function Header({
       : fallbackAnnouncements.map((message) => ({ message }));
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const [slideIndex, setSlideIndex] = useState(0);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const { count } = useCart();
-
-  // The bar pages through one message at a time in "slide" mode.
-  useEffect(() => {
-    if (announcementBehaviour !== "slide" || items.length < 2) return;
-    const timer = window.setInterval(
-      () => setSlideIndex((current) => (current + 1) % items.length),
-      Math.max(2, announcementSpeed) * 1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [announcementBehaviour, announcementSpeed, items.length]);
 
   // Escape closes the menu, page scroll is locked while it is open, and focus
   // returns to the trigger rather than being lost off the removed panel.
@@ -79,46 +66,29 @@ export function Header({
     <header className={styles.header}>
       {announcementEnabled && items.length > 0 ? (
         <div className={styles.announce} aria-label="Announcements" role="region">
-          {announcementBehaviour === "marquee" ? (
-            <div className="marquee">
-              <div
-                className={styles.announceTrack}
-                style={{ animationDuration: `${Math.max(items.length * 8, 24)}s` }}
-              >
-                {[0, 1].map((i) => (
-                  <span key={i} className={styles.announceGroup} aria-hidden={i === 1}>
-                    {items.map((item) => (
-                      <Fragment key={item.message}>
+          <div className={styles.announceViewport}>
+            <div
+              className={styles.announceTrack}
+              style={{ animationDuration: `${Math.max(items.length * Math.max(2, announcementSpeed), 20)}s` }}
+            >
+              {[0, 1].map((copy) => (
+                <span key={copy} className={styles.announceGroup} aria-hidden={copy === 1 || undefined}>
+                  {items.map((item, index) => (
+                    <Fragment key={index}>
+                      {item.link ? (
+                        <Link className={styles.announceItem} href={item.link} tabIndex={copy === 1 ? -1 : undefined}>
+                          {item.message}
+                        </Link>
+                      ) : (
                         <span className={styles.announceItem}>{item.message}</span>
-                        <span className={styles.dot}>✦</span>
-                      </Fragment>
-                    ))}
-                  </span>
-                ))}
-              </div>
+                      )}
+                      <span className={styles.dot} aria-hidden="true">✦</span>
+                    </Fragment>
+                  ))}
+                </span>
+              ))}
             </div>
-          ) : (
-            <div className={styles.announceSlide}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={slideIndex}
-                  className={styles.announceSlideItem}
-                  initial={{ y: "100%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  exit={{ y: "-100%", opacity: 0 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {items[slideIndex % items.length].link ? (
-                    <Link href={items[slideIndex % items.length].link as string}>
-                      {items[slideIndex % items.length].message}
-                    </Link>
-                  ) : (
-                    items[slideIndex % items.length].message
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-          )}
+          </div>
         </div>
       ) : null}
 
