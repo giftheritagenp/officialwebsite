@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 
+import { syncPublicMediaThumbnail } from "@/lib/media-storage";
 import { revalidateStorefront } from "@/lib/revalidate";
 
 /** Store the original image/video bytes; neither the CMS nor the storefront
@@ -36,6 +37,7 @@ export const Media: CollectionConfig = {
   },
   fields: [{ name: "alt", type: "text", label: "Alt text", required: true }],
   hooks: {
+    afterRead: [({ doc }) => syncPublicMediaThumbnail(doc)],
     afterChange: [() => revalidateStorefront()],
     afterDelete: [() => revalidateStorefront()],
   },

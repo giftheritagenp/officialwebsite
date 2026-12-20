@@ -45,9 +45,12 @@ adapter for two collections:
 | `media` | *(none)* | direct browser → Blob (`clientUploads`) | Bypasses Vercel's 4.5 MB request-body limit, so large photos/videos upload straight from the admin to Blob. Public storefront assets. |
 | `payment-proofs` | `payment-proofs/` | server-side (checkout route) | Filenames get a **random suffix** so object keys are unguessable. See the privacy note below. |
 
-Storefront and admin code keep serving local `/api/media/file/…` URLs from the
-same origin when local storage is used, and absolute `https://…` URLs untouched
-when Blob is used — no other configuration is needed.
+Without Blob, storefront and admin code serve local `/api/media/file/…` URLs
+from the same origin. With Blob, public Media records emit direct absolute
+`https://…blob.vercel-storage.com/…` URLs containing their `_objectKey`; this
+avoids Vercel's ephemeral local filesystem and works for existing Blob-backed
+records without re-uploading them. Payment proofs deliberately retain
+Payload's access-controlled static handler rather than direct public URLs.
 
 Local development: leave `BLOB_READ_WRITE_TOKEN` unset and uploads land in
 `public/media` and `private/payment-proofs` as before (both are git-ignored).
