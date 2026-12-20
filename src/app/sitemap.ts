@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 import config from "@payload-config";
 import { getPayload } from "payload";
 
-import { allProducts, legalPages } from "@/data/site";
-import { collectionPages, comingSoonPages } from "@/data/collection-pages";
+import { legalPages } from "@/data/site";
 import { getDirectorySeo, getJournalArticles } from "@/lib/seo-content";
 import { canonicalUrl, type SeoValues } from "@/lib/seo-metadata";
 import { SITE_URL } from "@/lib/site-url";
@@ -28,18 +27,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: path === "" ? 1 : 0.8,
     }));
 
-  const categoryRoutes = [...collectionPages, ...comingSoonPages].map((collection) => ({
-    url: `${SITE_URL}/collections/${collection.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  // Include CMS-only products as well as checked-in ones. An editor's noindex
-  // or external canonical removes that URL from the sitemap.
-  const products = new Map<string, { seo?: SeoValues | null; updatedAt?: string }>(
-    allProducts.map((product) => [product.slug, {}]),
-  );
+  // Products come from the CMS catalogue. An editor's noindex or external
+  // canonical removes that URL from the sitemap.
+  const products = new Map<string, { seo?: SeoValues | null; updatedAt?: string }>();
   try {
     const payload = await getPayload({ config });
     for (let page = 1; ; page += 1) {
@@ -83,5 +73,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.2,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...articleRoutes, ...legalRoutes];
+  return [...staticRoutes, ...productRoutes, ...articleRoutes, ...legalRoutes];
 }

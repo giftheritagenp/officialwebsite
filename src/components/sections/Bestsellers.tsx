@@ -3,17 +3,18 @@
 import styles from "./Bestsellers.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { bestsellers, type Product } from "@/data/home";
+import { type Product } from "@/data/home";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
 /**
  * Bestsellers — a responsive grid of product cards. Products come from the CMS
- * (admin → Products → "Show in Bestsellers"); the static list is the
- * build-time fallback when no database is reachable.
+ * (admin → Products → "Show in Bestsellers"); the section hides when nothing
+ * is flagged yet.
  */
 export function Bestsellers({ products }: { products?: Product[] } = {}) {
-  const list = (products && products.length > 0 ? products : bestsellers).slice(0, 8);
+  const list = (products ?? []).slice(0, 8);
+  if (!list.length) return null;
 
   return (
     <section className={styles.section} aria-label="Bestsellers">

@@ -4,8 +4,11 @@ import type { CollectionConfig } from "payload";
  * Screenshots and PDFs customers upload as proof of a bank transfer.
  *
  * Deliberately not in `media`: that collection is publicly readable, and these
- * are somebody's bank receipt. Files are written outside `public/`, so the only
- * way to fetch one is through this collection's access rules.
+ * are somebody's bank receipt. Locally, files are written outside `public/` so
+ * the only way to fetch one is through this collection's access rules. On
+ * Vercel, they go to Blob object storage with unguessable, randomly suffixed
+ * keys under a `payment-proofs/` prefix (see docs/vercel-blob-storage.md for
+ * the storage model and its privacy trade-off).
  */
 export const PaymentProofs: CollectionConfig = {
   slug: "payment-proofs",
@@ -26,10 +29,14 @@ export const PaymentProofs: CollectionConfig = {
   upload: {
     staticDir: "private/payment-proofs",
     mimeTypes: ["image/*", "application/pdf"],
-    adminThumbnail: ({ doc }) =>
-      typeof doc?.mimeType === "string" && doc.mimeType.startsWith("image/")
-        ? `/api/payment-proofs/file/${doc.filename}`
-        : null,
+    adminThumbnail: ({ doc }) => {
+      if (typeof doc?.mimeType !== "string" || !doc.mimeType.startsWith("image/")) return null;
+      // Object storage (Vercel Blob) serves its own absolute URLs.
+      if (typeof doc?.url === "string" && /^https?:\/\//i.test(doc.url)) return doc.url;
+      return typeof doc?.filename === "string"
+        ? `/api/payment-proofs/file/${encodeURIComponent(doc.filename)}`
+        : null;
+    },
   },
   fields: [
     {

@@ -100,29 +100,27 @@
   color: var(--bone);
 }
 
-/* giant wordmark — sized so it fills the container width */
+/* giant brand mark — sized as a share of the container */
 .wordmarkBox {
   container-type: inline-size;
   width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
-/* Mona Sans at wdth 75: the wordmark measures 4.2236x its font-size, so
-   102 / 4.2236 fills the footer without clipping on desktop or phone. */
 .wordmark {
   display: block;
-  width: 100%;
-  font-size: 24.15cqw;
-  line-height: 0.78;
-  /* the wordmark is 102% of the container by design: one line that bleeds,
-     rather than wrapping onto two */
-  white-space: nowrap;
-  text-align: center;
-  color: var(--bone);
-  letter-spacing: -0.02em;
-  /* room for the glyph bottoms: at line-height .78 the letters overhang
-     their line box and were clipped by the footer edge */
-  padding-bottom: 0.16em;
+  line-height: 0;
   user-select: none;
+}
+
+.wordmarkLogo {
+  display: block;
+  width: clamp(120px, 22cqw, 240px);
+  height: auto;
+  /* The artwork is dark; invert it for the ink footer. */
+  filter: invert(1);
+  padding-bottom: 8px;
 }
 
 @media (max-width: 1199.98px) {

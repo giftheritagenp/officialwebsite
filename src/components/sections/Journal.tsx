@@ -11,6 +11,7 @@ import { enterContainer, enterItem } from "@/lib/motion";
 
 /** Journal — 3-col cards (image 400×340 on bone, panel on surface bg). */
 export function Journal({ articles }: { articles: JournalArticle[] }) {
+  if (!articles.length) return null;
   return (
     <section className={styles.section} aria-label="Journal">
       <div className="wrap">

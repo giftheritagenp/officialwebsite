@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * Reference button: 0 radius, 17px 26px padding, 12px/500 uppercase label,
- * spring hover — label slides up, duplicate slides in from below (y 100%).
+ * label slides up on hover or keyboard focus, with a duplicate entering below.
  */
 export function Button({ variant = "primary", href = "#", className, children }: Props) {
   const cls = cn(
@@ -37,21 +37,10 @@ export function Button({ variant = "primary", href = "#", className, children }:
       transition={hoverSpring}
     >
       <span className={styles.labelRow}>
-        <motion.span
-          className={styles.label}
-          variants={{ hover: { y: "-100%" }, tap: { y: "-80%" } }}
-          transition={hoverSpring}
-        >
+        <span className={styles.label}>{children}</span>
+        <span className={`${styles.label} ${styles.labelGhost}`} aria-hidden="true">
           {children}
-        </motion.span>
-        <motion.span
-          className={`${styles.label} ${styles.labelGhost}`}
-          aria-hidden="true"
-          variants={{ hover: { y: "0%" }, tap: { y: "20%" } }}
-          transition={hoverSpring}
-        >
-          {children}
-        </motion.span>
+        </span>
       </span>
     </As>
   );

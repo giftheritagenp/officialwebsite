@@ -16,8 +16,7 @@
   overflow: hidden;
 }
 
-/* The optional CMS announcement-marquee mode needs a locally scoped
-   keyframe too; a CSS module cannot reference the global marquee-x name. */
+/* A continuous news-style ticker, repeated seamlessly across the viewport. */
 @keyframes announcementScroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -25,6 +24,11 @@
   to {
     transform: translate3d(-50%, 0, 0);
   }
+}
+
+.announceViewport {
+  width: 100%;
+  overflow: hidden;
 }
 
 .announceTrack {
@@ -37,6 +41,9 @@
 .announceGroup {
   display: flex;
   align-items: center;
+  justify-content: space-around;
+  flex-shrink: 0;
+  min-width: 100vw;
   gap: 28px;
   padding-right: 28px;
 }
@@ -49,6 +56,11 @@
   text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.announceTrack:hover,
+.announceTrack:focus-within {
+  animation-play-state: paused;
 }
 
 .dot {
@@ -80,11 +92,14 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 22px;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  color: var(--ink);
-  text-transform: uppercase;
+  display: block;
+  line-height: 0;
+}
+
+.logoImg {
+  display: block;
+  width: auto;
+  height: 38px;
 }
 
 .navLink {
@@ -203,7 +218,9 @@
   .logo {
     left: var(--pad-x);
     transform: none;
-    font-size: 20px;
+  }
+  .logoImg {
+    height: 32px;
   }
   .nav {
     padding-inline: var(--pad-x);
@@ -305,37 +322,17 @@
   }
 }
 
-/* CMS "slide" announcement mode: one message at a time, clipped so the
-   incoming line travels in from below rather than jumping. */
-.announceSlide {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding-inline: 16px;
-}
-
-.announceSlideItem {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  max-width: min(90vw, 900px);
-}
-
-.announceSlideItem a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .announceViewport {
+    overflow-x: auto;
+  }
+
   .announceTrack {
     animation: none;
     will-change: auto;
+  }
+
+  .announceGroup[aria-hidden="true"] {
+    display: none;
   }
 }

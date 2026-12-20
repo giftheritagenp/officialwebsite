@@ -164,10 +164,6 @@ for (const route of routes) {
     if (product.image) {
       for (const image of product.image) check(await imageIsReachable(image), `${label} product photo is accessible`);
     }
-    if (route === "/shop/himalayan-cedar-candle") {
-      check(!product.image && social("og:image")[0].endsWith("/images/og-default.png"),
-        "illustrative concept is not claimed as a product photo or a share photo");
-    }
   } else if (isPost) {
     const article = node(graph, "BlogPosting");
     check(article.headline === h1 && visible.includes(article.description), `${label} article matches visible headline and excerpt`);

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { PageHead } from "@/components/layout/PageHead";
 import { brand, process } from "@/data/home";
 import { pageMetadata } from "@/lib/seo-metadata";
@@ -27,7 +26,6 @@ export default function AboutPage() {
       <div className={styles.articleBody}>
         <div className={styles.prose}>
           <p>{process.statement}</p>
-
           <h2>Why small batches</h2>
           <p>
             We put together gift boxes in small batches so each one gets the
@@ -53,17 +51,6 @@ export default function AboutPage() {
             one standard.
           </p>
         </div>
-
-        <div className={styles.wideImage}>
-          <Image
-            src="/images/glass-candle-trio.jpg"
-            alt="Illustrative concept of a candle gift set"
-            fill
-            sizes="100vw"
-          />
-          <span className={styles.imageBadge}>Illustrative concept</span>
-        </div>
-        <p className={styles.note} style={{ marginTop: 12 }}>Concept only — not a photo of an actual product.</p>
       </div>
     </div>
   );

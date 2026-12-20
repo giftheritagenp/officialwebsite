@@ -86,8 +86,8 @@ export function homeGraph(): Node[] {
     name: brand.name,
     legalName: brand.legal,
     url: home,
-    // File-based Next icons have hashed URLs; this public copy stays stable.
-    logo: publicUrl("/images/brand-icon.png"),
+    // The served brand logo keeps a stable URL for structured data.
+    logo: publicUrl("/brand/website-logo.svg"),
     email: brand.email,
     address: { "@type": "PostalAddress", addressLocality: brand.city, addressCountry: "NP" },
     sameAs: [brand.instagramUrl],
@@ -115,10 +115,12 @@ export function publicationDate(article: JournalArticle): string | undefined {
 }
 
 function photoUrl(src: string): string | undefined {
-  // SVG placeholders and protocol-relative/remote URLs are not product photos.
-  if (!src.startsWith("/") || src.startsWith("//") || src.includes("\\") ||
-    !/\.(?:jpe?g|png|webp|avif)(?:\?|$)/i.test(src)) return undefined;
-  return publicUrl(src);
+  // SVG placeholders are not product photos; malformed/protocol-relative URLs
+  // are rejected. External object-storage URLs (Vercel Blob) are kept as-is.
+  if (src.includes("\\") || !/\.(?:jpe?g|png|webp|avif)(?:\?|$)/i.test(src)) return undefined;
+  if (/^https:\/\//i.test(src)) return src;
+  if (src.startsWith("/") && !src.startsWith("//")) return publicUrl(src);
+  return undefined;
 }
 
 export function productEntity(path: string, product: Product, detail: ProductDetail): Node {
@@ -126,7 +128,7 @@ export function productEntity(path: string, product: Product, detail: ProductDet
   const sku = detail.details.find((item) => item.label === "SKU")?.value;
   // Only the primary image is known to depict this exact item. Some checked-in
   // hover/gallery images show another piece in the range, not an alternate view.
-  const photo = product.conceptImage || product.imagePending ? undefined : photoUrl(detail.gallery[0] ?? product.img);
+  const photo = product.imagePending ? undefined : photoUrl(detail.gallery[0] ?? product.img);
   // The same display price is used by BuyPanel and checkout. Zero/invalid
   // prices have no merchant Offer; stock is deliberately not inferred.
   const amount = /^Rs\s+((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)$/.exec(product.price.trim())?.[1];

@@ -1,8 +1,9 @@
 /**
- * Homepage content — Gift Heritage Nepal.
- * The reference layout is adapted to Gift Heritage Nepal's brand and catalogue:
- * hand-poured candles, selected bowls and candle
- * jars, soaps, lights and apparel, gift-wrapped in Bhaktapur.
+ * Homepage copy and site chrome — Gift Heritage Nepal.
+ *
+ * This file holds the brand's own copy only. The catalogue (products,
+ * collections, occasions), the journal and customer quotes all live in the CMS
+ * and are read at request time — no demo/sample records are kept in the repo.
  */
 
 export const brand = {
@@ -38,6 +39,7 @@ export const hero = {
   // at the bottom of the section. Collection landings still pass their own.
 };
 
+/** A catalogue card. Every instance comes from the CMS at request time. */
 export type Product = {
   slug: string;
   name: string;
@@ -46,204 +48,11 @@ export type Product = {
   img: string;
   imgHover: string;
   featured?: boolean;
-  /** part of the gift edit (?filter=gift) */
-  gift?: boolean;
-  /** Concept art, not a photo of the actual item. */
-  conceptImage?: boolean;
+  /** Slugs of the collections the product is filed under (shop filters). */
+  categorySlugs?: string[];
   /** CMS product without a photo; show a neutral placeholder instead. */
   imagePending?: boolean;
 };
-
-export const newArrivals: Product[] = [
-  {
-    slug: "himalayan-cedar-candle",
-    name: "Himalayan Cedar Candle",
-    category: "Candles",
-    price: "Rs 1,850",
-    img: "/images/cedar-glass-candle.jpg",
-    imgHover: "/images/glass-candle-trio.jpg",
-    featured: true,
-    gift: true,
-    conceptImage: true,
-  },
-  {
-    slug: "rose-oud-candle",
-    name: "Rose & Oud Candle",
-    category: "Candles",
-    price: "Rs 1,950",
-    img: "/images/rose-glass-candle.jpg",
-    imgHover: "/images/cedar-glass-candle.jpg",
-    gift: true,
-    conceptImage: true,
-  },
-  {
-    slug: "everest-candle-trio",
-    name: "Everest Candle Trio — Gift Set",
-    category: "Candles",
-    price: "Rs 4,200",
-    img: "/images/glass-candle-trio.jpg",
-    imgHover: "/images/rose-glass-candle.jpg",
-    gift: true,
-    conceptImage: true,
-  },
-  {
-    slug: "premium-serving-bowl",
-    name: "Premium Serving Bowl",
-    category: "Bowls & Jars",
-    price: "Rs 2,400",
-    img: "/images/premium-serving-bowl.jpg",
-    imgHover: "/images/aesthetic-gift-bowls.jpg",
-    conceptImage: true,
-  },
-];
-
-export const bestsellers: Product[] = [
-  {
-    slug: "premium-candle-jar",
-    name: "Premium Candle Jar",
-    category: "Bowls & Jars",
-    price: "Rs 3,600",
-    img: "/images/premium-candle-jar.jpg",
-    imgHover: "/images/premium-candle-jar.jpg",
-    gift: true,
-    conceptImage: true,
-  },
-  {
-    slug: "aesthetic-gift-bowls",
-    name: "Aesthetic Gift Bowls — Pair",
-    category: "Bowls & Jars",
-    price: "Rs 2,950",
-    img: "/images/aesthetic-gift-bowls.jpg",
-    imgHover: "/images/premium-serving-bowl.jpg",
-    gift: true,
-    conceptImage: true,
-  },
-  {
-    slug: "neem-turmeric-soap",
-    name: "Neem & Turmeric Soap",
-    category: "Soaps",
-    price: "Rs 450",
-    img: "/images/soap-neem.jpg",
-    imgHover: "/images/soap-rose.jpg",
-  },
-  {
-    slug: "himalayan-rose-soap",
-    name: "Himalayan Rose Soap Bar",
-    category: "Soaps",
-    price: "Rs 480",
-    img: "/images/soap-rose.jpg",
-    imgHover: "/images/soap-box.jpg",
-  },
-  {
-    slug: "soap-gift-trio",
-    name: "Soap Gift Box — Trio",
-    category: "Soaps",
-    price: "Rs 1,350",
-    img: "/images/soap-box.jpg",
-    imgHover: "/images/soap-neem.jpg",
-    gift: true,
-  },
-  {
-    slug: "copper-table-lamp",
-    name: "Hammered Copper Table Lamp",
-    category: "Lights",
-    price: "Rs 5,400",
-    img: "/images/lamp-copper.jpg",
-    imgHover: "/images/lamp-copper.jpg",
-    gift: true,
-  },
-  {
-    slug: "heritage-heavyweight-tee",
-    name: "Heritage Heavyweight Tee — Off White",
-    category: "Apparel",
-    price: "Rs 1,450",
-    img: "/images/product-chalk.jpg",
-    imgHover: "/images/model-a.jpg",
-  },
-  {
-    slug: "heritage-tee-washed-black",
-    name: "Heritage Heavyweight Tee — Washed Black",
-    category: "Apparel",
-    price: "Rs 1,450",
-    img: "/images/product-black.jpg",
-    imgHover: "/images/model-b.jpg",
-  },
-  {
-    slug: "heritage-longsleeve-ink",
-    name: "Heritage Longsleeve — Ink",
-    category: "Apparel",
-    price: "Rs 1,750",
-    img: "/images/product-ink.jpg",
-    imgHover: "/images/model-b.jpg",
-  },
-  {
-    slug: "retro-graphic-tee-mud",
-    name: "Retro Graphic Tee — Mud",
-    category: "Apparel",
-    price: "Rs 1,650",
-    img: "/images/product-mud.jpg",
-    imgHover: "/images/model-a.jpg",
-  },
-  {
-    slug: "court-tee-rust",
-    name: "Court Tee — Rust",
-    category: "Apparel",
-    price: "Rs 1,450",
-    img: "/images/product-rust.jpg",
-    imgHover: "/images/model-a.jpg",
-  },
-  {
-    slug: "heritage-tee-3-pack",
-    name: "Heritage Tee 3-Pack — White / Black / Mud",
-    category: "Apparel",
-    price: "Rs 3,900",
-    img: "/images/cat-multipacks.jpg",
-    imgHover: "/images/product-chalk.jpg",
-    gift: true,
-  },
-];
-
-/** Five-card homepage edit. Reuse a listed gift set rather than inventing stock
- * or moving it in the catalogue (which would change existing product SKUs). */
-export const newArrivalShowcase: Product[] = [
-  ...newArrivals,
-  ...bestsellers.filter((product) => product.slug === "soap-gift-trio"),
-];
-
-export const categories: { slug: string; title: string; desc: string; img: string; conceptImage?: boolean }[] = [
-  {
-    slug: "candles",
-    title: "Candles",
-    desc: "Hand-poured candles chosen for gifting.",
-    img: "/images/glass-candle-trio.jpg",
-    conceptImage: true,
-  },
-  {
-    slug: "tableware", // retain existing filter links
-    title: "Bowls & Jars",
-    desc: "Aesthetic bowls and premium candle jars for giving and keeping.",
-    img: "/images/premium-serving-bowl.jpg",
-    conceptImage: true,
-  },
-  {
-    slug: "soaps",
-    title: "Soaps",
-    desc: "Cold-process bars, cured six weeks, boxed ready to give.",
-    img: "/images/soap-box.jpg",
-  },
-  {
-    slug: "lighting",
-    title: "Lights",
-    desc: "Warm, low light — copper, glass and woven shades.",
-    img: "/images/lamp-copper.jpg",
-  },
-  {
-    slug: "apparel",
-    title: "Apparel",
-    desc: "Heavyweight tees, retro shirts, joggers and shorts.",
-    img: "/images/model-a.jpg",
-  },
-];
 
 export const stripMarquee = [
   "Crafted for Giving",
@@ -254,149 +63,34 @@ export const stripMarquee = [
   "Lights",
 ];
 
-export const editorials: { eyebrow: string; title: string; cta: string; href: string; img: string; conceptImage?: boolean }[] = [
-  {
-    eyebrow: "Occasions — Gifting",
-    title: "Thoughtful gifts, ready to give.",
-    cta: "Explore occasions",
-    href: "/occasions",
-    img: "/images/glass-candle-trio.jpg",
-    conceptImage: true,
-  },
-  {
-    eyebrow: "Collection — Apparel",
-    title: "Pieces made to be kept, not replaced.",
-    cta: "Shop apparel",
-    href: "/collection?category=apparel",
-    img: "/images/model-a.jpg",
-  },
-];
-
 export const process = {
   label: "( Made by hand )",
   statement:
     "Everything starts in our local workshop. Handmade candles, aesthetic bowls and premium candle jars are selected for gifting, and apparel is cut from heavyweight cotton. Each order is carefully packed before it leaves us - nothing arrives needing a gift bag.",
 };
 
+/** Section chrome only — the quotes themselves are CMS testimonials. */
 export const reviews = {
   label: "( Reviews )",
   title: "Given, kept, repurchased.",
-  rating: 4.9,
   ratingCaption: "average rating",
-  count: 312,
   countCaption: "verified reviews",
-  items: [
-    {
-      quote:
-        "The cedar candle arrived wrapped in kraft paper with a handwritten note. The scent and presentation felt so thoughtful.",
-      name: "Prakriti S.",
-      city: "Lalitpur",
-      bought: "Himalayan Cedar Candle",
-    },
-    {
-      quote:
-        "Bought the rose soap for my mother and ended up ordering another bar for our own home.",
-      name: "Anish T.",
-      city: "Kathmandu",
-      bought: "Himalayan Rose Soap Bar",
-    },
-    {
-      quote:
-        "The soap box is the easiest gift I have ever given. Everyone assumed it cost twice what it did.",
-      name: "Maya G.",
-      city: "Pokhara",
-      bought: "Soap Gift Box — Trio",
-    },
-    {
-      quote:
-        "Tee is properly heavy, not the thin cotton you get locally. Washed it four times and it has kept its shape.",
-      name: "Rohit K.",
-      city: "Bhaktapur",
-      bought: "Heritage Heavyweight Tee",
-    },
-    {
-      quote:
-        "The copper lamp throws the warmest light in the flat. Packaging was plastic-free, which mattered to me.",
-      name: "Sneha R.",
-      city: "Kathmandu",
-      bought: "Hammered Copper Table Lamp",
-    },
-    {
-      quote:
-        "Ordered on a Tuesday, delivered Thursday inside the valley, and the neem soap was wrapped with real care.",
-      name: "Bikash M.",
-      city: "Kathmandu",
-      bought: "Neem & Turmeric Soap",
-    },
-  ],
 };
 
+/** Section chrome only — the entries themselves are CMS journal posts. */
 export const journal = {
   label: "( The journal )",
   title: "Journal",
   cta: "All notes",
-  items: [
-    {
-      category: "Gifting",
-      read: "5 min",
-      title: "A quiet guide to gifting handmade",
-      excerpt:
-        "What to give when you do not know the person well, and why the box matters as much as what is inside it.",
-      img: "/images/soap-box.jpg",
-      conceptImage: false,
-    },
-    {
-      category: "Care",
-      read: "3 min",
-      title: "How to make a candle burn evenly",
-      excerpt:
-        "An even first burn and a trimmed wick can help a candle burn more evenly.",
-      img: "/images/cedar-glass-candle.jpg",
-      conceptImage: true,
-    },
-    {
-      category: "Style",
-      read: "4 min",
-      title: "Wearing a heavyweight tee three ways",
-      excerpt:
-        "Layered under a retro shirt, alone with trousers, or under a jacket — same tee, three different outfits.",
-      img: "/images/product-chalk.jpg",
-      conceptImage: false,
-    },
-  ],
 };
 
+/** Section chrome only; the photo tiles stay empty until real ones are added. */
 export const instagram = {
   label: "( @giftheritagenepal )",
   title: "Crafted, Gifted, Cherished.",
   copy: "Tag #GiftHeritageNepal to be featured.",
   cta: "Follow on Instagram",
-  tiles: [
-    {
-      img: "/images/instagram/clean-gypsum-jar-candle.webp",
-      alt: "Lit candle in a white marbled jar set on driftwood",
-    },
-    {
-      img: "/images/instagram/tulip-bouquet.webp",
-      alt: "Pink tulip-shaped candle bouquets tied with ivory ribbons",
-    },
-    {
-      img: "/images/instagram/fluted-stone-candle.webp",
-      alt: "Lit candle in a fluted grey-and-white bowl on driftwood",
-    },
-    {
-      img: "/images/instagram/cute-bowl-candle.webp",
-      alt: "Lit candle in a shallow marbled bowl beside its lid",
-    },
-    {
-      img: "/images/instagram/concrete-rugged-jar-candle.webp",
-      alt: "Lit candle in a textured grey-and-white jar beside its lid",
-    },
-    {
-      img: "/images/instagram/concrete-gypsum-jar-candle.webp",
-      alt: "Lit candle in a tall ridged marbled jar on driftwood",
-    },
-  ],
+  tiles: [] as { img: string; alt: string }[],
 };
 
 export const giftingCTA = {

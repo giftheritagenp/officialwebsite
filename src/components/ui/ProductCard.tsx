@@ -59,7 +59,7 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
           <Image
             className={styles.img}
             src={product.img}
-            alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.conceptImage ? `Illustrative concept for ${product.name}` : product.name}
+            alt={product.imagePending ? `Photo coming soon for ${product.name}` : product.name}
             fill
             sizes={imageSizes}
             priority={priority}
@@ -80,9 +80,6 @@ export function ProductCard({ product, className, priority, variant = "grid", fr
             </div>
           )}
         </MotionLink>
-        {product.conceptImage && (
-          <span className={styles.conceptBadge}>Illustrative concept</span>
-        )}
         <button
           type="button"
           className={styles.bar}

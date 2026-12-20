@@ -171,6 +171,15 @@ export function NewArrivals() {
       track.removeEventListener("click", onClickCapture, true);
     };
   }, []);
+import { ProductCard } from "@/components/ui/ProductCard";
+import type { Product } from "@/data/home";
+import { motion } from "framer-motion";
+import { enterContainer, enterItem } from "@/lib/motion";
+
+/** One editorial feature next to four smaller cards, from the live catalogue. */
+export function NewArrivals({ products }: { products: Product[] }) {
+  const [featured, ...moreArrivals] = products;
+  if (!featured) return null;
 
   return (
     <section id="shop" className={styles.section} aria-label="New arrivals">
