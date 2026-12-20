@@ -1,7 +1,7 @@
 .section {
   background: var(--rust);
   color: var(--bone);
-  padding-block: 120px;
+  padding-block: 120px calc(120px + var(--home-section-bottom-space));
   overflow: hidden;
 }
 
@@ -54,13 +54,13 @@
 
 @media (max-width: 1199.98px) {
   .section {
-    padding-block: 96px;
+    padding-block: 96px calc(96px + var(--home-section-bottom-space));
   }
 }
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 72px;
+    padding-block: 72px calc(72px + var(--home-section-bottom-space));
   }
   .copy {
     gap: 16px;

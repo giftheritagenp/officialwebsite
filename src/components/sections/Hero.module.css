@@ -5,6 +5,8 @@
   max-height: 1080px;
   display: flex;
   flex-direction: column;
+  /* the shared homepage space lifts the copy clear of the fold */
+  padding-bottom: var(--home-section-bottom-space);
   overflow: hidden;
   background: var(--bone);
 }

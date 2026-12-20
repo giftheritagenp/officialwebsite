@@ -1,5 +1,5 @@
 .section {
-  padding-block: 120px;
+  padding-block: 120px calc(120px + var(--home-section-bottom-space));
 }
 
 /* Five categories: three across, then the final two widen to fill the row
@@ -112,7 +112,7 @@
 
 @media (max-width: 1199.98px) {
   .section {
-    padding-block: 96px;
+    padding-block: 96px calc(96px + var(--home-section-bottom-space));
   }
   .grid {
     gap: 12px;
@@ -131,7 +131,7 @@
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 72px;
+    padding-block: 72px calc(72px + var(--home-section-bottom-space));
   }
   /* Candles leads at full width, then Bowls & Jars / Soaps and
      Lights / Apparel each share a row. Desktop keeps its 3 + 2 grid. */

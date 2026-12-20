@@ -1,5 +1,5 @@
 .section {
-  padding-block: 120px 0;
+  padding-block: 120px var(--home-section-bottom-space);
 }
 
 .label {
@@ -20,13 +20,13 @@
 
 @media (max-width: 1199.98px) {
   .section {
-    padding-block: 96px 0;
+    padding-block: 96px var(--home-section-bottom-space);
   }
 }
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 72px 0;
+    padding-block: 72px var(--home-section-bottom-space);
   }
   .label {
     margin-bottom: 24px;
