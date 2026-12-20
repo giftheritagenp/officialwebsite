@@ -1,6 +1,6 @@
 .section {
-  /* reference reviews block pads 96px, tighter than the other sections */
-  padding-block: 96px;
+  /* reference reviews block pads 96px on top, tighter than the other sections */
+  padding-block: 96px calc(96px + var(--home-section-bottom-space));
   background: var(--bone);
 }
 
@@ -123,7 +123,7 @@
 
 @media (max-width: 1199.98px) {
   .section {
-    padding-block: 96px;
+    padding-block: 96px calc(96px + var(--home-section-bottom-space));
   }
   .figureValue {
     font-size: 40px;
@@ -132,7 +132,7 @@
 
 @media (max-width: 809.98px) {
   .section {
-    padding-block: 72px;
+    padding-block: 72px calc(72px + var(--home-section-bottom-space));
   }
   .head {
     grid-template-columns: 1fr;

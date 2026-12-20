@@ -7,8 +7,9 @@
    ============================================================ */
 
 .section {
-  /* first block under the hero: top padding only */
-  padding-block: 64px 0;
+  /* first block under the hero: no bottom padding of its own, just the shared
+     homepage space before the category cards */
+  padding-block: 64px var(--home-section-bottom-space);
 }
 
 .description {
@@ -195,7 +196,7 @@
 
 @media (max-width: 767.98px) {
   .section {
-    padding-block: 48px 0;
+    padding-block: 48px var(--home-section-bottom-space);
   }
 
   .sliderRoot {
