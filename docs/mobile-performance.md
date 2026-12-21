@@ -1,5 +1,16 @@
 # Mobile / iOS performance
 
+> **Update (2026-12):** the storefront now runs `images.unoptimized: true` in
+> `next.config.ts`, so every product photo is delivered byte-for-byte as
+> uploaded — original quality, no AVIF/WebP re-encode, no width renditions.
+> That was a deliberate product decision that supersedes the optimizer setup
+> described under "What changed" below; the optimizer-era measurements stay
+> here for reference. Every other fix in this document (the `requestAnimationFrame`
+> loop, React scroll renders, `priority` misuse, hover photos on touch, motion
+> wrappers) is still in effect. Note that with `unoptimized` the `sizes`
+> attributes on `<Image>` no longer select anything — they are kept only for
+> the day optimization is turned back on.
+
 The storefront is a long, image-led page. On a desktop the first version looked
 fine; on an iPhone it was slow, janky and hot. This document records what was
 measured, what caused it, what changed, and how to keep it from coming back.
