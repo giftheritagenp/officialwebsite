@@ -5,8 +5,6 @@
   max-height: 1080px;
   display: flex;
   flex-direction: column;
-  /* the shared homepage space lifts the copy clear of the fold */
-  padding-bottom: var(--home-section-bottom-space);
   overflow: hidden;
   background: var(--bone);
 }
@@ -22,6 +20,10 @@
   inset: 0;
 }
 
+.collectionHero {
+  padding-bottom: var(--home-section-bottom-space);
+}
+
 /* Category imagery is square/portrait. Set it to the right of the shared
    full-height hero so its subject remains in frame without stretching it. */
 .collectionHero .imageFrame {
@@ -34,7 +36,7 @@
   object-position: center;
 }
 
-/* Retain the photograph while keeping the dark headline and small copy legible. */
+/* Retain the photograph while keeping the collection hero's dark copy legible. */
 .backgroundVeil {
   position: absolute;
   inset: 0;
@@ -103,6 +105,24 @@
   display: flex;
   gap: 12px;
   margin-top: 40px;
+}
+
+/* Homepage: the copy sits in the bottom-left corner of the hero, in line with
+   the header's left edge at every width, with light text over the photo. */
+.hero:not(.collectionHero) .inner {
+  max-width: none;
+}
+
+.hero:not(.collectionHero) .eyebrow,
+.hero:not(.collectionHero) .title,
+.hero:not(.collectionHero) .description {
+  color: var(--bone);
+}
+
+/* The light homepage copy needs a dark shade behind it: strongest under the
+   text in the bottom-left, clearing towards the top of the photograph. */
+.hero:not(.collectionHero) .backgroundVeil {
+  background: radial-gradient(1850px 950px at 0% 100%, rgba(14, 14, 14, 0.84) 0%, rgba(14, 14, 14, 0.72) 42%, rgba(14, 14, 14, 0.46) 62%, rgba(14, 14, 14, 0) 90%);
 }
 
 .hero:not(.collectionHero) .actions > a:hover {
@@ -179,9 +199,29 @@
   }
 }
 
+/* Homepage: the copy sits on the hero's bottom edge, so keep that edge on
+   screen. The hero shrinks to the visible area on short screens and grows if
+   the copy needs more room. */
+@media (min-width: 1200px) {
+  .hero:not(.collectionHero) {
+    height: auto;
+    min-height: min(1080px, calc(100svh - var(--header-h)));
+  }
+}
+
+/* 72px is the bottom tab bar on phones and tablets (Header.module.css). */
+@media (max-width: 1199.98px) {
+  .hero:not(.collectionHero) {
+    min-height: min(640px, calc(100svh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px)));
+  }
+}
+
 @media (max-width: 809.98px) {
   .hero {
     min-height: 600px;
+  }
+  .hero:not(.collectionHero) {
+    min-height: min(600px, calc(100svh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px)));
   }
   .inner {
     padding-top: 36px;
@@ -213,6 +253,10 @@
   }
   .backgroundVeil {
     background: rgba(241, 239, 234, 0.68);
+  }
+  /* on phones the copy covers most of the photo, so the shade reaches higher */
+  .hero:not(.collectionHero) .backgroundVeil {
+    background: linear-gradient(0deg, rgba(14, 14, 14, 0.84) 0%, rgba(14, 14, 14, 0.72) 55%, rgba(14, 14, 14, 0.44) 80%, rgba(14, 14, 14, 0.1) 100%);
   }
   /* The two-line Bowls & Jars title needs space below the concept badge
      on narrow phones; allow the hero to grow rather than overlap the eyebrow. */
