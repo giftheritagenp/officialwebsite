@@ -9,6 +9,17 @@
   font-display: swap;
 }
 
+/* Instrument Serif — used only by the phone/tablet menu links in Header.
+   Self-hosted like the other brand faces; the OFL text ships alongside it in
+   public/fonts/. It is not preloaded, so desktop never downloads it. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Dongra display face — used for the footer wordmark. Single Regular weight. */
 @font-face {
   font-family: "Dongra";
@@ -54,6 +65,7 @@
      buttons, descriptions and navigation do not revert to a sans body font. */
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-mona: "Mona Sans", "Mona Sans Fallback", "Helvetica Neue", Arial, sans-serif;
+  --font-instrument-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-switzer: var(--font-mono);
 
   /* motion tokens */
