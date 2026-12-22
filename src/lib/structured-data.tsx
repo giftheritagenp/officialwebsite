@@ -100,7 +100,15 @@ export function homeGraph(): Node[] {
     publisher: { "@id": organizationId },
     inLanguage: "en",
   };
-  return pageGraph({ path: "/", name: hero.title, description: hero.description, more: [website, organization] });
+  // The hero no longer renders a supporting paragraph, so the WebPage
+  // description reuses the homepage meta description from (site)/page.tsx.
+  return pageGraph({
+    path: "/",
+    name: hero.title,
+    description:
+      "Buy gifts in Nepal online from Gift Heritage Nepal: handcrafted candles, gift sets, jars, bowls and souvenirs from Bhaktapur for every occasion.",
+    more: [website, organization],
+  });
 }
 
 /** Article dates are rendered from the same CMS record (or the checked-in

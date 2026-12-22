@@ -13,7 +13,8 @@ import heroBackground from "../../../Hero 02.webp";
 type HeroCopy = {
   eyebrow: string;
   title: string;
-  description: string;
+  /** Optional supporting paragraph under the headline; the homepage omits it. */
+  description?: string;
   ctaPrimary: string;
   ctaSecondary: string;
   /** Collection landings add a labelled row under the actions; the homepage has none. */
@@ -31,10 +32,11 @@ type Props = {
 };
 
 /**
- * Shared hero composition: Mona Sans headline over a veiled image, supporting
- * copy and actions on the left, and — on collection landings only — a labelled
- * mono row at the bottom. The homepage uses the uploaded Hero 02.webp
- * background, sets light copy in the bottom-left corner and has no bottom row.
+ * Shared hero composition: Mona Sans headline over a veiled image, with an
+ * optional supporting paragraph and actions on the left, and — on collection
+ * landings only — a labelled mono row at the bottom. The homepage uses the
+ * uploaded Hero 02.webp background, sets light copy in the bottom-left corner
+ * and has no bottom row or supporting paragraph.
  */
 export function Hero({
   content = homeHero,
@@ -70,7 +72,9 @@ export function Hero({
 
         <h1 className={`mona h1-hero ${styles.title}`}>{content.title}</h1>
 
-        <p className={styles.description}>{content.description}</p>
+        {content.description && (
+          <p className={styles.description}>{content.description}</p>
+        )}
 
         <div className={styles.actions}>
           <Button variant="primary" href={primaryHref}>

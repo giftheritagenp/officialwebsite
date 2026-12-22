@@ -108,9 +108,9 @@
 
 /* Homepage: the copy sits in the bottom-left corner of the hero, with light
    text over the photo. The .inner element keeps .wrap's max-width so the
-   eyebrow, headline, description and CTAs share the same left edge as the
-   header nav and the "Just landed" (New arrivals) section below. The
-   background image stays full-bleed; only the copy is inset. */
+   eyebrow, headline and CTAs share the same left edge as the header nav and
+   the "Just landed" (New arrivals) section below. The background image stays
+   full-bleed; only the copy is inset. */
 
 .hero:not(.collectionHero) .eyebrow,
 .hero:not(.collectionHero) .title,
@@ -118,9 +118,11 @@
   color: var(--bone);
 }
 
-/* Black overlay at half strength over the homepage photograph, at every width. */
+/* Flat black overlay over the homepage photograph, at every width. Lightened
+   from 0.5 to 0.4 so more of the photo shows through, without losing the
+   shade that keeps the light headline and eyebrow legible. */
 .hero:not(.collectionHero) .backgroundVeil {
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.4);
 }
 
 .hero:not(.collectionHero) .actions > a:hover {
