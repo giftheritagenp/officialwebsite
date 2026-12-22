@@ -202,8 +202,10 @@ try {
   ]) {
     const selected = await html(path);
     check(`${path} renders a CMS-defined category, not the flat Shop listing`,
-      selected.status === 200 && schema(selected.body, "CollectionPage")?.name === category.title &&
-      !selected.body.split("</head>")[0].includes(`<link rel="canonical" href="${SITE_URL}${path}"`));
+      selected.status === 200 && schema(selected.body, "CollectionPage")?.name === category.title);
+    const hasProducts = Boolean(schema(selected.body, "ItemList")?.numberOfItems);
+    check(`${path} is canonical to itself only when it has products`,
+      selected.body.includes(`<link rel="canonical" href="${SITE_URL}${path}"`) === hasProducts);
     check(`${path} shares the selected view without reusing an unrelated parent photo`,
       meta(selected.body.split("</head>")[0], "property", "og:url", `${SITE_URL}${path}`) &&
       meta(selected.body.split("</head>")[0], "property", "og:image", `${SITE_URL}/images/og-default.png`));

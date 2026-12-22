@@ -340,7 +340,9 @@ comma-separated keywords, a canonical link, robots directives and matching
 Open Graph/Twitter tags. Meta Description falls back to the Excerpt, then the
 page's built-in summary; social copy falls back to the final Meta Title and
 Description. A blank Canonical URL uses `NEXT_PUBLIC_SITE_URL` plus the page
-path; category/occasion query filters canonicalise to their **parent** pages.
+path. A category or occasion with products is its own page: it is canonical to
+its query address and listed in the sitemap (unless the parent is noindex). One
+with no products yet canonicalises to its **parent** page.
 A manual canonical must be an absolute http(s) URL without query/fragment.
 The selected Media **image** supplies the share preview with its Media alt
 text; leave it blank for a confirmed product photo, a journal image or the
@@ -400,12 +402,13 @@ not run it against a live shop.
 Every public **storefront** route has its own Open Graph URL, title, description,
 type, site name, locale and reachable image, plus matching Twitter tags. This
 includes the noindex Bag, Checkout, admin walkthrough and diagnostics pages;
-none of those URLs shares as the homepage. Filtered Shop/Collection/Occasions
-views use the parent canonical but the selected view's URL in `og:url`, so a
-shared link reopens that filter. Their title/description come from the visible
-selection, with a neutral branded share image rather than an unrelated parent
-photo. Editors' social overrides and uploaded share images still work on
-products, posts and the **unfiltered** parent directories. Set
+none of those URLs shares as the homepage. Filtered Shop views (and categories
+or occasions with no products) use the parent canonical, while every filtered
+view uses its own URL in `og:url`, so a shared link reopens that filter. Their
+title/description come from the visible selection, with a neutral branded share
+image rather than an unrelated parent photo. Editors' social overrides and
+uploaded share images still work on products, posts and the **unfiltered**
+parent directories. Set
 `NEXT_PUBLIC_SITE_URL` to the real public origin at build time; preview builds
 otherwise intentionally advertise the production domain.
 

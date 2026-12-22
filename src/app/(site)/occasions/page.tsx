@@ -22,14 +22,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     searchParams, getProductGroups("occasion"), getDirectorySeo("occasions"),
   ]);
   const selected = selection(occasion, groups);
+  const view = selected && `/occasions?occasion=${encodeURIComponent(selected.slug)}`;
+  // An occasion with products is a page of its own, canonical to itself. An
+  // empty one stays canonical to the parent until it has something to show.
+  const ownPage = selected?.products.length ? view : undefined;
+  // "Christmas" reads as "Christmas Gifts"; don't repeat a word already there.
+  const subject = selected && (/\bgifts?\b/i.test(selected.title) ? selected.title : `${selected.title} Gifts`);
   return pageMetadata({
     // A parent's featured photo may depict an entirely different occasion.
     seo: selected ? {
-      canonicalUrl: seo?.canonicalUrl, noIndex: seo?.noIndex, noFollow: seo?.noFollow,
+      canonicalUrl: ownPage ? null : seo?.canonicalUrl, noIndex: seo?.noIndex, noFollow: seo?.noFollow,
     } : seo,
-    path: "/occasions",
-    socialPath: selected ? `/occasions?occasion=${encodeURIComponent(selected.slug)}` : undefined,
-    title: selected ? `${selected.title} — Occasions — ${brand.name}` : `Occasions — ${brand.name}`,
+    path: ownPage ?? "/occasions",
+    socialPath: view,
+    title: selected ? `${subject} in Nepal — ${brand.name}` : `Occasions — ${brand.name}`,
     description: selected
       ? selected.description?.trim() || `Explore gifts for ${selected.title}.`
       : "Discover thoughtful gifts grouped by occasion at Gift Heritage Nepal.",

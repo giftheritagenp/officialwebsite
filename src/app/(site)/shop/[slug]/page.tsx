@@ -7,7 +7,7 @@ import { PageHead } from "@/components/layout/PageHead";
 import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { brand } from "@/data/home";
-import { getCmsProducts, getProductPage } from "@/lib/grouped-catalogue";
+import { getCmsProducts, getProductPage, lexicalText } from "@/lib/grouped-catalogue";
 import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph, productEntity } from "@/lib/structured-data";
@@ -49,7 +49,10 @@ export default async function ProductPage({
 
   const media = detail.media ?? detail.gallery.map((src) => ({ type: "image" as const, src }));
   const excerpt = seo?.excerpt?.trim();
-  const showExcerpt = excerpt && !detail.description.includes(excerpt.replace(/\.$/, ""));
+  // Compare with the story's own words. Without a story, the paragraph below is
+  // already the summary; a wordless one (only images, say) still needs it.
+  const showExcerpt = excerpt && detail.descriptionContent &&
+    !lexicalText(detail.descriptionContent).includes(excerpt.replace(/\.$/, ""));
   const sku = detail.details.find((item) => item.label === "SKU")?.value;
   const related = (await getCmsProducts()).filter((p) => p.slug !== product.slug).slice(0, 4);
   const path = `/shop/${slug}`;

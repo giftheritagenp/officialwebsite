@@ -30,9 +30,9 @@ export const announcements = [
 
 export const hero = {
   eyebrow: "( Gift-wrapped in Bhaktapur )",
-  title: "Crafted for Giving",
+  title: "Buy Gifts in Nepal",
   description:
-    "Handcrafted gifts made with heart and attention to detail. Find something meaningful that shows you care, and make every occasion feel unforgettable.",
+    "Your online gift shop in Nepal for handcrafted gifts made with heart and attention to detail. Find something meaningful that shows you care, and make every occasion feel unforgettable.",
   ctaPrimary: "Shop the collection",
   ctaSecondary: "Explore gifts",
   // No meta row on the homepage hero: the four service benefits were removed
