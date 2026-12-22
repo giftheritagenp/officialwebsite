@@ -118,11 +118,17 @@
   color: var(--bone);
 }
 
-/* Flat black overlay over the homepage photograph, at every width. Lightened
-   from 0.5 to 0.4 so more of the photo shows through, without losing the
-   shade that keeps the light headline and eyebrow legible. */
+/* Homepage veil: light at the top so the photograph shows through, darkening
+   only toward the bottom where the light eyebrow, headline and CTAs sit.
+   A flat 0.4 black veil dimmed the whole image; this keeps the average
+   shade well below that while the copy still sits on the darkest band. */
 .hero:not(.collectionHero) .backgroundVeil {
-  background: rgba(0, 0, 0, 0.4);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.14) 45%,
+    rgba(0, 0, 0, 0.38) 100%
+  );
 }
 
 .hero:not(.collectionHero) .actions > a:hover {
