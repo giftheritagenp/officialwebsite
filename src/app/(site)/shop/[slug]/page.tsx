@@ -7,12 +7,17 @@ import { PageHead } from "@/components/layout/PageHead";
 import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { brand } from "@/data/home";
-import { getCmsOnlyProduct, getCmsProducts } from "@/lib/grouped-catalogue";
+import { getCmsProducts, getProductPage } from "@/lib/grouped-catalogue";
 import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
-import { getProductSeo } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph, productEntity } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
+
+/** Prerender every product, so pages come from the CDN and links to them are
+ * prefetched. Products added later are rendered on their first visit. */
+export async function generateStaticParams() {
+  return (await getCmsProducts()).map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -20,11 +25,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await getCmsOnlyProduct(slug);
+  const item = await getProductPage(slug);
   if (!item) return { title: `Not found — ${brand.name}`, robots: { index: false } };
-  const { product } = item;
+  const { product, seo } = item;
   return pageMetadata({
-    seo: await getProductSeo(slug),
+    seo,
     path: `/shop/${slug}`,
     title: `${product.name} — ${brand.name}`,
     description: `${product.name}, ${product.category.toLowerCase()}, ${product.price}. Gift-wrapped by hand, ready to give.`,
@@ -38,12 +43,11 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = await getCmsOnlyProduct(slug);
+  const item = await getProductPage(slug);
   if (!item) notFound();
-  const { product, detail } = item;
+  const { product, detail, seo } = item;
 
   const media = detail.media ?? detail.gallery.map((src) => ({ type: "image" as const, src }));
-  const seo = await getProductSeo(slug);
   const excerpt = seo?.excerpt?.trim();
   const showExcerpt = excerpt && !detail.description.includes(excerpt.replace(/\.$/, ""));
   const sku = detail.details.find((item) => item.label === "SKU")?.value;

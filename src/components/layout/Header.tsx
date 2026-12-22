@@ -93,9 +93,11 @@ export function Header({
 
       <nav className={styles.nav} aria-label="Primary">
         <ul className={styles.linksLeft}>
+          {/* Shop, Collection and Occasions render on demand; `prefetch` loads
+              them before the click, as happens anyway for static pages. */}
           {navLinks.map((item) => (
             <li key={item.label}>
-              <Link href={item.href} className={styles.navLink}>
+              <Link href={item.href} prefetch className={styles.navLink}>
                 {item.label}
                 <span className={styles.underline} aria-hidden="true" />
               </Link>
@@ -146,7 +148,7 @@ export function Header({
             </svg>
             <span>Home</span>
           </Link>
-          <Link href="/shop" className={styles.bottomLink}
+          <Link href="/shop" prefetch className={styles.bottomLink}
             aria-current={pathname === "/shop" || pathname.startsWith("/shop/") ? "page" : undefined}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9h18l-2-5H5zM5 9v11h14V9M9 20v-7h6v7" />
@@ -189,6 +191,7 @@ export function Header({
                 >
                   <Link
                     href={item.href}
+                    prefetch
                     className={`mona ${styles.menuLink}`}
                     onClick={() => setOpen(false)}
                   >

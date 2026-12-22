@@ -26,7 +26,8 @@
     "qa:media-storage": "node --import tsx --test scripts/tests/media-storage-schema.test.mjs scripts/tests/media-storage-urls.test.mjs",
     "qa:admin": "node scripts/admin-shots.mjs",
     "qa:navigation": "node scripts/qa-navigation.mjs",
-    "perf:ios": "node scripts/ios-perf.mjs"
+    "perf:ios": "node scripts/ios-perf.mjs",
+    "perf:navigation": "node scripts/perf-navigation.mjs"
   },
   "dependencies": {
     "@libsql/client": "0.14.0",

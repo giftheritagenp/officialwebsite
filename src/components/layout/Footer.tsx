@@ -32,7 +32,7 @@ export function Footer({ snippet }: { snippet?: string } = {}) {
                         <span className={styles.external}>↗</span>
                       </a>
                     ) : (
-                      <Link href={link.href} className={styles.colLink}>
+                      <Link href={link.href} prefetch className={styles.colLink}>
                         {link.label}
                         <span className={styles.underline} aria-hidden="true" />
                       </Link>

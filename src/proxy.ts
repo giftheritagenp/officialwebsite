@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import type { NextFetchEvent, NextRequest } from "next/server";
 
-import { isInternalPath, resolveRedirection } from "@/lib/redirects/runtime";
+import { isInternalPath } from "@/lib/redirects/match";
+import { resolveRedirection } from "@/lib/redirects/runtime";
 
 /** The old editorial collection landings were replaced by the live
  * Collection directory; keep their links and search results working. */
@@ -13,11 +14,11 @@ const LEGACY_COLLECTION_ROUTES: Record<string, string> = {
   "/collections/apparel": "/collection?category=apparel",
 };
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const path = request.nextUrl.pathname;
   if (isInternalPath(path)) return NextResponse.next();
 
-  const redirect = await resolveRedirection(request);
+  const redirect = await resolveRedirection(request, event);
   if (redirect) return redirect;
 
   // Reproduce Next's default trailing-slash canonicalization for requests not
@@ -38,7 +39,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Redirect rules can match any public path. Runtime code skips admin, APIs,
-  // Next assets and static files before touching the Payload database.
-  matcher: ["/:path*"],
+  // Redirect rules can match any public path. Admin, API, Next assets and
+  // static files are never redirected, so the proxy doesn't run for them.
+  matcher: ["/((?!_next/|_vercel/|api/|admin/|.*\\.(?:css|js|mjs|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|mp4|webm)$).*)"],
 };

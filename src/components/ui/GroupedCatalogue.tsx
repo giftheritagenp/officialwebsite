@@ -26,6 +26,7 @@ export function GroupedCatalogue({
         <nav className={styles.chips} aria-label={`Browse ${label}`}>
           <Link
             href={route}
+            prefetch
             className={`${styles.chip} ${selected ? "" : styles.chipOn}`}
             aria-current={selected ? undefined : "page"}
           >
@@ -37,6 +38,7 @@ export function GroupedCatalogue({
               <Link
                 key={group.id}
                 href={`${route}?${param}=${encodeURIComponent(group.slug)}`}
+                prefetch
                 className={`${styles.chip} ${active ? styles.chipOn : ""}`}
                 aria-current={active ? "page" : undefined}
               >

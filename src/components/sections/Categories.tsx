@@ -5,6 +5,7 @@ import styles from "./Categories.module.css";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
+import { MotionLink } from "@/lib/motionLink";
 
 export type CategoryCard = {
   slug: string;
@@ -30,9 +31,10 @@ export function Categories({ categories }: { categories: CategoryCard[] }) {
           viewport={{ once: true, margin: "-80px" }}
         >
           {categories.map((cat) => (
-            <motion.a
+            <MotionLink
               key={cat.slug}
               href={`/collection?category=${encodeURIComponent(cat.slug)}`}
+              prefetch
               className={styles.card}
               variants={enterItem}
             >
@@ -51,7 +53,7 @@ export function Categories({ categories }: { categories: CategoryCard[] }) {
                   →
                 </span>
               </span>
-            </motion.a>
+            </MotionLink>
           ))}
         </motion.div>
       </div>
