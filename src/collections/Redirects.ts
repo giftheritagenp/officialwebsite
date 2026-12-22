@@ -1,6 +1,6 @@
 import type { CollectionConfig, Validate } from "payload";
 
-import { clearRedirectRulesCache } from "@/lib/redirects/runtime";
+import { revalidateRedirectRules } from "@/lib/redirects/revalidate";
 
 const isAdmin = (user: unknown): boolean =>
   typeof user === "object" && user !== null && "role" in user && user.role === "admin";
@@ -123,9 +123,9 @@ export const Redirects: CollectionConfig = {
   ],
   hooks: {
     afterChange: [({ doc, context }) => {
-      if (context?.skipRedirectCacheInvalidation !== true) clearRedirectRulesCache();
+      if (context?.skipRedirectCacheInvalidation !== true) revalidateRedirectRules();
       return doc;
     }],
-    afterDelete: [() => clearRedirectRulesCache()],
+    afterDelete: [() => revalidateRedirectRules()],
   },
 };

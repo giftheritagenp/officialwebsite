@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { announcements as fallbackAnnouncements, brand, reviews as reviewsChrome } from "@/data/home";
 import { RETIRED_SIGNUP_INVITE } from "@/lib/retired-announcements";
+import { cachedRead } from "@/lib/storefront-cache";
 
 /**
  * Read layer between the storefront and Payload. Every getter is wrapped so a
@@ -27,44 +28,46 @@ export type SnippetBlock = { html: string; enabled: boolean };
 
 const EMPTY_SNIPPETS = { head: "", body: "", footer: "" };
 
-/** Raw code injection blocks, keyed by where they belong in the document. */
-export const getSnippets = cache(async () => {
-  return safe(async () => {
-    const payload = await db();
-    const doc = await payload.findGlobal({ slug: "code-snippets" });
-    return {
-      head: doc.headEnabled === false ? "" : (doc.head ?? ""),
-      body: doc.bodyEnabled === false ? "" : (doc.body ?? ""),
-      footer: doc.footerEnabled === false ? "" : (doc.footer ?? ""),
-    };
-  }, EMPTY_SNIPPETS);
+const readSnippets = cachedRead("snippets", async () => {
+  const payload = await db();
+  const doc = await payload.findGlobal({ slug: "code-snippets" });
+  return {
+    head: doc.headEnabled === false ? "" : (doc.head ?? ""),
+    body: doc.bodyEnabled === false ? "" : (doc.body ?? ""),
+    footer: doc.footerEnabled === false ? "" : (doc.footer ?? ""),
+  };
 });
+
+/** Raw code injection blocks, keyed by where they belong in the document. */
+export const getSnippets = cache(async () => safe(() => readSnippets(), EMPTY_SNIPPETS));
 
 export type AnnouncementItem = { message: string; link?: string | null };
 
+const readAnnouncements = cachedRead("announcements", async () => {
+  const payload = await db();
+  const [settings, list] = await Promise.all([
+    payload.findGlobal({ slug: "store-settings" }),
+    payload.find({ collection: "announcements", limit: 50, sort: "order", where: { active: { equals: true } } }),
+  ]);
+  return {
+    enabled: settings.announcementEnabled !== false,
+    behaviour: (settings.announcementBehaviour ?? "slide") as "slide" | "marquee",
+    speed: settings.announcementSpeed ?? 5,
+    // Existing CMS databases can still hold the old signup invite; never
+    // advertise a form that is no longer part of the storefront.
+    items: list.docs
+      .filter((doc) => doc.message !== RETIRED_SIGNUP_INVITE)
+      .map((doc) => ({
+        message: doc.message === "Hand-poured in Kathmandu"
+          ? "Candles hand-poured in Bhaktapur"
+          : doc.message,
+        link: doc.link ?? null,
+      })),
+  };
+});
+
 export const getAnnouncements = cache(async () => {
-  return safe(async () => {
-    const payload = await db();
-    const [settings, list] = await Promise.all([
-      payload.findGlobal({ slug: "store-settings" }),
-      payload.find({ collection: "announcements", limit: 50, sort: "order", where: { active: { equals: true } } }),
-    ]);
-    return {
-      enabled: settings.announcementEnabled !== false,
-      behaviour: (settings.announcementBehaviour ?? "slide") as "slide" | "marquee",
-      speed: settings.announcementSpeed ?? 5,
-      // Existing CMS databases can still hold the old signup invite; never
-      // advertise a form that is no longer part of the storefront.
-      items: list.docs
-        .filter((doc) => doc.message !== RETIRED_SIGNUP_INVITE)
-        .map((doc) => ({
-          message: doc.message === "Hand-poured in Kathmandu"
-            ? "Candles hand-poured in Bhaktapur"
-            : doc.message,
-          link: doc.link ?? null,
-        })),
-    };
-  }, {
+  return safe(() => readAnnouncements(), {
     enabled: true,
     behaviour: "slide" as const,
     speed: 5,

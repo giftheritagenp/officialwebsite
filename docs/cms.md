@@ -583,6 +583,19 @@ those legacy fields alone.
 - Verified with `npm run qa:admin` — no horizontal overflow from 320px to 2560px
   across dashboard, product list, product edit, orders and code snippets.
 
+## How pages stay fast
+
+- Product and journal pages are prerendered. `/shop`, `/collection` and
+  `/occasions` render on demand, and links to them prefetch in full so the
+  click is instant.
+- CMS reads are cached until something is saved in `/admin`, or until the next
+  deployment. A change made straight in the database appears after either one.
+- Redirect rules are cached too: a new, edited or deleted rule applies within
+  about ten seconds. The proxy reads them from an internal
+  `/api/redirect-rules/<token>` route, so it never queries the database.
+- A visitor's open tab can keep a prefetched page for up to five minutes.
+- Checkout prices every item from the database, never from the cache.
+
 ## QA scripts
 
 | Command | What it checks |
@@ -596,5 +609,6 @@ those legacy fields alone.
 | `npm run qa:testimonials` | Local-only Testimonials sidebar, validation, create/edit/delete and rendered-homepage checks; cleans up its own fixtures |
 | `npm run qa:admin` | admin screens/admin overflow at 320–2560px |
 | `npm run conformance` | layout conformance (grid, wordmark scale) |
+| `npm run perf:navigation` | Times each click through a shopping journey and flags full page reloads (read-only; `BASE_URL`, `--latency <ms>`) |
 
 All of them expect a production server: `npx next start -p 3100`.

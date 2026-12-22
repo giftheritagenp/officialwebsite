@@ -1,168 +1,99 @@
-import { getPayload } from "payload";
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-type StatusCode = "301" | "302" | "307" | "410" | "451";
-type RedirectRule = {
-  id: string | number;
-  source: string;
-  destination?: string | null;
-  statusCode: StatusCode;
-  active: boolean;
-  regex?: boolean | null;
-  ignoreCase?: boolean | null;
-  ignoreQueryParams?: boolean | null;
-  ignoreTrailingSlash?: boolean | null;
-  preserveQuery?: boolean | null;
-  priority?: number | null;
-  hits?: number | null;
-};
-type RedirectCache = { expiresAt: number; rules: RedirectRule[]; pending?: Promise<RedirectRule[]> };
-type RedirectGlobal = typeof globalThis & { __giftHeritageRedirectCache?: RedirectCache };
+import { redirectRulesPath } from "./endpoint";
+import { buildDestination, isInternalPath, ruleMatch, type RedirectRule } from "./match";
 
-const cacheRoot = globalThis as RedirectGlobal;
-const CACHE_TTL_MS = 10_000;
+/*
+ * Redirect lookups for the proxy, which runs before every page — including
+ * pages served straight from the CDN — so it must never wait on the database.
+ * Rules come from the cached /api/redirect-rules endpoint and are kept in
+ * memory. Once loaded, a request never waits: stale rules are used while a
+ * refresh happens in the background.
+ */
+const FRESH_MS = 10_000;
+const MAX_STALE_MS = 5 * 60_000;
+// Generous: only a cold or long-idle instance waits, and missing a rule is worse.
+const FETCH_TIMEOUT_MS = 8_000;
 
-// Resolve the Payload config lazily: Redirects hooks import this module while
-// the config itself is still being evaluated. A top-level config import creates
-// a cycle that breaks Payload CLI commands such as migrate:create.
-async function getConfiguredPayload() {
-  const { default: config } = await import("@payload-config");
-  return getPayload({ config });
-}
-const INTERNAL_PREFIXES = ["/admin", "/api", "/_next", "/_vercel"];
+let snapshot: { rules: RedirectRule[]; fetchedAt: number } | null = null;
+let pending: Promise<RedirectRule[]> | null = null;
 
-export function clearRedirectRulesCache() {
-  delete cacheRoot.__giftHeritageRedirectCache;
+/* `next start` and `next dev` set the variable to their own plain HTTP address.
+ * Behind a TLS proxy the request origin reads `https://localhost:3000`, which
+ * nothing answers. It is unset on Vercel, where the request origin is right.
+ * Next picks the address for its own server-action requests the same way. */
+function selfUrl(request: NextRequest, path: string): URL {
+  return new URL(path, process.env.__NEXT_PRIVATE_ORIGIN || request.nextUrl.origin);
 }
 
-async function activeRules(): Promise<RedirectRule[]> {
-  const existing = cacheRoot.__giftHeritageRedirectCache;
-  if (existing && existing.expiresAt > Date.now()) {
-    if (existing.pending) return existing.pending;
-    return existing.rules;
-  }
-
-  const cache: RedirectCache = { expiresAt: Date.now() + CACHE_TTL_MS, rules: [] };
-  cacheRoot.__giftHeritageRedirectCache = cache;
-  cache.pending = (async () => {
-    const payload = await getConfiguredPayload();
-    const docs: RedirectRule[] = [];
-    for (let page = 1; ; page += 1) {
-      const result = await payload.find({
-        collection: "redirects",
-        depth: 0,
-        limit: 1000,
-        page,
-        sort: "priority",
-        where: { active: { equals: true } },
-        overrideAccess: true,
-      });
-      docs.push(...result.docs as unknown as RedirectRule[]);
-      if (!result.hasNextPage) break;
-    }
-    cache.rules = docs;
-    cache.pending = undefined;
-    cache.expiresAt = Date.now() + CACHE_TTL_MS;
-    return cache.rules;
-  })().catch((error: unknown) => {
-    if (cacheRoot.__giftHeritageRedirectCache === cache) delete cacheRoot.__giftHeritageRedirectCache;
-    throw error;
-  });
-  return cache.pending;
+/** Self-requests carry the visitor's cookies so protected preview
+ * deployments let them through. */
+function selfHeaders(request: NextRequest): Record<string, string> {
+  const cookie = request.headers.get("cookie");
+  return cookie ? { cookie } : {};
 }
 
-export function isInternalPath(pathname: string): boolean {
-  return INTERNAL_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)) ||
-    ["/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt"].includes(pathname) ||
-    /\.(?:css|js|mjs|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf|mp4|webm)$/i.test(pathname);
-}
-
-function trimTrailingSlash(value: string): string {
-  const queryIndex = value.indexOf("?");
-  const path = queryIndex < 0 ? value : value.slice(0, queryIndex);
-  const query = queryIndex < 0 ? "" : value.slice(queryIndex);
-  return (path.replace(/\/+$/, "") || "/") + query;
-}
-
-function ruleMatch(rule: RedirectRule, request: NextRequest): RegExpExecArray | boolean {
-    let candidate = rule.ignoreQueryParams === false
-    ? `${request.nextUrl.pathname}${request.nextUrl.search}`
-    : request.nextUrl.pathname;
-  let source = rule.source;
-  if (rule.ignoreTrailingSlash !== false) {
-    candidate = trimTrailingSlash(candidate);
-    if (!rule.regex) source = trimTrailingSlash(source);
-  }
-
-  if (rule.regex) {
-    try {
-      return new RegExp(source, rule.ignoreCase ? "i" : "").exec(candidate) ?? false;
-    } catch {
-      return false;
-    }
-  }
-  return rule.ignoreCase ? candidate.toLowerCase() === source.toLowerCase() : candidate === source;
-}
-
-function buildDestination(rule: RedirectRule, request: NextRequest, match: RegExpExecArray | boolean): URL | null {
-  if (!rule.destination) return null;
-  const captures = Array.isArray(match) ? match : [];
-  const interpolated = rule.destination.replace(/\$(\d+)/g, (_, index: string) => captures[Number(index)] ?? `$${index}`);
-  if (interpolated.startsWith("//")) return null;
-
-  let target: URL;
-  try {
-    target = new URL(interpolated, request.nextUrl.origin);
-  } catch {
-    return null;
-  }
-  if (!["http:", "https:"].includes(target.protocol)) return null;
-
-  if (rule.preserveQuery !== false) {
-    for (const [key, value] of request.nextUrl.searchParams) {
-      if (!target.searchParams.has(key)) target.searchParams.append(key, value);
-    }
-  }
-  return target;
-}
-
-async function incrementHit(rule: RedirectRule) {
-  try {
-    const payload = await getConfiguredPayload();
-    rule.hits = (rule.hits ?? 0) + 1;
-    await payload.update({
-      collection: "redirects",
-      id: rule.id,
-      data: { hits: rule.hits, lastHitAt: new Date().toISOString() },
-      overrideAccess: true,
-      context: { skipRedirectCacheInvalidation: true },
+function refreshRules(request: NextRequest): Promise<RedirectRule[]> {
+  pending ??= fetch(selfUrl(request, redirectRulesPath()), {
+    headers: selfHeaders(request),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  })
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`rules endpoint returned ${response.status}`);
+      const { rules } = await response.json() as { rules: RedirectRule[] };
+      snapshot = { rules, fetchedAt: Date.now() };
+      return rules;
+    })
+    .catch((error: unknown) => {
+      // Fail open to the normal route, keeping any rules already known. With
+      // none known, the first request after FRESH_MS waits for a new lookup.
+      console.warn("[redirects] Rule lookup unavailable:", (error as Error).message);
+      snapshot = snapshot?.rules.length
+        ? { rules: snapshot.rules, fetchedAt: Date.now() }
+        : { rules: [], fetchedAt: Date.now() - MAX_STALE_MS + FRESH_MS };
+      return snapshot.rules;
+    })
+    .finally(() => {
+      pending = null;
     });
-  } catch (error) {
-    console.warn("[redirects] Could not record redirect hit:", (error as Error).message);
-  }
+  return pending;
 }
 
-/** Resolve one active rule. Database failures fail open to the normal route. */
-export async function resolveRedirection(request: NextRequest): Promise<NextResponse | null> {
-  const pathname = request.nextUrl.pathname;
-  if (isInternalPath(pathname)) return null;
+function activeRules(request: NextRequest, event: NextFetchEvent): Promise<RedirectRule[]> | RedirectRule[] {
+  const age = snapshot ? Date.now() - snapshot.fetchedAt : Infinity;
+  if (!snapshot || age > MAX_STALE_MS) return refreshRules(request);
+  if (age > FRESH_MS) event.waitUntil(refreshRules(request));
+  return snapshot.rules;
+}
 
-  let rules: RedirectRule[];
-  try {
-    rules = await activeRules();
-  } catch (error) {
-    console.warn("[redirects] Rule lookup unavailable:", (error as Error).message);
-    return null;
-  }
+function recordHit(rule: RedirectRule, request: NextRequest, event: NextFetchEvent) {
+  event.waitUntil(
+    fetch(selfUrl(request, `${redirectRulesPath()}/hit`), {
+      method: "POST",
+      headers: { ...selfHeaders(request), "content-type": "application/json" },
+      body: JSON.stringify({ id: rule.id }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`hit endpoint returned ${response.status}`);
+      })
+      .catch((error: unknown) => {
+        console.warn("[redirects] Could not record redirect hit:", (error as Error).message);
+      }),
+  );
+}
 
-  for (const rule of rules) {
+/** Resolve one active rule. Lookup failures fail open to the normal route. */
+export async function resolveRedirection(request: NextRequest, event: NextFetchEvent): Promise<NextResponse | null> {
+  if (isInternalPath(request.nextUrl.pathname)) return null;
+
+  for (const rule of await activeRules(request, event)) {
     if (!rule.active || !rule.source) continue;
-    const match = ruleMatch(rule, request);
+    const match = ruleMatch(rule, request.nextUrl);
     if (!match) continue;
 
     if (rule.statusCode === "410" || rule.statusCode === "451") {
-      await incrementHit(rule);
+      recordHit(rule, request, event);
       const message = rule.statusCode === "410" ? "This content has been removed." : "This content is unavailable for legal reasons.";
       return new NextResponse(
         `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>${rule.statusCode}</title><body><main><h1>${rule.statusCode}</h1><p>${message}</p></main></body></html>`,
@@ -170,9 +101,9 @@ export async function resolveRedirection(request: NextRequest): Promise<NextResp
       );
     }
 
-    const target = buildDestination(rule, request, match);
+    const target = buildDestination(rule, request.nextUrl, match);
     if (!target || target.href === request.nextUrl.href) continue;
-    await incrementHit(rule);
+    recordHit(rule, request, event);
     return NextResponse.redirect(target, Number(rule.statusCode) as 301 | 302 | 307);
   }
 

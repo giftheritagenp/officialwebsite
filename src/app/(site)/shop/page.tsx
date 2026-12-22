@@ -80,6 +80,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
               <Link
                 key={f.label}
                 href={href}
+                prefetch
                 className={`${styles.chip} ${on ? styles.chipOn : ""}`}
                 aria-current={on ? "page" : undefined}
               >
@@ -89,6 +90,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
           })}
           <Link
             href="/shop?filter=new"
+            prefetch
             className={`${styles.chip} ${isNewIn ? styles.chipOn : ""}`}
             aria-current={isNewIn ? "page" : undefined}
           >

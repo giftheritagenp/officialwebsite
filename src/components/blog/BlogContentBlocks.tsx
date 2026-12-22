@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import type { CSSProperties } from "react";
 
@@ -88,13 +89,16 @@ function BlogButtonBlock({ node }: { node: BlockNode }) {
   if (!url.startsWith("/") && !url.startsWith("https://")) return null;
   const external = url.startsWith("https://");
   const variant = stringValue(fields.style, "solid");
+  const newTab = fields.openInNewTab || external;
+  // Internal pages navigate client-side; API files and other sites load normally.
+  const Anchor = !newTab && url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/api/") ? Link : "a";
   return (
     <div className={`${styles.buttonWrap} ${styles[`align-${stringValue(fields.alignment, "center")}`]}`} style={spacing(fields)}>
-      <a className={`${styles.button} ${styles[`button-${variant}`]}`} href={url}
-        target={fields.openInNewTab || external ? "_blank" : undefined}
-        rel={fields.openInNewTab || external ? "noopener noreferrer" : undefined}>
+      <Anchor className={`${styles.button} ${styles[`button-${variant}`]}`} href={url}
+        target={newTab ? "_blank" : undefined}
+        rel={newTab ? "noopener noreferrer" : undefined}>
         {stringValue(fields.label, "Read more")} <span aria-hidden="true">↗</span>
-      </a>
+      </Anchor>
     </div>
   );
 }

@@ -1,7 +1,5 @@
 import type { BasePayload } from "payload";
 
-import { clearRedirectRulesCache } from "./runtime";
-
 type SlugRedirectInput = {
   payload: BasePayload;
   previousSlug?: string | null;
@@ -48,7 +46,6 @@ export async function createSlugChangeRedirect({ payload, previousSlug, nextSlug
         notes: "Automatically created because this CMS slug changed.",
       },
     });
-    clearRedirectRulesCache();
   } catch (error) {
     console.warn("[redirects] Could not create automatic slug redirect:", (error as Error).message);
   }

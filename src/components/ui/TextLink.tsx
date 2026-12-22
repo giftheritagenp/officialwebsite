@@ -27,7 +27,7 @@ export function TextLink({ href = "#", className, children }: Props) {
 
   // internal links keep client-side navigation
   return href.startsWith("/") ? (
-    <Link href={href} className={cls}>
+    <Link href={href} prefetch className={cls}>
       {body}
     </Link>
   ) : (

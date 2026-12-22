@@ -5,6 +5,8 @@ import type { SerializedEditorState } from "lexical";
 
 import { formatPrice, type ProductDetail, type ProductMedia } from "@/data/site";
 import { type Product } from "@/data/home";
+import type { SeoValues } from "@/lib/seo-metadata";
+import { cachedRead } from "@/lib/storefront-cache";
 
 export type GroupKind = "collection" | "occasion";
 export type ProductGroup = {
@@ -149,11 +151,15 @@ async function fetchAllProducts(): Promise<CmsProduct[]> {
   })) as unknown as Promise<CmsProduct[]>;
 }
 
+const readCmsProducts = cachedRead("products", async (): Promise<Product[]> => {
+  const docs = await fetchAllProducts();
+  return docs.map(cmsCard).filter((card): card is Product => card !== null);
+});
+
 /** Every catalogue product as storefront cards, newest first. */
 export const getCmsProducts = cache(async (): Promise<Product[]> => {
   try {
-    const docs = await fetchAllProducts();
-    return docs.map(cmsCard).filter((card): card is Product => card !== null);
+    return await readCmsProducts();
   } catch (error) {
     console.warn("[cms] product catalogue fallback:", (error as Error).message);
     return [];
@@ -166,19 +172,71 @@ export const getFeaturedProducts = cache(async (): Promise<Product[]> => {
   return products.filter((product) => product.featured);
 });
 
+const readShopFilters = cachedRead("shop-filters", async (): Promise<ShopFilter[]> => {
+  const payload = await getPayload({ config });
+  const groups = await allPages((page) => payload.find({
+    collection: "product-collections", page, limit: 100, depth: 0,
+    sort: "createdAt", overrideAccess: false,
+  }));
+  return groups.map((group) => ({ label: group.title, value: group.slug }));
+});
+
 /** Shop filter chips: the live collection records plus the two standing views. */
 export const getShopFilters = cache(async (): Promise<ShopFilter[]> => {
   try {
-    const payload = await getPayload({ config });
-    const groups = await allPages((page) => payload.find({
-      collection: "product-collections", page, limit: 100, depth: 0,
-      sort: "createdAt", overrideAccess: false,
-    }));
-    return groups.map((group) => ({ label: group.title, value: group.slug }));
+    return await readShopFilters();
   } catch (error) {
     console.warn("[cms] shop filter fallback:", (error as Error).message);
     return [];
   }
+});
+
+const readProductGroups = cachedRead("product-groups", async (kind: GroupKind): Promise<ProductGroup[]> => {
+  const payload = await getPayload({ config });
+  const [groupDocs, productDocs] = await Promise.all([
+    kind === "collection"
+      ? allPages((page) => payload.find({
+          collection: "product-collections", page, limit: 100, depth: 1,
+          sort: "createdAt", overrideAccess: false,
+        }))
+      : allPages((page) => payload.find({
+          collection: "occasions", page, limit: 100, depth: 1,
+          sort: "createdAt", overrideAccess: false,
+        })),
+    fetchAllProducts(),
+  ]);
+
+  const groups: ProductGroup[] = groupDocs.map((doc) => {
+    const image = (doc as { image?: Media | number | string | null }).image;
+    return {
+      id: String(doc.id),
+      slug: doc.slug,
+      title: doc.title,
+      description: doc.description ?? "",
+      image: image && typeof image === "object" ? storefrontMediaUrl(image.url) : null,
+      products: [],
+    };
+  });
+  const byId = new Map(groups.map((group) => [group.id, group]));
+  const seen = new Map(groups.map((group) => [group.id, new Set<string>()]));
+
+  for (const doc of productDocs) {
+    if (!isCmsProduct(doc)) continue;
+    const card = cmsCard(doc);
+    if (!card) continue;
+    const ids = kind === "collection"
+      ? (doc.collections ?? []).map(refId)
+      : [refId(doc.occasion)];
+    for (const id of ids) {
+      if (!id || !byId.has(id) || seen.get(id)?.has(card.slug)) continue;
+      const group = byId.get(id)!;
+      seen.get(id)!.add(card.slug);
+      // The section communicates membership; keep the card's own category
+      // label just as it appears in Shop (a product can be in many edits).
+      group.products.push(card);
+    }
+  }
+  return groups;
 });
 
 /**
@@ -188,51 +246,7 @@ export const getShopFilters = cache(async (): Promise<ShopFilter[]> => {
  */
 export const getProductGroups = cache(async (kind: GroupKind): Promise<ProductGroup[]> => {
   try {
-    const payload = await getPayload({ config });
-    const [groupDocs, productDocs] = await Promise.all([
-      kind === "collection"
-        ? allPages((page) => payload.find({
-            collection: "product-collections", page, limit: 100, depth: 1,
-            sort: "createdAt", overrideAccess: false,
-          }))
-        : allPages((page) => payload.find({
-            collection: "occasions", page, limit: 100, depth: 1,
-            sort: "createdAt", overrideAccess: false,
-          })),
-      fetchAllProducts(),
-    ]);
-
-    const groups: ProductGroup[] = groupDocs.map((doc) => {
-      const image = (doc as { image?: Media | number | string | null }).image;
-      return {
-        id: String(doc.id),
-        slug: doc.slug,
-        title: doc.title,
-        description: doc.description ?? "",
-        image: image && typeof image === "object" ? storefrontMediaUrl(image.url) : null,
-        products: [],
-      };
-    });
-    const byId = new Map(groups.map((group) => [group.id, group]));
-    const seen = new Map(groups.map((group) => [group.id, new Set<string>()]));
-
-    for (const doc of productDocs) {
-      if (!isCmsProduct(doc)) continue;
-      const card = cmsCard(doc);
-      if (!card) continue;
-      const ids = kind === "collection"
-        ? (doc.collections ?? []).map(refId)
-        : [refId(doc.occasion)];
-      for (const id of ids) {
-        if (!id || !byId.has(id) || seen.get(id)?.has(card.slug)) continue;
-        const group = byId.get(id)!;
-        seen.get(id)!.add(card.slug);
-        // The section communicates membership; keep the card's own category
-        // label just as it appears in Shop (a product can be in many edits).
-        group.products.push(card);
-      }
-    }
-    return groups;
+    return await readProductGroups(kind);
   } catch (error) {
     console.warn("[cms] grouped catalogue fallback:", (error as Error).message);
     return [];
@@ -256,44 +270,69 @@ function serializedContent(value: unknown): SerializedEditorState | undefined {
     : undefined;
 }
 
-/** Resolve one CMS product to its storefront card and detail page content. */
+async function findProduct(slug: string) {
+  const payload = await getPayload({ config });
+  const result = await payload.find({
+    collection: "products", where: { "meta.slug": { equals: slug } },
+    limit: 1, depth: 1, overrideAccess: false,
+  });
+  return result.docs[0];
+}
+
+/** Storefront card and detail page content for one product record. */
+function productFromDoc(doc: unknown): { product: Product; detail: ProductDetail } | null {
+  if (!isCmsProduct(doc)) return null;
+  const product = cmsCard(doc);
+  if (!product) return null;
+  const images = photos(doc);
+  const media = uploadedMedia(doc);
+  const sizes = [...new Set((doc.variants ?? [])
+    .map((variant) => variant.name.trim())
+    .filter((name) => name && !/^(default|one size)$/i.test(name)))];
+  const description = lexicalText(doc.story?.description).trim() || doc.meta?.excerpt?.trim() ||
+    "Please contact us for the latest details about this piece.";
+  const details = [
+    { label: "SKU", value: doc.sku },
+    ...(refTitle(doc.collections?.[0]) ? [{ label: "Collection", value: refTitle(doc.collections?.[0]) }] : []),
+    ...(refTitle(doc.occasion) ? [{ label: "Occasion", value: refTitle(doc.occasion) }] : []),
+  ];
+  return {
+    product,
+    detail: {
+      description,
+      descriptionContent: serializedContent(doc.story?.description),
+      sizes,
+      gallery: images.length ? images : [PLACEHOLDER],
+      media: media.length ? media : [{ type: "image", src: PLACEHOLDER }],
+      details,
+    },
+  };
+}
+
+function isProductSlug(slug: string): boolean {
+  return Boolean(slug) && !slug.includes("/");
+}
+
+/** Resolve one CMS product straight from the database. Checkout prices orders
+ * with this, so it is deliberately never cached. */
 export const getCmsOnlyProduct = cache(async (slug: string): Promise<{ product: Product; detail: ProductDetail } | null> => {
-  if (!slug || slug.includes("/")) return null;
+  if (!isProductSlug(slug)) return null;
   try {
-    const payload = await getPayload({ config });
-    const result = await payload.find({
-      collection: "products", where: { "meta.slug": { equals: slug } },
-      limit: 1, depth: 1, overrideAccess: false,
-    });
-    const doc = result.docs[0];
-    if (!isCmsProduct(doc)) return null;
-    const product = cmsCard(doc);
-    if (!product) return null;
-    const images = photos(doc);
-    const media = uploadedMedia(doc);
-    const sizes = [...new Set((doc.variants ?? [])
-      .map((variant) => variant.name.trim())
-      .filter((name) => name && !/^(default|one size)$/i.test(name)))];
-    const description = lexicalText(doc.story?.description).trim() || doc.meta?.excerpt?.trim() ||
-      "Please contact us for the latest details about this piece.";
-    const details = [
-      { label: "SKU", value: doc.sku },
-      ...(refTitle(doc.collections?.[0]) ? [{ label: "Collection", value: refTitle(doc.collections?.[0]) }] : []),
-      ...(refTitle(doc.occasion) ? [{ label: "Occasion", value: refTitle(doc.occasion) }] : []),
-    ];
-    return {
-      product,
-      detail: {
-        description,
-        descriptionContent: serializedContent(doc.story?.description),
-        sizes,
-        gallery: images.length ? images : [PLACEHOLDER],
-        media: media.length ? media : [{ type: "image", src: PLACEHOLDER }],
-        details,
-      },
-    };
+    return productFromDoc(await findProduct(slug));
   } catch (error) {
     console.warn("[cms] product detail fallback:", (error as Error).message);
     return null;
   }
 });
+
+const readProductPage = cachedRead("product-page", async (slug: string) => {
+  const doc = await findProduct(slug);
+  const item = productFromDoc(doc);
+  return item && { ...item, seo: (doc as { meta?: SeoValues | null }).meta ?? null };
+});
+
+/** A product page's content and SEO, cached. It throws when the CMS can't be
+ * read, so an outage isn't cached as a missing product. */
+export const getProductPage = cache(async (slug: string) =>
+  isProductSlug(slug) ? readProductPage(slug) : null,
+);

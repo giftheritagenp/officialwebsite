@@ -5,11 +5,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { brand } from "@/data/home";
-import { getJournalArticle } from "@/lib/seo-content";
+import { getJournalArticle, getJournalArticles } from "@/lib/seo-content";
 import { pageMetadata, uploadedImage } from "@/lib/seo-metadata";
 import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
 import { articleEntity, JsonLd, pageGraph, publicationDate } from "@/lib/structured-data";
 import styles from "../../inner.module.css";
+
+/** Prerender published articles; new ones are rendered on their first visit. */
+export async function generateStaticParams() {
+  return (await getJournalArticles()).map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,

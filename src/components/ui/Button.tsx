@@ -38,7 +38,7 @@ export function Button({ variant = "primary", href = "#", className, children }:
 
   // external/hash targets stay plain anchors; internal paths navigate client-side
   return href.startsWith("/") ? (
-    <Link href={href} className={cls}>
+    <Link href={href} prefetch className={cls}>
       {body}
     </Link>
   ) : (
