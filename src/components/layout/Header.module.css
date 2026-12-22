@@ -69,8 +69,15 @@
   color: var(--rust);
 }
 
-/* ---- nav bar: 56px ---- */
+/* ---- nav bar: 56px ----
+   Same container geometry as .wrap (max-width + auto margins) so the menu
+   and Bag line up with the hero copy and every section below, instead of
+   hugging the viewport edges on screens wider than --maxw. */
 .nav {
+  position: relative;
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
   height: 56px;
   /* equal outer columns keep the wordmark centred, with the links and bag beside it */
   display: grid;

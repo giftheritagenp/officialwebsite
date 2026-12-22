@@ -89,7 +89,6 @@
 .title {
   margin: 0;
   color: var(--ink);
-  /* full-bleed headline: hug the wrap edges */
   width: 100%;
 }
 
@@ -107,11 +106,11 @@
   margin-top: 40px;
 }
 
-/* Homepage: the copy sits in the bottom-left corner of the hero, in line with
-   the header's left edge at every width, with light text over the photo. */
-.hero:not(.collectionHero) .inner {
-  max-width: none;
-}
+/* Homepage: the copy sits in the bottom-left corner of the hero, with light
+   text over the photo. The .inner element keeps .wrap's max-width so the
+   eyebrow, headline, description and CTAs share the same left edge as the
+   header nav and the "Just landed" (New arrivals) section below. The
+   background image stays full-bleed; only the copy is inset. */
 
 .hero:not(.collectionHero) .eyebrow,
 .hero:not(.collectionHero) .title,
