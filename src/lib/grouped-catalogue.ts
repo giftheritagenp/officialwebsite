@@ -253,7 +253,7 @@ export const getProductGroups = cache(async (kind: GroupKind): Promise<ProductGr
   }
 });
 
-function lexicalText(value: unknown): string {
+export function lexicalText(value: unknown): string {
   if (!value || typeof value !== "object") return "";
   const node = value as { text?: unknown; type?: string; children?: unknown[]; root?: unknown };
   if (typeof node.text === "string") return node.text;
@@ -262,10 +262,20 @@ function lexicalText(value: unknown): string {
   return children.join(node.type === "root" ? "\n\n" : "");
 }
 
+/** Whether a rich-text node would show anything. The editor saves an untouched
+ * field as one empty paragraph, which must not hide the product summary. */
+function hasContent(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const node = value as { text?: unknown; type?: string; children?: unknown[] };
+  if (typeof node.text === "string") return node.text.trim().length > 0;
+  if (Array.isArray(node.children)) return node.children.some(hasContent);
+  // Other leaves (images, separators and other blocks) are visible content.
+  return node.type !== "linebreak";
+}
+
 function serializedContent(value: unknown): SerializedEditorState | undefined {
   if (!value || typeof value !== "object" || !("root" in value)) return undefined;
-  const root = (value as { root?: { children?: unknown[] } }).root;
-  return Array.isArray(root?.children) && root.children.length
+  return hasContent((value as { root?: unknown }).root)
     ? value as SerializedEditorState
     : undefined;
 }

@@ -22,16 +22,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     searchParams, getProductGroups("collection"), getDirectorySeo("collection"),
   ]);
   const selected = selection(category, groups);
+  const view = selected && `/collection?category=${encodeURIComponent(selected.slug)}`;
+  // A category with products is a page of its own, canonical to itself. An
+  // empty one stays canonical to the parent until it has something to show.
+  const ownPage = selected?.products.length ? view : undefined;
   return pageMetadata({
     // Category records do not have their own SEO form. Their visible title and
-    // description supply the share text; the parent keeps the canonical/robots.
+    // description supply the share text; robots settings follow the parent.
     // A parent's featured photo may depict an entirely different category.
     seo: selected ? {
-      canonicalUrl: seo?.canonicalUrl, noIndex: seo?.noIndex, noFollow: seo?.noFollow,
+      canonicalUrl: ownPage ? null : seo?.canonicalUrl, noIndex: seo?.noIndex, noFollow: seo?.noFollow,
     } : seo,
-    path: "/collection",
-    socialPath: selected ? `/collection?category=${encodeURIComponent(selected.slug)}` : undefined,
-    title: selected ? `${selected.title} — Collection — ${brand.name}` : `Collection — ${brand.name}`,
+    path: ownPage ?? "/collection",
+    socialPath: view,
+    title: selected ? `${selected.title} in Nepal — ${brand.name}` : `Collection — ${brand.name}`,
     description: selected
       ? selected.description?.trim() || `Explore the ${selected.title} collection.`
       : "Explore Gift Heritage Nepal products arranged by their collections, from gift bundles to handmade favourites.",

@@ -20,8 +20,8 @@ const PLACEHOLDER = "/images/product-placeholder.svg";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: "Gift Heritage Nepal: Handcrafted Gifts Made With Love!",
-  description: "Buy gifts and souvenirs for every occasion at Gift Heritage Nepal. Discover thoughtful treasures that celebrate love, create memories and bring joy.",
+  title: "Buy Gifts in Nepal Online | Gift Heritage Nepal",
+  description: "Buy gifts in Nepal online from Gift Heritage Nepal: handcrafted candles, gift sets, jars, bowls and souvenirs from Bhaktapur for every occasion.",
 });
 
 export default async function Home() {
