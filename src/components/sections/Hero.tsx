@@ -31,10 +31,10 @@ type Props = {
 };
 
 /**
- * Shared hero composition: Mona Sans headline over a softly veiled image,
- * supporting copy and actions on the left, and — on collection landings only —
- * a labelled mono row at the bottom. The homepage uses the uploaded
- * Hero 02.webp background and carries no bottom row.
+ * Shared hero composition: Mona Sans headline over a veiled image, supporting
+ * copy and actions on the left, and — on collection landings only — a labelled
+ * mono row at the bottom. The homepage uses the uploaded Hero 02.webp
+ * background, sets light copy in the bottom-left corner and has no bottom row.
  */
 export function Hero({
   content = homeHero,

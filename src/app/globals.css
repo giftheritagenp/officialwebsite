@@ -66,7 +66,7 @@
   --header-h: 88px; /* 32 announcement + 56 nav */
   --maxw: 1440px;
   /* Extra breathing room added under the homepage sections that opt in, on top
-     of each section's own bottom padding (hero, new arrivals, categories, the
+     of each section's own bottom padding (new arrivals, categories, the
      process and reviews — see src/components/sections/*.module.css). */
   --home-section-bottom-space: 5rem;
 
