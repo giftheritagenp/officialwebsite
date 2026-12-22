@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -13,7 +12,7 @@ import { useCart } from "@/lib/cart";
 
 /**
  * Fixed chrome: 32px announcement marquee + 56px nav (z-10, bone bg),
- * split nav — primary links left, centered wordmark, bag right.
+ * centered "GHN" wordmark with the primary links and bag close on either side.
  * Through 1024px (tablet landscape): hamburger opens a full-screen panel.
  */
 export type HeaderAnnouncement = { message: string; link?: string | null };
@@ -105,16 +104,8 @@ export function Header({
           ))}
         </ul>
 
-        <Link href="/" className={styles.logo} aria-label={`${brand.name} home`}>
-          {/* The uploaded brand mark, served from public/brand. */}
-          <Image
-            src="/brand/website-logo.svg"
-            alt=""
-            width={38}
-            height={38}
-            className={styles.logoImg}
-            priority
-          />
+        <Link href="/" className={cn("mona", styles.logo)} aria-label={`GHN, ${brand.name} home`}>
+          GHN
         </Link>
 
         <ul className={styles.linksRight}>

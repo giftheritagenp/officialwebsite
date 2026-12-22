@@ -79,9 +79,11 @@
   max-width: var(--maxw);
   margin-inline: auto;
   height: 56px;
-  display: flex;
+  /* equal outer columns keep the wordmark centred, with the links and bag beside it */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 48px;
   align-items: center;
-  justify-content: space-between;
   padding-inline: var(--pad-x);
 }
 
@@ -95,18 +97,18 @@
   padding: 0;
 }
 
-.logo {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: block;
-  line-height: 0;
+.linksLeft {
+  justify-self: end;
 }
 
-.logoImg {
-  display: block;
-  width: auto;
-  height: 38px;
+.linksRight {
+  justify-self: start;
+}
+
+.logo {
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .navLink {
@@ -143,7 +145,6 @@
 
 /* Bag is label + count on one line, unlike the stacked label/underline links. */
 .bag {
-  margin-left: 6px;
   flex-direction: row;
   align-items: baseline;
   gap: 4px;
@@ -220,8 +221,12 @@
 }
 
 /* ---- responsive ---- */
-/* Keep the primary links and centered wordmark comfortably separated. */
+/* Phones and tablets: wordmark on the left, menu button on the right. */
 @media (max-width: 1024px) {
+  .nav {
+    display: flex;
+    justify-content: space-between;
+  }
   .linksLeft,
   .linksRight {
     display: none;
@@ -231,14 +236,7 @@
     margin-left: auto;
   }
   .logo {
-    left: var(--pad-x);
-    transform: none;
-  }
-  .logoImg {
-    height: 32px;
-  }
-  .nav {
-    padding-inline: var(--pad-x);
+    font-size: 28px;
   }
   .menu {
     padding: 4px 16px 24px;

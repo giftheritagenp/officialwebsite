@@ -118,10 +118,9 @@
   color: var(--bone);
 }
 
-/* The light homepage copy needs a dark shade behind it: strongest under the
-   text in the bottom-left, clearing towards the top of the photograph. */
+/* Black overlay at half strength over the homepage photograph, at every width. */
 .hero:not(.collectionHero) .backgroundVeil {
-  background: radial-gradient(1850px 950px at 0% 100%, rgba(14, 14, 14, 0.84) 0%, rgba(14, 14, 14, 0.72) 42%, rgba(14, 14, 14, 0.46) 62%, rgba(14, 14, 14, 0) 90%);
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .hero:not(.collectionHero) .actions > a:hover {
@@ -252,10 +251,6 @@
   }
   .backgroundVeil {
     background: rgba(241, 239, 234, 0.68);
-  }
-  /* on phones the copy covers most of the photo, so the shade reaches higher */
-  .hero:not(.collectionHero) .backgroundVeil {
-    background: linear-gradient(0deg, rgba(14, 14, 14, 0.84) 0%, rgba(14, 14, 14, 0.72) 55%, rgba(14, 14, 14, 0.44) 80%, rgba(14, 14, 14, 0.1) 100%);
   }
   /* The two-line Bowls & Jars title needs space below the concept badge
      on narrow phones; allow the hero to grow rather than overlap the eyebrow. */
