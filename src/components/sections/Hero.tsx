@@ -7,8 +7,8 @@ import { hero as homeHero } from "@/data/home";
 import { motion } from "framer-motion";
 import { enter } from "@/lib/motion";
 
-// The uploaded `Hero 02.webp` at the repo root — the homepage background.
-import heroBackground from "../../../Hero 02.webp";
+// The uploaded `Hero 02.webp` in source assets — the homepage background.
+import heroBackground from "../../assets/images/Hero 02.webp";
 
 type HeroCopy = {
   eyebrow: string;

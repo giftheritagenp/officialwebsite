@@ -66,8 +66,10 @@ export function NewArrivals({ products }: { products: Product[] }) {
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(set);
 
-    // Start mid-card so the very first frame already reads as an endless strip.
-    let target = -setWidth * 0.32;
+    // Start at the first card, aligned with the section heading. The stage's
+    // responsive inset supplies the shared wrap gutter without narrowing the
+    // full-width slider viewport or changing its right edge.
+    let target = 0;
     let current = target;
     let moving = 0;
     let lastScrollY = window.scrollY;
