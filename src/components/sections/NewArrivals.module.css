@@ -48,6 +48,12 @@
 .sliderStage {
   position: relative;
   width: 100%;
+  /* Match the heading's .wrap left edge, including the centred max-width
+     container on wide screens. The viewport stays full-bleed on the right. */
+  padding-left: max(
+    var(--pad-x),
+    calc((100% - var(--maxw)) / 2 + var(--pad-x))
+  );
 }
 
 .sliderTrack {
@@ -171,6 +177,11 @@
   overflow-x: auto;
   cursor: default;
   scroll-snap-type: x proximity;
+  /* Keep scroll-snap from consuming the stage inset on initial load. */
+  scroll-padding-left: max(
+    var(--pad-x),
+    calc((100% - var(--maxw)) / 2 + var(--pad-x))
+  );
 }
 
 .sliderRoot[data-reduced="true"] .set[aria-hidden="true"] {
