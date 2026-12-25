@@ -100,6 +100,9 @@ export default buildConfig({
     // OS/cookie preference flips data-theme to dark, which repaints the
     // dashboard background with Payload's dark elevation colours instead.
     theme: "light",
+    // Keep the account control local and visible on small headers. The default
+    // gravatar image can be blocked or fail to load, leaving an empty link.
+    avatar: "default",
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: "— Gift Heritage Nepal",
@@ -124,7 +127,7 @@ export default buildConfig({
       Nav: "/components/admin/AdminNav#AdminNav",
       graphics: {
         Logo: "/components/admin/Brand#BrandLogo",
-        Icon: "/components/admin/Brand#BrandIcon",
+        Icon: "/components/admin/Brand#BrandLogo",
       },
     },
   },
