@@ -1,11 +1,13 @@
 import config from "@payload-config";
 import "@payloadcms/next/css";
+import "@fontsource-variable/archivo/wght.css";
+import "@fontsource-variable/archivo/wght-italic.css";
 import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
-import { GeistMono } from "geist/font/mono";
 import type { ServerFunctionClient } from "payload";
 import React from "react";
 
 import { importMap } from "./admin/importMap.js";
+import "../admin-fonts.css";
 import "./custom.scss";
 
 type Args = { children: React.ReactNode };
@@ -16,7 +18,7 @@ const serverFunction: ServerFunctionClient = async function (args) {
 };
 
 const Layout = ({ children }: Args) => (
-  <RootLayout config={config} htmlProps={{ className: GeistMono.variable }} importMap={importMap} serverFunction={serverFunction}>
+  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
     {children}
   </RootLayout>
 );

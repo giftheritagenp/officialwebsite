@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { GeistMono } from "geist/font/mono";
 
 import { SITE_URL } from "@/lib/site-url";
 
 import "../globals.css";
+import "@fontsource-variable/archivo/wght.css";
+import "@fontsource-variable/archivo/wght-italic.css";
+import "../admin-fonts.css";
 
 export const metadata: Metadata = { metadataBase: new URL(SITE_URL) };
 
@@ -11,7 +13,7 @@ export const metadata: Metadata = { metadataBase: new URL(SITE_URL) };
  * navigation, CMS snippets, database reads and the authenticated admin. */
 export default function PreviewLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={GeistMono.variable}>
+    <html lang="en">
       <body><main style={{ paddingTop: 0 }}>{children}</main></body>
     </html>
   );

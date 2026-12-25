@@ -8,13 +8,6 @@
    @layer payload-default, so anything written here wins without !important.
    ============================================================ */
 
-@font-face {
-  font-family: "Mona Sans";
-  src: url("/fonts/MonaSans-wdth75.woff2") format("woff2");
-  font-weight: 200 900;
-  font-display: swap;
-}
-
 :root {
   /* palette — copied from src/app/globals.css, nothing invented */
   --ghn-bone: #f1efea;
@@ -39,14 +32,7 @@
   --ghn-success-wash: rgba(31, 107, 67, 0.12);
   --ghn-error-wash: rgba(163, 42, 23, 0.1);
 
-  /* Keep Geist Mono on admin body text, forms and controls; restore the
-     original Helvetica heading style without reverting body typography. */
-  --font-admin-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-archivo: var(--font-admin-mono);
-  --font-mona: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-helvetica: Helvetica, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
-  --font-sans: var(--font-admin-mono);
-  --font-body: var(--font-admin-mono);
+  /* Archivo and all Payload font aliases are defined in admin-fonts.css. */
 
   /* geometry */
   --style-radius-s: 6px;
@@ -134,7 +120,8 @@ label.field-label:not(.unstyled) {
 }
 
 /* ============================================================
-   Type — Geist Mono for body and controls; Helvetica for headings
+   Type — Archivo for body, controls and headings; real weights keep the
+   hierarchy consistent across Payload's native controls and custom panels.
    ============================================================ */
 
 body,
@@ -142,6 +129,10 @@ input,
 textarea,
 select,
 button,
+code,
+pre,
+kbd,
+samp,
 .table,
 .nav,
 .field-type,
@@ -152,6 +143,23 @@ button,
 body {
   font-family: var(--font-archivo);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Sonner renders toasts in a portal with its own system-font default. */
+.payload-toast-container,
+.payload-toast-container * {
+  font-family: var(--font-archivo);
+}
+
+/* A few Payload/Lexical rules use hard-coded families instead of tokens. */
+.react-datepicker,
+.react-datepicker *,
+.auth-session-debug,
+.auth-session-debug *,
+span.unknownConverted,
+.LexicalEditorTheme__textCode,
+.lexical-diff .lexical-unknown-diff__specifier {
+  font-family: var(--font-archivo);
 }
 
 h1,
@@ -168,7 +176,7 @@ h6,
 .collection-list__title,
 .panel__title,
 .nav-group__label {
-  font-family: var(--font-helvetica);
+  font-family: var(--font-archivo);
   letter-spacing: -0.02em;
 }
 
@@ -220,9 +228,9 @@ h1,
 }
 
 .ghn-brand__name {
-  font-family: var(--font-mona), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-archivo);
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
   text-transform: uppercase;
@@ -244,7 +252,7 @@ h1,
   padding: 12px 8px 14px;
   margin-bottom: 10px;
   border-bottom: 1px solid var(--ghn-ink-8);
-  font-family: var(--font-helvetica);
+  font-family: var(--font-archivo);
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -1683,7 +1691,7 @@ body {
 .ghn-login-welcome__eyebrow {
   margin: 0 0 14px;
   color: var(--ghn-rust);
-  font-family: var(--font-admin-mono), ui-monospace, monospace;
+  font-family: var(--font-archivo);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -1694,10 +1702,9 @@ body {
 .ghn-login-intro h1 {
   margin: 0;
   color: var(--ghn-ink);
-  font-family: var(--font-mona), "Mona Sans", sans-serif;
+  font-family: var(--font-archivo);
   font-size: clamp(36px, 4vw, 52px);
   font-weight: 700;
-  font-variation-settings: "wdth" 75, "wght" 700;
   letter-spacing: -0.055em;
   line-height: 1;
 }
@@ -1706,7 +1713,7 @@ body {
   max-width: 42ch;
   margin: 14px 0 0;
   color: var(--ghn-muted-on-surface);
-  font-family: var(--font-admin-mono), ui-monospace, monospace;
+  font-family: var(--font-archivo);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -1740,7 +1747,7 @@ body {
   border-radius: 999px;
   background: #fff;
   color: var(--ghn-ink);
-  font-family: var(--font-admin-mono), ui-monospace, monospace;
+  font-family: var(--font-archivo);
   font-size: 14px;
   box-shadow: none;
 }
@@ -1760,7 +1767,7 @@ body {
   justify-self: end;
   margin-top: -8px;
   color: var(--ghn-ink);
-  font-family: var(--font-admin-mono), ui-monospace, monospace;
+  font-family: var(--font-archivo);
   font-size: 12px;
   text-decoration: underline;
   text-decoration-color: var(--ghn-line-strong);
@@ -1785,7 +1792,7 @@ body {
   border-radius: 999px;
   background: var(--ghn-ink);
   color: #fff;
-  font-family: var(--font-admin-mono), ui-monospace, monospace;
+  font-family: var(--font-archivo);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1855,10 +1862,9 @@ body {
 .ghn-login-welcome__caption h2 {
   margin: 0;
   color: var(--ghn-ink);
-  font-family: var(--font-mona), "Mona Sans", sans-serif;
+  font-family: var(--font-archivo);
   font-size: clamp(24px, 2.35vw, 34px);
   font-weight: 600;
-  font-variation-settings: "wdth" 75, "wght" 600;
   letter-spacing: -0.035em;
   line-height: 1.12;
   text-wrap: balance;
@@ -1868,7 +1874,7 @@ body {
   max-width: 42ch;
   margin: 10px auto 0;
   color: #625f59;
-  font-family: var(--font-admin-mono), ui-monospace, monospace;
+  font-family: var(--font-archivo);
   font-size: 13px;
   line-height: 1.55;
 }

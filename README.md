@@ -70,6 +70,6 @@ iOS, the changes, the before/after numbers and the guardrails for new sections.
 ## Notes
 
 - **Contact delivery:** `/contact` sends via FormSubmit. The inbox owner must confirm FormSubmit's first-use activation email before messages will arrive; follow the launch checklist in [docs/contact-form.md](docs/contact-form.md).
-- **Fonts:** Body copy and interface text use self-hosted Geist Mono (`geist` package); headings use the original self-hosted Mona Sans on the storefront and Helvetica in the admin. No external font request is needed.
+- **Fonts:** Storefront body copy and interface text use self-hosted Geist Mono (`geist` package), with Mona Sans headings. The Payload admin and backend tour use the self-hosted Archivo Variable font (`@fontsource-variable/archivo`). No external font request is needed.
 - **MUI v9:** system props (`fontWeight`, `justifyContent`, …) must be passed via `sx`, not as direct props.
 - **Lenis + GSAP:** `SmoothScroll` is mounted in the root layout; register extra ScrollTrigger animations inside components with `gsap.registerPlugin(ScrollTrigger)`.
