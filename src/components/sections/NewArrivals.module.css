@@ -32,7 +32,15 @@
 }
 
 .sliderViewport {
+  /* Share the heading's responsive left gutter with the stage and clip frame.
+     The percentage is resolved against this full-width viewport. */
+  --slider-inset: max(
+    var(--pad-x),
+    calc((100% - var(--maxw)) / 2 + var(--pad-x))
+  );
   overflow: hidden;
+  /* Keep the track moving, but never reveal a card to the left of the heading. */
+  clip-path: inset(0 0 0 var(--slider-inset));
   /* Vertical breathing room so hover lift and shadows are never clipped;
      the negative margins keep the section's layout footprint unchanged. */
   padding-block: 12px 24px;
@@ -50,10 +58,7 @@
   width: 100%;
   /* Match the heading's .wrap left edge, including the centred max-width
      container on wide screens. The viewport stays full-bleed on the right. */
-  padding-left: max(
-    var(--pad-x),
-    calc((100% - var(--maxw)) / 2 + var(--pad-x))
-  );
+  padding-left: var(--slider-inset);
 }
 
 .sliderTrack {
@@ -178,10 +183,7 @@
   cursor: default;
   scroll-snap-type: x proximity;
   /* Keep scroll-snap from consuming the stage inset on initial load. */
-  scroll-padding-left: max(
-    var(--pad-x),
-    calc((100% - var(--maxw)) / 2 + var(--pad-x))
-  );
+  scroll-padding-left: var(--slider-inset);
 }
 
 .sliderRoot[data-reduced="true"] .set[aria-hidden="true"] {
