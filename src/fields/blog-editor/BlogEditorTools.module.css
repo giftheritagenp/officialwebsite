@@ -3,7 +3,7 @@
   z-index: 2;
   margin: 0 0 12px;
   color: var(--theme-text, #1a1917);
-  font-family: var(--font-body, inherit);
+  font-family: var(--font-archivo);
 }
 
 .toolbar {
@@ -122,14 +122,14 @@
   border: 1px solid var(--theme-elevation-100, #ebe9e5);
   background: #fff;
   color: #25231f;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-archivo);
   font-size: clamp(15px, 1.2vw, 18px);
   line-height: 1.75;
 }
 .previewLabel {
   margin-bottom: 18px;
   color: #a33819;
-  font-family: var(--font-body, sans-serif);
+  font-family: var(--font-archivo);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -139,7 +139,7 @@
 .previewArticle :global(h3),
 .previewArticle :global(h4),
 .previewArticle :global(h5),
-.previewArticle :global(h6) { margin: 1.4em 0 0.55em; font-family: var(--font-heading, Arial, sans-serif); line-height: 1.15; }
+.previewArticle :global(h6) { margin: 1.4em 0 0.55em; font-family: var(--font-archivo); line-height: 1.15; }
 .previewArticle :global(p) { margin: 0 0 1em; }
 .previewArticle :global(img) { max-width: 100%; height: auto; }
 

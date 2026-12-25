@@ -1,0 +1,25 @@
+/* Archivo is used only by the Payload admin and its backend tour.
+   The variable font is loaded from @fontsource-variable/archivo in the
+   respective root layouts, so the storefront keeps its existing typography. */
+:root {
+  --font-archivo: "Archivo Variable", sans-serif;
+
+  /* Payload, Lexical and the custom admin panels expose different font
+     tokens. Map all of them to Archivo instead of allowing a fallback family. */
+  --font-body: var(--font-archivo);
+  --font-sans: var(--font-archivo);
+  --font-serif: var(--font-archivo);
+  --font-mono: var(--font-archivo);
+  --font-heading: var(--font-archivo);
+  --font-helvetica: var(--font-archivo);
+  --font-mona: var(--font-archivo);
+  --font-admin-mono: var(--font-archivo);
+  --font-switzer: var(--font-archivo);
+  --font-instrument-serif: var(--font-archivo);
+  --listitem-marker-font-family: var(--font-archivo);
+}
+
+/* Use the variable font's real weights and italics, never synthesized faces. */
+html {
+  font-synthesis: none;
+}
