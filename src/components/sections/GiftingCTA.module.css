@@ -41,7 +41,9 @@
 
 .monogram {
   position: absolute;
-  right: -0.04em;
+  /* Keep the decorative brand fully visible instead of clipping its final
+     letter at the section edge on phones and wide monitors. */
+  right: 0.04em;
   top: 50%;
   translate: 0 -50%;
   font-size: clamp(160px, 26vw, 380px);

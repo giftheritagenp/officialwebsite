@@ -197,7 +197,44 @@ h1,
 }
 
 .nav__wrap {
+  align-items: stretch;
   padding: 0 14px;
+}
+
+/* One brand lockup for sign-in and the app header. Keeping the mark, name and
+   badge in separate elements lets the header collapse to a real, unclipped
+   mark on phones without losing the full identity on larger screens. */
+.ghn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--theme-text);
+}
+
+.ghn-brand__mark {
+  display: block;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+
+.ghn-brand__name {
+  font-family: var(--font-mona), "Helvetica Neue", Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ghn-brand__badge {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  opacity: 0.6;
+  white-space: nowrap;
 }
 
 /* a quiet wordmark where a Shopify-style admin puts its store name */
@@ -634,6 +671,41 @@ h1,
   background: var(--ghn-white);
 }
 
+/* Payload's StepNav gives its home slot a fixed 18px box and clips every
+   nested span. The custom header brand needs its own geometry instead. */
+.step-nav__home:has(.ghn-brand) {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 34px;
+  height: 40px;
+}
+
+.step-nav__home:has(.ghn-brand) > span,
+.step-nav__home:has(.ghn-brand) span {
+  max-width: none;
+  overflow: visible;
+  white-space: normal;
+}
+
+.step-nav__home:has(.ghn-brand) .ghn-brand {
+  display: inline-flex;
+  width: auto;
+  max-width: none;
+  overflow: visible;
+}
+
+.step-nav__home:has(.ghn-brand) .ghn-brand__name,
+.step-nav__home:has(.ghn-brand) .ghn-brand__badge {
+  display: inline;
+}
+
+.step-nav__home:has(.ghn-brand) .ghn-brand__mark {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  max-width: none;
+}
+
 .app-header::after {
   content: "";
   position: absolute;
@@ -675,8 +747,25 @@ h1,
   row-gap: 6px;
 }
 
+/* Payload's account-settings rules extend these dividers by five base units,
+   which can be wider than the page gutters (notably at 1024px). Make them
+   full-bleed to the actual template gutters so they cannot add scroll width. */
+.payload-settings::before,
+.payload-settings::after {
+  right: auto;
+  width: calc(100% + var(--gutter-h) * 2);
+}
+
+.doc-controls__wrapper,
+.doc-controls__content,
+.doc-controls__controls-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .doc-controls__list-item {
   min-width: 0;
+  max-width: 100%;
 }
 
 /* ============================================================
@@ -1193,7 +1282,7 @@ button:focus-visible,
 
 /* Payload shows a broken image when the account has no avatar; the name alone
    reads better than a browser placeholder icon. */
-.app-header img,
+.app-header__account img,
 .nav__user img {
   display: none;
 }
@@ -1211,6 +1300,16 @@ body {
 @media (max-width: 768px) {
   .template-default {
     overflow-x: clip;
+  }
+
+  /* Leave a real header row for the drawer's close button. Payload's default
+     top padding is replaced by the compact nav spacing above. */
+  .nav__scroll {
+    padding-top: calc(var(--app-header-height) + 10px);
+  }
+
+  .nav__header-content {
+    padding-inline: 16px;
   }
 
   /* The page header is offscreen while the nav drawer is open. Its zero-width
@@ -1306,6 +1405,25 @@ body {
   .template-default__wrap {
     --gutter-h: clamp(32px, 3vw, 56px);
   }
+
+  /* Use the extra monitor space for the identity, not a tiny breadcrumb icon. */
+  .step-nav__home:has(.ghn-brand) {
+    height: 44px;
+  }
+
+  .step-nav__home:has(.ghn-brand) .ghn-brand__mark {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .step-nav__home:has(.ghn-brand) .ghn-brand__name {
+    font-size: 30px;
+  }
+
+  .step-nav__home:has(.ghn-brand) .ghn-brand__badge {
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 1024px) {
@@ -1331,7 +1449,45 @@ body {
 }
 
 @media (max-width: 768px) {
-  .app-header__controls-wrapper,
+  /* A compact mark is intentional on phones; hiding the wordmark here keeps
+     the hamburger, breadcrumb and account control inside the viewport. */
+  .step-nav__home:has(.ghn-brand) {
+    min-width: 24px;
+    height: 28px;
+  }
+
+  .step-nav__home:has(.ghn-brand) .ghn-brand {
+    gap: 0;
+  }
+
+  .step-nav__home:has(.ghn-brand) .ghn-brand__name,
+  .step-nav__home:has(.ghn-brand) .ghn-brand__badge {
+    display: none;
+  }
+
+  .step-nav__home:has(.ghn-brand) .ghn-brand__mark {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-header__controls-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .app-header__step-nav-wrapper {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .app-header__step-nav-wrapper .step-nav {
+    width: 100%;
+    min-width: 0;
+  }
+
   .doc-header__controls,
   .doc-controls,
   .list-controls,
@@ -1357,7 +1513,51 @@ body {
 
   .doc-tabs__tabs > *,
   .step-nav > * {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .step-nav__home:has(.ghn-brand) {
     flex: 0 0 auto;
+  }
+
+  /* Payload gives the mobile document toolbar its own horizontal scroller.
+     The admin controls already wrap, so remove that nested scroller and let
+     timestamps and actions use the full available width instead. */
+  .doc-controls__content {
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .doc-controls__meta {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .doc-controls__meta::after,
+  .doc-controls__controls::after {
+    display: none;
+  }
+
+  .doc-controls__list-item {
+    flex-wrap: wrap;
+  }
+
+  .doc-controls__value-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .doc-controls__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-controls__controls-wrapper,
+  .doc-controls__controls {
+    padding-right: 0;
+    padding-left: 0;
+    overflow: visible;
   }
 
   .login .template-minimal__wrap {
