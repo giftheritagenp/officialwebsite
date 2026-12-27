@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/sections/Hero";
 import { NewArrivals } from "@/components/sections/NewArrivals";
 import { Categories, type CategoryCard } from "@/components/sections/Categories";
-import { StripMarquee } from "@/components/sections/StripMarquee";
 import { Bestsellers } from "@/components/sections/Bestsellers";
 import { Reviews } from "@/components/sections/Reviews";
 import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
 import { GiftingCTA } from "@/components/sections/GiftingCTA";
 import { getHomepageTestimonials } from "@/lib/cms";
-import { getHomepageSocialImages } from "@/lib/social-content";
+import { instagramTiles } from "@/data/home";
 import { getFeaturedProducts, getCmsProducts, getProductGroups } from "@/lib/grouped-catalogue";
 import { getJournalArticles } from "@/lib/seo-content";
 import { pageMetadata } from "@/lib/seo-metadata";
@@ -24,9 +23,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Home() {
-  const [products, featured, collectionGroups, journalArticles, testimonials, socialImages] = await Promise.all([
+  const [products, featured, collectionGroups, journalArticles, testimonials] = await Promise.all([
     getCmsProducts(), getFeaturedProducts(), getProductGroups("collection"),
-    getJournalArticles(), getHomepageTestimonials(), getHomepageSocialImages(),
+    getJournalArticles(), getHomepageTestimonials(),
   ]);
 
   const categoryCards: CategoryCard[] = collectionGroups.map((group) => ({
@@ -42,11 +41,10 @@ export default async function Home() {
       <Hero />
       <NewArrivals products={products.slice(0, 5)} />
       <Categories categories={categoryCards} />
-      <StripMarquee />
       <Bestsellers products={featured} />
       <Reviews reviews={testimonials} />
       <Journal articles={journalArticles} />
-      <Instagram tiles={socialImages} />
+      <Instagram tiles={instagramTiles} />
       <GiftingCTA />
     </>
   );

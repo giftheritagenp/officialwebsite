@@ -263,16 +263,17 @@
   .menuList {
     gap: clamp(12px, 2vh, 20px);
   }
-  /* Phone/tablet menu type: Instrument Serif, deliberately smaller than the
-     28px GHN wordmark above it. The two-class selector outranks the global
-     .mona preset so this breakpoint never affects desktop. */
+  /* Phone/tablet menu type: Mona Sans in normal case, deliberately smaller
+     than the 28px GHN wordmark above it. The two-class selector outranks the
+     global .mona preset (uppercase, 800 weight) so this breakpoint never
+     affects desktop. */
   .menu .menuLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-family: var(--font-instrument-serif);
-    font-variation-settings: normal;
-    font-weight: 400;
+    font-family: var(--font-mona);
+    font-variation-settings: "wght" 500;
+    font-weight: 500;
     font-size: 26px;
     line-height: 1.08;
     letter-spacing: -0.01em;

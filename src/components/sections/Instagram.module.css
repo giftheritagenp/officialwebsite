@@ -11,11 +11,12 @@
   margin-top: 14px;
 }
 
-/* Flatten the track into the original six-column grid on desktop. The
-   second, aria-hidden image set exists only to close the mobile animation. */
+/* Flatten the track into a single, evenly filled row on desktop — one column
+   per curated photo, so no empty cell is left at the end. The second,
+   aria-hidden image set exists only to close the mobile animation. */
 .viewport {
   display: grid;
-  grid-template-columns: repeat(6, minmax(50px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0;
   margin-top: 40px;
 }
@@ -80,11 +81,10 @@
     padding-block: 96px;
   }
   .viewport {
-    grid-template-columns: repeat(3, minmax(50px, 1fr));
     margin-top: 32px;
   }
   .tile {
-    height: 338px;
+    height: 270px;
   }
 }
 

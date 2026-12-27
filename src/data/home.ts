@@ -53,15 +53,6 @@ export type Product = {
   imagePending?: boolean;
 };
 
-export const stripMarquee = [
-  "Crafted for Giving",
-  "Customized Gift Packages",
-  "Candles & Soaps",
-  "Premium Bowls",
-  "High Quality Tees & Shorts",
-  "Lights",
-];
-
 /** Section chrome only — the quotes themselves are CMS testimonials. */
 export const reviews = {
   label: "( Reviews )",
@@ -77,13 +68,43 @@ export const journal = {
   cta: "All notes",
 };
 
-/** Social section chrome; photos are selected from uploaded CMS media. */
+/** Social section chrome; the photos are the curated product shots below. */
 export const instagram = {
   label: "( @giftheritagenepal )",
   title: "Crafted, Gifted, Cherished.",
   copy: "Tag #GiftHeritageNepal to be featured.",
   cta: "Follow on Instagram",
 };
+
+/**
+ * "Crafted, Gifted, Cherished." photo strip.
+ *
+ * Curated product photography from the shop — this exact set, in this order —
+ * rather than the latest Media library uploads. Each URL is the lead image of
+ * the live product page it is named after.
+ */
+export const instagramTiles = [
+  {
+    img: "https://abp9t0scgkh9s3gh.public.blob.vercel-storage.com/76467cb5-6dcd-4499-95e9-ffd2f91c473c/Fluted%20Stone%20Candle.webp",
+    alt: "Fluted Stone Candle in a marbled fluted stone vessel",
+  },
+  {
+    img: "https://abp9t0scgkh9s3gh.public.blob.vercel-storage.com/24f43567-7555-41e1-9553-062c1b097de6/Cute%20Bowl%20Candle.webp",
+    alt: "Cute Bowl Candle in a grey marbled lidded bowl",
+  },
+  {
+    img: "https://abp9t0scgkh9s3gh.public.blob.vercel-storage.com/6a7b2eca-0ab3-4516-9568-b6f1312fee0e/Concrete%20Gypsum%20Jar%20Candle.webp",
+    alt: "Concrete Gypsum Jar Candle in a fluted marble vessel",
+  },
+  {
+    img: "https://abp9t0scgkh9s3gh.public.blob.vercel-storage.com/3a4f1970-d77d-4646-8c12-7ac692fc755d/Concrete%20Rugged%20Jar%20Candle.jpg",
+    alt: "Concrete Rugged Jar Candle with a marbled textured lid",
+  },
+  {
+    img: "https://abp9t0scgkh9s3gh.public.blob.vercel-storage.com/24f29c37-9974-46a7-9102-67751c49b5ce/Clean%20Gypsum%20Jar%20Candle.webp",
+    alt: "Smooth Marbled Gypsum Jar Candle with creamy white wax",
+  },
+];
 
 export const giftingCTA = {
   eyebrow: "( Thoughtful gifting )",
