@@ -1,9 +1,12 @@
+/* --btn-* let a section scale the button down where a row of CTAs has to fit a
+   narrow viewport (the hero on phones, see Hero.module.css). Every fallback is
+   the reference desktop metric, so an unset button renders exactly as before. */
 .button {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 17px 26px;
+  padding: var(--btn-pad-y, 17px) var(--btn-pad-x, 26px);
   border-radius: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -37,16 +40,16 @@
   position: relative;
   display: block;
   overflow: hidden;
-  height: 12px; /* 12px label at line-height 1 */
+  height: var(--btn-font-size, 12px); /* label box, line-height 1 */
 }
 
 .label {
   display: block;
   font-family: var(--font-switzer);
   font-weight: 500;
-  font-size: 12px;
-  line-height: 12px;
-  letter-spacing: 0.08em;
+  font-size: var(--btn-font-size, 12px);
+  line-height: var(--btn-font-size, 12px);
+  letter-spacing: var(--btn-letter-spacing, 0.08em);
   text-transform: uppercase;
   transition: transform var(--dur-fast) var(--ease-out);
 }
