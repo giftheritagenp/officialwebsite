@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   z-index: 10;
-  background: var(--bone);
+  background: var(--white);
 }
 
 /* ---- announcement bar: 32px ---- */
@@ -193,7 +193,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--bone);
+  background: var(--white);
   /* reference .uod9f6 */
   padding: 8px 24px 28px;
   z-index: 9;
@@ -384,7 +384,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     height: calc(72px + env(safe-area-inset-bottom, 0px));
     padding: 0 var(--pad-x) env(safe-area-inset-bottom, 0px);
-    background: var(--bone);
+    background: var(--white);
     border-top: 1px solid var(--ink-16);
     box-shadow: 0 -5px 20px rgb(14 14 14 / 7%);
   }
