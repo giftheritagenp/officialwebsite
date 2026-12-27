@@ -58,6 +58,8 @@ h2.title {
   color: color-mix(in srgb, var(--ink) 13%, transparent);
   pointer-events: none;
   user-select: none;
+  /* keep the wordmark lowercase despite the global `.mona` uppercase */
+  text-transform: none;
 }
 
 @media (max-width: 1199.98px) {

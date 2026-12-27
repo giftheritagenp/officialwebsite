@@ -60,7 +60,7 @@ function SocialIcon({ name }: { name: MenuSocialName }) {
 
 /**
  * Fixed chrome: 32px announcement marquee + 56px nav (z-10, bone bg),
- * centered "GHN" wordmark with the primary links and bag close on either side.
+ * centered "ghn" wordmark with the primary links and bag close on either side.
  * Through 1024px (tablet landscape): hamburger opens a full-screen panel.
  */
 export type HeaderAnnouncement = { message: string; link?: string | null };
@@ -252,8 +252,8 @@ export function Header({
           ))}
         </ul>
 
-        <Link href="/" className={cn("mona", styles.logo)} aria-label={`GHN, ${brand.name} home`}>
-          GHN
+        <Link href="/" className={cn("mona", styles.logo)} aria-label={`ghn, ${brand.name} home`}>
+          ghn
         </Link>
 
         <ul className={styles.linksRight}>

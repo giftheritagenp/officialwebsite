@@ -114,6 +114,8 @@
   font-size: 32px;
   line-height: 1;
   color: var(--ink);
+  /* keep the wordmark lowercase despite the global `.mona` uppercase */
+  text-transform: none;
 }
 
 .navLink {

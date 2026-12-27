@@ -9,7 +9,7 @@
 export const brand = {
   name: "Gift Heritage Nepal",
   /** short form for the nav lockup */
-  wordmark: "GHN",
+  wordmark: "ghn",
   /** long form for the oversized footer wordmark */
   wordmarkLong: "GIFT HERITAGE",
   legal: "Gift Heritage Nepal Pvt. Ltd.",
