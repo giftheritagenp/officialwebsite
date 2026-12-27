@@ -161,20 +161,5 @@ if (burger) {
   console.log("=== mobile burger === NOT FOUND");
 }
 
-const reduced = await browser.newPage();
-await reduced.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-await reduced.setViewport({ width: 1440, height: 900 });
-await reduced.goto(BASE_URL, { waitUntil: "networkidle2" });
-const motion = await reduced.evaluate(() => {
-  const marquee = document.querySelector('section[aria-label="Brand statement"] [class*="track"]');
-  const s = marquee ? getComputedStyle(marquee) : null;
-  return {
-    marqueeAnimation: s?.animationName,
-    visiblePhrases: marquee?.firstElementChild?.children.length,
-    duplicateDisplay: marquee?.children[1] ? getComputedStyle(marquee.children[1]).display : null,
-  };
-});
-console.log("=== reduced motion: brand marquee ===", JSON.stringify(motion));
-
 await browser.close();
 console.log(`\nTotal violation nodes: ${totalViolations}`);

@@ -9,9 +9,11 @@
   font-display: swap;
 }
 
-/* Instrument Serif — used only by the phone/tablet menu links in Header.
-   Self-hosted like the other brand faces; the OFL text ships alongside it in
-   public/fonts/. It is not preloaded, so desktop never downloads it. */
+/* Instrument Serif — kept available for editorial accents, though no
+   storefront surface renders it today (the phone/tablet menu links moved to
+   Mona Sans). Self-hosted like the other brand faces; the OFL text ships
+   alongside it in public/fonts/. It is not preloaded, so nothing downloads it
+   unless a rule actually asks for it. */
 @font-face {
   font-family: "Instrument Serif";
   src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");

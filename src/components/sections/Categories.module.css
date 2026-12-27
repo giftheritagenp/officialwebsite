@@ -87,7 +87,9 @@
   font-variation-settings: "wdth" 75, "wght" 800;
   font-size: 36px;
   line-height: 1;
-  text-transform: uppercase;
+  /* Category names (Candles, Jars and Bowls, Soaps, Lights, Apparels) read in
+     their natural case, not all caps. */
+  text-transform: none;
 }
 
 .cardDesc {

@@ -15,7 +15,6 @@ const NAMES = [
   "hero",
   "new-arrivals",
   "categories",
-  "strip-marquee",
   "editorial",
   "bestsellers",
   "process",

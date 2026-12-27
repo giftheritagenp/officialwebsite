@@ -227,7 +227,8 @@
   font-family: var(--font-mona);
   font-weight: 400;
   font-variation-settings: "wdth" 75, "wght" 800;
-  text-transform: uppercase;
+  /* Product titles read in their natural case, not all caps. */
+  text-transform: none;
   letter-spacing: -0.01em;
   line-height: 0.98;
   font-size: clamp(20px, 1.85vw, 28px);
