@@ -223,12 +223,8 @@ a.logo {
   transform-origin: left center;
 }
 
-/* Editorial index numerals and the social row are phone/tablet-only; both
-   stay hidden in the base (desktop) styles. */
-.menuIndex {
-  display: none;
-}
-
+/* The social row is phone/tablet-only and stays hidden in the base
+   (desktop) styles. */
 .menuSocial {
   display: none;
 }
@@ -265,38 +261,26 @@ a.logo {
   .menuList {
     gap: clamp(12px, 2vh, 20px);
   }
-  /* Phone/tablet menu type: Mona Sans in normal case, deliberately smaller
-     than the 28px GHN wordmark above it. The two-class selector outranks the
-     global .mona preset (uppercase, 800 weight) so this breakpoint never
-     affects desktop. */
+  /* Phone/tablet menu type: lowercase Mona Sans with larger, bolder labels.
+     The two-class selector outranks the global .mona preset (uppercase, 800
+     weight) so this breakpoint never affects desktop. */
   .menu .menuLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     font-family: var(--font-mona);
-    font-variation-settings: "wght" 500;
-    font-weight: 500;
-    font-size: 26px;
+    font-variation-settings: "wght" 700;
+    font-weight: 700;
+    font-size: 32px;
     line-height: 1.08;
     letter-spacing: -0.01em;
-    text-transform: none;
+    text-transform: lowercase;
     color: var(--ink);
     transition: color var(--dur-fast) var(--ease-out);
     -webkit-tap-highlight-color: transparent;
   }
   .menu .menuLink:active {
     color: var(--rust);
-  }
-  .menuIndex {
-    display: inline-block;
-    margin-right: 14px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    color: var(--rust);
-    transform: translateY(-1px);
   }
   .menuFootWrap {
     display: flex;
@@ -305,7 +289,7 @@ a.logo {
   }
   .menuSocial {
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 10px;
     margin: 0;
     padding: 0;
@@ -358,7 +342,7 @@ a.logo {
   }
   .menu .menuLink {
     min-height: 38px;
-    font-size: 24px;
+    font-size: 28px;
   }
   .menuFootWrap {
     gap: 10px;

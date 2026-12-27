@@ -321,7 +321,7 @@ export function Header({
             exit="exit"
           >
             <motion.ul className={styles.menuList} variants={listVariants}>
-              {[...navLinks, { label: "Bag", href: "/bag" }].map((item, i) => (
+              {[...navLinks, { label: "Bag", href: "/bag" }].map((item) => (
                 <motion.li
                   key={item.label}
                   className={styles.menuItem}
@@ -334,9 +334,6 @@ export function Header({
                     className={`mona ${styles.menuLink}`}
                     onClick={closeMenu}
                   >
-                    <span className={styles.menuIndex} aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     <span>
                       {item.label}
                       {item.href === "/bag" && count > 0 ? ` (${count})` : ""}
