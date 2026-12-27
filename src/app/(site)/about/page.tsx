@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/layout/PageHead";
-import { brand, process } from "@/data/home";
+import { brand } from "@/data/home";
 import { pageMetadata } from "@/lib/seo-metadata";
 import { JsonLd, pageGraph } from "@/lib/structured-data";
 import styles from "../inner.module.css";
@@ -25,7 +25,13 @@ export default function AboutPage() {
 
       <div className={styles.articleBody}>
         <div className={styles.prose}>
-          <p>{process.statement}</p>
+          <p>
+            Everything starts in our local workshop. Handmade candles,
+            aesthetic bowls and premium candle jars are selected for gifting,
+            and apparel is cut from heavyweight cotton. Each order is
+            carefully packed before it leaves us — nothing arrives needing a
+            gift bag.
+          </p>
           <h2>Why small batches</h2>
           <p>
             We put together gift boxes in small batches so each one gets the

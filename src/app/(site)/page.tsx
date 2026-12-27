@@ -5,7 +5,6 @@ import { NewArrivals } from "@/components/sections/NewArrivals";
 import { Categories, type CategoryCard } from "@/components/sections/Categories";
 import { StripMarquee } from "@/components/sections/StripMarquee";
 import { Bestsellers } from "@/components/sections/Bestsellers";
-import { Process } from "@/components/sections/Process";
 import { Reviews } from "@/components/sections/Reviews";
 import { Journal } from "@/components/sections/Journal";
 import { Instagram } from "@/components/sections/Instagram";
@@ -47,7 +46,6 @@ export default async function Home() {
       <Categories categories={categoryCards} />
       <StripMarquee />
       <Bestsellers products={featured} />
-      <Process />
       <Reviews reviews={testimonials} />
       <Journal articles={journalArticles} />
       <Instagram tiles={socialImages} />

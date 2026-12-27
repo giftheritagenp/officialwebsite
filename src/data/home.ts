@@ -74,12 +74,6 @@ export const stripMarquee = [
   "Lights",
 ];
 
-export const process = {
-  label: "( Made by hand )",
-  statement:
-    "Everything starts in our local workshop. Handmade candles, aesthetic bowls and premium candle jars are selected for gifting, and apparel is cut from heavyweight cotton. Each order is carefully packed before it leaves us - nothing arrives needing a gift bag.",
-};
-
 /** Section chrome only — the quotes themselves are CMS testimonials. */
 export const reviews = {
   label: "( Reviews )",
