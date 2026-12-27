@@ -1,7 +1,9 @@
 .section {
   /* reference reviews block pads 96px on top, tighter than the other sections */
   padding-block: 96px calc(96px + var(--home-section-bottom-space));
-  background: var(--bone);
+  /* Pure white: the transparent, ink-bordered review cards read cleanest on
+     the base white rather than a warm band. */
+  background: var(--white);
 }
 
 .head {

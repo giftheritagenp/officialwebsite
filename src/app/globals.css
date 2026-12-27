@@ -160,7 +160,11 @@ figure {
 body {
   min-width: 320px;
   overflow-x: clip;
-  background: var(--bone);
+  /* Pure white sitewide base. Section-level backgrounds are chosen per
+     section (see src/components/sections/*.module.css) to create rhythm
+     against this white; --bone/--surface remain available for those bands
+     and as text/chip colors on dark surfaces. */
+  background: var(--white);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;

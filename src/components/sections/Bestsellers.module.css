@@ -36,7 +36,7 @@
 @media (max-width: 809.98px) {
   .section {
     padding-block: 72px;
-    background: var(--bone);
+    background: var(--surface);
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
