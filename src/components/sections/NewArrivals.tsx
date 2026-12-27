@@ -46,19 +46,19 @@ const RAIL_BREATHING_ROOM = 28;
 const MIN_TRAVEL = 40;
 
 /**
- * Free height under which the supporting description is dropped so the cards
- * keep their size, and the larger height it must clear before coming back.
- * The gap is wider than the description's own height, so the state cannot
- * flip-flop across measurements.
+ * How much shorter than the cards' natural height the free space may become
+ * before the supporting description is dropped to buy it back. Measured
+ * against the cards themselves, so a phone (where the cards are naturally
+ * short) keeps its copy while a short laptop panel gives it up.
  */
-const TIGHT_ENTER = 430;
-const TIGHT_EXIT = 530;
+const TIGHT_SLACK = 24;
 
 export function NewArrivals({ products }: { products: Product[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const sizerRef = useRef<HTMLSpanElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const setRef = useRef<HTMLUListElement>(null);
@@ -68,10 +68,11 @@ export function NewArrivals({ products }: { products: Product[] }) {
     const panel = panelRef.current;
     const slider = sliderRef.current;
     const rail = railRef.current;
+    const sizer = sizerRef.current;
     const viewport = viewportRef.current;
     const strip = trackRef.current;
     const set = setRef.current;
-    if (!section || !panel || !slider || !rail || !viewport || !strip || !set) return;
+    if (!section || !panel || !slider || !rail || !sizer || !viewport || !strip || !set) return;
 
     // Narrowed aliases: the animation callbacks below are declared separately
     // and cannot hold the guard's narrowing.
@@ -80,6 +81,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
     const setEl = set;
     const sliderEl = slider;
     const railEl = rail;
+    const sizerEl = sizer;
     const viewportEl = viewport;
     const stripEl = strip;
 
@@ -177,15 +179,15 @@ export function NewArrivals({ products }: { products: Product[] }) {
       sectionEl.dataset.mode = "pinned";
       stickyTop = parseFloat(getComputedStyle(panelEl).top) || 0;
 
-      // Cards need height; on shorter panels the supporting description is the
-      // cheapest thing to give up (the heading and strip always stay).
+      // Cards need height; when the panel cannot give them their natural size,
+      // the supporting description is the cheapest thing to give up (the
+      // heading and the strip always stay). Always measure from the "shown"
+      // state so the decision cannot depend on the previous one.
+      sectionEl.dataset.tight = "false";
       let room = railEl.clientHeight;
-      const tight = sectionEl.dataset.tight === "true";
-      if (!tight && room < TIGHT_ENTER) {
+      const natural = sizerEl.offsetHeight;
+      if (natural && room - RAIL_BREATHING_ROOM < natural - TIGHT_SLACK) {
         sectionEl.dataset.tight = "true";
-        room = railEl.clientHeight;
-      } else if (tight && room > TIGHT_EXIT) {
-        sectionEl.dataset.tight = "false";
         room = railEl.clientHeight;
       }
 
@@ -345,6 +347,8 @@ export function NewArrivals({ products }: { products: Product[] }) {
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
         >
+          {/* Reports the cards' natural height at the current breakpoint. */}
+          <span className={styles.sizer} ref={sizerRef} aria-hidden="true" />
           <div className={styles.rail} ref={railRef}>
             <motion.div variants={enterItem} className={styles.sliderViewport} ref={viewportRef}>
               <div className={styles.sliderStage}>

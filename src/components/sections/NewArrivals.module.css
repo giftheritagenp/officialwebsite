@@ -58,13 +58,16 @@
 }
 
 .sliderRoot {
+  position: relative;
   /* Base card geometry: height-led so the pin can shrink the cards to the
      height the panel leaves free while keeping their portrait ratio. */
   --slide-h-base: clamp(372px, 34.3vw, 600px);
   --slide-w-base: clamp(260px, 24vw, 420px);
-  /* Free height inside the pinned panel; JS lowers it to fit the viewport.
-     Kept absurdly large in the static fallback so the base sizes win. */
-  --slide-room: 9999px;
+  /* Free height available to the cards. JS replaces it with the measured
+     room inside the pinned panel; before that — and in the static fallback —
+     it tracks the viewport so a landscape phone never gets a card taller than
+     the screen. */
+  --slide-room: 84svh;
   --slide-h: min(var(--slide-h-base), var(--slide-room));
   --slide-w: min(
     var(--slide-w-base),
@@ -264,22 +267,69 @@
   scroll-snap-align: start;
 }
 
-/* On tablets and phones the fixed tab bar sits over the page; the pinned panel
-   stops above it so no card is ever hidden underneath. */
+/* The cards report their natural height at the current breakpoint through a
+   zero-size probe, so the component can tell when the panel is squeezing them
+   and drop the supporting copy (see measure()). */
+.sizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--slide-h-base);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   Breakpoints. Card width/height stay in a fixed portrait ratio at every
+   size; only the clamp changes, and the panel shrinks them further when it
+   has less room than they would like.
+
+   monitor  ≥ 1600px   shared maxw stretches to 1600, bigger cards
+   desktop  1025–1599  the reference sizes (24vw / 34.3vw)
+   tablet   ≤ 1024px   tab bar appears, wider cards (38vw), smaller panel
+   phone    ≤ 768px    nearly full-width cards (72vw)
+   small    ≤ 360px    tighter gutters, gaps and captions
+   ------------------------------------------------------------ */
+
+@media (min-width: 1600px) {
+  .sliderRoot {
+    --slide-w-base: clamp(300px, 24vw, 480px);
+    --slide-h-base: clamp(429px, 34.3vw, 686px);
+    --slide-gap: 20px;
+    --card-radius: 26px;
+    margin-top: 56px;
+  }
+
+  .description {
+    max-width: 680px;
+    font-size: 17px;
+  }
+
+  .section[data-mode="pinned"] .panel {
+    padding-block: 56px 32px;
+  }
+}
+
 @media (max-width: 1024px) {
+  /* The fixed tab bar sits over the page; the pinned panel stops above it so
+     no card is ever hidden underneath. */
   .section {
     --pin-panel-h: calc(100vh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px));
     --pin-panel-h: calc(100svh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px));
   }
-}
 
-@media (max-width: 1023.98px) {
   .sliderRoot {
-    --slide-w-base: clamp(220px, 38vw, 340px);
-    --slide-h-base: clamp(315px, 54.3vw, 486px);
+    --slide-w-base: clamp(220px, 38vw, 360px);
+    --slide-h-base: clamp(315px, 54.3vw, 515px);
     --slide-gap: 14px;
     --card-radius: 22px;
-    margin-top: 40px;
+    margin-top: 36px;
+  }
+
+  .description {
+    margin-top: 14px;
+    font-size: 15px;
   }
 
   .slideOverlay {
@@ -297,7 +347,7 @@
 
 @media (max-width: 767.98px) {
   .panel {
-    padding-block: 48px var(--home-section-bottom-space);
+    padding-block: 44px var(--home-section-bottom-space);
   }
 
   .sliderRoot {
@@ -305,12 +355,22 @@
     --slide-h-base: clamp(343px, 102.8vw, 486px);
     --slide-gap: 12px;
     --card-radius: 20px;
-    margin-top: 32px;
+    margin-top: 28px;
+  }
+
+  .description {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.55;
   }
 
   .slideOverlay {
-    padding: 20px;
+    padding: 18px;
     gap: 6px;
+  }
+
+  .slideName {
+    font-size: clamp(18px, 5vw, 24px);
   }
 
   .slideMeta {
@@ -318,13 +378,46 @@
   }
 
   .section[data-mode="pinned"] .panel {
+    padding-block: 28px 12px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .sliderRoot {
+    --slide-w-base: clamp(200px, 80vw, 268px);
+    --slide-h-base: clamp(286px, 114.3vw, 383px);
+    --slide-gap: 10px;
+    --card-radius: 18px;
+  }
+
+  .slideOverlay {
+    padding: 16px;
+  }
+
+  .section[data-mode="pinned"] .panel {
+    padding-block: 24px 10px;
+  }
+}
+
+/* Short panels (landscape phones, shallow laptop windows): tighten the panel
+   around the strip wherever the breakpoint left extra room. */
+@media (max-height: 760px) {
+  .section[data-mode="pinned"] .panel {
     padding-block: 32px 16px;
+  }
+
+  .sliderRoot {
+    margin-top: 24px;
+  }
+
+  .section[data-mode="pinned"] .description {
+    margin-top: 10px;
   }
 }
 
 /* Short panels: JS drops the supporting description (never the heading or the
    strip) once the cards would otherwise be squeezed, and restores it when the
-   panel grows again — see TIGHT_ENTER / TIGHT_EXIT in the component. */
+   panel grows again — see TIGHT_SLACK in the component. */
 .section[data-tight="true"] .description {
   display: none;
 }
