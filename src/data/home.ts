@@ -44,6 +44,7 @@ export const hero = {
  * reference composition sets its two clauses in different tones.
  */
 export const statement = {
+  eyebrow: "Beyond ordinary gift",
   titleLead: "Every bond.",
   titleAccent: "Every gift.",
   copy: "We believe every loved one deserves a gift that says, \"You matter to me.\"",

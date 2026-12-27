@@ -72,6 +72,16 @@
   gap: clamp(16px, 2.8vh, 34px);
 }
 
+/* Small uppercase label above the headline, as in the reference. Ink rather
+   than rust: at 12px the brand rust only reaches 4.28:1 on bone. */
+.eyebrow {
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: 0.18em;
+  /* Cancel the trailing tracking space so the label stays optically centred. */
+  text-indent: 0.18em;
+}
+
 .title {
   margin: 0;
   /* Break between the two halves rather than mid-phrase on narrow screens. */

@@ -23,6 +23,7 @@ export function Statement() {
       </div>
 
       <div className={`wrap ${styles.inner}`}>
+        <p className={`label-mono ${styles.eyebrow}`}>{statement.eyebrow}</p>
         <h2 className={`mona h1-alt ${styles.title}`}>
           <span className={styles.lead}>{statement.titleLead}</span>{" "}
           <span className={styles.accent}>{statement.titleAccent}</span>
