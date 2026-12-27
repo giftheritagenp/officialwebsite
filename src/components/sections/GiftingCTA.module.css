@@ -45,7 +45,7 @@ h2.title {
   max-width: 44ch;
 }
 
-.monogram {
+span.monogram {
   position: absolute;
   /* Keep the decorative brand fully visible instead of clipping its final
      letter at the section edge on phones and wide monitors. */
@@ -58,8 +58,8 @@ h2.title {
   color: color-mix(in srgb, var(--ink) 13%, transparent);
   pointer-events: none;
   user-select: none;
-  /* keep the wordmark lowercase despite the global `.mona` uppercase */
-  text-transform: none;
+  /* Outrank the global `.mona` uppercase rule regardless of CSS load order. */
+  text-transform: lowercase;
 }
 
 @media (max-width: 1199.98px) {
@@ -78,7 +78,7 @@ h2.title {
   .lede {
     font-size: 13px;
   }
-  .monogram {
+  span.monogram {
     font-size: 160px;
   }
 }

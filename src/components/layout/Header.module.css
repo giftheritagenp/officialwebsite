@@ -110,12 +110,12 @@
   justify-self: end;
 }
 
-.logo {
+a.logo {
   font-size: 32px;
   line-height: 1;
   color: var(--ink);
-  /* keep the wordmark lowercase despite the global `.mona` uppercase */
-  text-transform: none;
+  /* Outrank the global `.mona` uppercase rule regardless of CSS load order. */
+  text-transform: lowercase;
 }
 
 .navLink {
@@ -256,7 +256,7 @@
     display: flex;
     margin-left: auto;
   }
-  .logo {
+  a.logo {
     font-size: 28px;
   }
   .menu {
