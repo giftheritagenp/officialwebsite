@@ -13,7 +13,6 @@ const OUT = path.join(process.cwd(), "audit", "screens", String(width));
 
 const NAMES = [
   "hero",
-  "statement",
   "new-arrivals",
   "categories",
   "strip-marquee",
