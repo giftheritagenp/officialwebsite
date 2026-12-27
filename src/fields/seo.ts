@@ -23,7 +23,7 @@ export function seoFields(excerptDescription: string): Field[] {
     },
     {
       name: "canonicalUrl", type: "text", label: "Canonical URL",
-      admin: { description: "Optional absolute http(s) URL. Leave blank to use this page's own public URL (without filters)." },
+      admin: { description: "Optional absolute http(s) URL. Leave blank to use this page's own public URL (without filters). This site's own URLs are always canonicalized to https://giftheritagenepal.com, without `www.`." },
       validate: (value: unknown) => {
         if (value == null || value === "") return true;
         if (typeof value !== "string") return "Enter an absolute http(s) URL.";

@@ -51,6 +51,27 @@ function text(value: string | null | undefined): string | null {
   return value?.trim() || null;
 }
 
+const siteUrl = new URL(SITE_URL);
+const siteHost = siteUrl.hostname.toLowerCase();
+/** The `www.` alias of the canonical host; CMS data may still name it. */
+const aliasHost = siteHost.startsWith("www.") ? null : `www.${siteHost}`;
+
+/** An editor's saved canonical may still name the `www.` alias (or `http://`)
+ * from before the canonical origin was fixed. URLs on this site are rewritten
+ * to the canonical origin, so existing CMS entries and any future one behave
+ * the same as the generated canonicals. */
+function normalizeCanonicalUrl(url: URL): string {
+  const host = url.hostname.toLowerCase();
+  if (host === siteHost || host === aliasHost) {
+    url.protocol = "https:";
+    url.host = siteUrl.host;
+    url.search = "";
+    url.hash = "";
+    url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+  }
+  return url.href;
+}
+
 /** Invalid legacy data never produces a broken canonical, even if it bypassed
  * Payload's form validation. The canonical is always present for these pages. */
 export function canonicalUrl(value: string | null | undefined, path: string): string {
@@ -59,7 +80,7 @@ export function canonicalUrl(value: string | null | undefined, path: string): st
     try {
       const url = new URL(candidate);
       if (["http:", "https:"].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash) {
-        return url.href;
+        return normalizeCanonicalUrl(url);
       }
     } catch { /* use the public path */ }
   }

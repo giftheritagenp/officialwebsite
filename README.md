@@ -51,6 +51,8 @@ The storefront exposes three root-level discovery files:
 
 Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin when deploying to a different domain. It is used to generate absolute metadata and discovery-file URLs; the default is `https://giftheritagenepal.com`.
 
+The canonical origin is always the `www`-free domain: a leading `www.` is dropped from the configured value, and `www.giftheritagenepal.com` permanently redirects to `https://giftheritagenepal.com`. Every page therefore emits the same canonical link, Open Graph URL and schema URL — including pages that editors add later, and CMS canonical URLs saved while the alias domain was still in use.
+
 ## Performance
 
 The storefront is measured on an iPhone-class profile (390 × 844 @3×, CPU ÷4,

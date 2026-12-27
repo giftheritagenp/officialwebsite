@@ -25,7 +25,7 @@ npm run dev                   # http://localhost:3000
 |---|---|
 | `PAYLOAD_SECRET` | Signs admin sessions. Use a long random string in production. |
 | `DATABASE_URI` | Defaults to SQLite at `file:./payload.db`. A `postgres://` or `postgresql://` URL selects Payload's PostgreSQL adapter (for example, a Neon connection string). |
-| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical links and absolute Open Graph/Twitter image URLs. Default `https://giftheritagenepal.com`. |
+| `NEXT_PUBLIC_SITE_URL` | Public canonical origin for canonical links and absolute Open Graph/Twitter/schema URLs. Any `www.` prefix is dropped, so canonical URLs always use the `www`-free domain; `www.giftheritagenepal.com` redirects to it. Default `https://giftheritagenepal.com`. |
 | `PAYLOAD_SERVER_URL` | Optional absolute Payload origin for emails; uploads are relative by default. |
 | `SEED_TOKEN` | Unique random secret of 32+ characters for one-time seeding and local snippets QA. Unset after onboarding. No default token is accepted. |
 | `SEED_ADMIN_PASSWORD` | Unique 20+ character admin password required when seeding a new database. Set `SEED_ADMIN_EMAIL` if the default shop contact address should not be used as the admin login. |
