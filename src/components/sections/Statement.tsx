@@ -2,9 +2,10 @@ import styles from "./Statement.module.css";
 import { statement } from "@/data/home";
 
 /**
- * Brand statement between the hero and the new arrivals rail: a centred,
+ * Brand statement between the hero and the new arrivals rail: a left-aligned,
  * two-tone display headline over a faint ring graphic, filling the viewport
- * below the fixed header exactly the way the hero does.
+ * below the fixed header to the same height the hero does. The eyebrow, the
+ * headline and the supporting copy all share one left edge.
  *
  * Deliberately static — it is the first thing under the fold, so there is
  * nothing to wait for, and keeping it server-rendered means the page does not
