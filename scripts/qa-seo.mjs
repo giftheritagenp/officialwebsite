@@ -11,7 +11,9 @@ import { pbkdf2Sync, randomBytes } from "node:crypto";
 import puppeteer from "puppeteer-core";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.com").replace(/\/+$/, "");
+// Mirrors src/lib/site-url.ts: the canonical origin never carries `www.`.
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.com")
+  .trim().replace(/\/+$/, "").replace(/^(https?:\/\/)www\./i, "$1");
 if (!["localhost", "127.0.0.1"].includes(new URL(BASE).hostname)) {
   throw new Error("SEO mutation QA must run against a localhost server, not production or a shared preview.");
 }

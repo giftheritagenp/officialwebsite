@@ -6,7 +6,9 @@
 import { strict as assert } from "node:assert";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.com").replace(/\/$/, "");
+// Mirrors src/lib/site-url.ts: the canonical origin never carries `www.`.
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://giftheritagenepal.com")
+  .trim().replace(/\/+$/, "").replace(/^(https?:\/\/)www\./i, "$1");
 let checks = 0;
 const check = (condition, message) => { assert.ok(condition, message); checks += 1; };
 

@@ -9,7 +9,7 @@
  * reload instead of a client-side transition.
  *
  * Usage:
- *   BASE_URL=https://www.giftheritagenepal.com node scripts/perf-navigation.mjs
+ *   BASE_URL=https://giftheritagenepal.com node scripts/perf-navigation.mjs
  *   BASE_URL=http://localhost:3000 node scripts/perf-navigation.mjs --latency 100
  *
  * `--latency` adds that many ms to every request (useful against localhost).

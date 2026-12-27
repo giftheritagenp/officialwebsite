@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site-url";
+import { SITE_HOST, SITE_URL } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     // images live under /api/media/file/; allow them while blocking other APIs.
     rules: [{ userAgent: "*", allow: ["/", "/api/media/file/"], disallow: ["/api/", "/bag"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    // Yandex `Host:` takes a bare hostname (no scheme, no `www.`).
+    host: SITE_HOST,
   };
 }
