@@ -38,6 +38,17 @@ export const hero = {
   // at the bottom of the section. Collection landings still pass their own.
 };
 
+/**
+ * Brand statement between the hero and the new arrivals rail. The headline is
+ * split in two so the second half can take the brand rust, the way the
+ * reference composition sets its two clauses in different tones.
+ */
+export const statement = {
+  titleLead: "Every bond.",
+  titleAccent: "Every gift.",
+  copy: "We believe every loved one deserves a gift that says, \"You matter to me.\"",
+};
+
 /** A catalogue card. Every instance comes from the CMS at request time. */
 export type Product = {
   slug: string;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/sections/Hero";
+import { Statement } from "@/components/sections/Statement";
 import { NewArrivals } from "@/components/sections/NewArrivals";
 import { Categories, type CategoryCard } from "@/components/sections/Categories";
 import { StripMarquee } from "@/components/sections/StripMarquee";
@@ -41,6 +42,7 @@ export default async function Home() {
     <>
       <JsonLd graph={homeGraph()} />
       <Hero />
+      <Statement />
       <NewArrivals products={products.slice(0, 5)} />
       <Categories categories={categoryCards} />
       <StripMarquee />
