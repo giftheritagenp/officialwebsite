@@ -15,7 +15,7 @@
 .card {
   display: flex;
   flex-direction: column;
-  background: var(--bone);
+  background: #ffffff;
   color: var(--ink);
   /* reference .rpl13d */
   border: 1px solid var(--ink);
