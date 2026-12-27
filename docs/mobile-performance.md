@@ -67,9 +67,14 @@ a 16 Mbps / 100 ms 4G profile and reports:
   `src/collections/Media.ts`); only the rendition served to the browser changes.
   `sharp` moved to `dependencies` because the optimizer needs it at runtime.
 - `NewArrivals.tsx`: the animation loop stops as soon as the strip settles,
-  pauses with the tab, and resumes from scroll/drag/wheel/visibility events. It
-  only writes the DOM when a value actually changed. The track holds two sets
-  instead of four.
+  pauses with the tab, and resumes from scroll/visibility events. It only
+  writes the DOM when a value actually changed. The track holds two sets
+  instead of four. The section is now *pinned*: it sticks under the header for
+  a measured length of scroll while the cards slide sideways, so scroll drives
+  the strip directly rather than through a free-running loop. The pin is
+  measured, not hard-coded, and is dropped (plain swipeable strip, no JS
+  animation) on reduced-motion devices and when the panel is too short for the
+  cards to fit.
 - `Process.tsx`: word colours are written directly to the nodes, only while the
   section is in view and only when the active word changes. No React state per
   frame.

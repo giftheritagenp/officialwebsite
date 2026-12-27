@@ -1,15 +1,52 @@
 /* ============================================================
-   New arrivals — scroll-triggered sliding cards (infinite slider).
-   Geometry follows the reference: portrait 5:7-ish rounded cards that
-   clamp between sensible min/max sizes (24vw desktop, 38vw tablet, 72vw
-   phone), on an edge-to-edge strip with a bottom-left caption over a
-   soft scrim driven by --slider-moving (0 = settled, 1 = sliding).
+   New arrivals — a pinned, scroll-driven card strip.
+
+   The section sticks under the fixed header inside a tall spacer and
+   vertical scroll is spent sliding the cards sideways: the panel holds
+   still until the last card has arrived, and the page only continues into
+   the next section once the strip is complete. Geometry follows the
+   reference: portrait 5:7-ish rounded cards that clamp between sensible
+   min/max sizes (24vw desktop, 38vw tablet, 72vw phone), on an
+   edge-to-edge strip with a bottom-left caption over a soft scrim driven
+   by --slider-moving (0 = settled, 1 = sliding).
+
+   Short panels (landscape phones) and reduced-motion visitors drop the pin
+   for `data-mode="static"`: normal flow, one set of cards, and a plain
+   horizontally swipeable strip.
    ============================================================ */
 
 .section {
-  /* first block under the hero: no bottom padding of its own, just the shared
-     homepage space before the category cards */
+  /* Pinned geometry. JS writes --pin-run (how much scroll the slide is worth)
+     once it has measured the strip; --pin-panel-h is the stuck panel height. */
+  --pin-run: 0px;
+  --pin-panel-h: calc(100vh - var(--header-h));
+  --pin-panel-h: calc(100svh - var(--header-h));
+  position: relative;
+}
+
+.section[data-mode="pinned"] {
+  /* A tall spacer: the sticky panel plus the scroll the slide consumes. */
+  height: calc(var(--pin-panel-h) + var(--pin-run));
+}
+
+.panel {
+  /* Static fallback: the section is an ordinary block again. */
   padding-block: 64px var(--home-section-bottom-space);
+}
+
+.section[data-mode="pinned"] .panel {
+  position: sticky;
+  top: var(--header-h);
+  display: flex;
+  flex-direction: column;
+  height: var(--pin-panel-h);
+  padding-block: 48px 24px;
+  /* Nothing may spill from the stuck panel into the next section. */
+  overflow: hidden;
+}
+
+.head {
+  flex: 0 0 auto;
 }
 
 .description {
@@ -21,14 +58,48 @@
 }
 
 .sliderRoot {
-  --slide-w: clamp(260px, 24vw, 420px);
-  --slide-h: clamp(372px, 34.3vw, 600px);
+  position: relative;
+  /* Base card geometry: height-led so the pin can shrink the cards to the
+     height the panel leaves free while keeping their portrait ratio. */
+  --slide-h-base: clamp(372px, 34.3vw, 600px);
+  --slide-w-base: clamp(260px, 24vw, 420px);
+  /* Free height available to the cards. JS replaces it with the measured
+     room inside the pinned panel; before that — and in the static fallback —
+     it tracks the viewport so a landscape phone never gets a card taller than
+     the screen. */
+  --slide-room: 84svh;
+  --slide-h: min(var(--slide-h-base), var(--slide-room));
+  --slide-w: min(
+    var(--slide-w-base),
+    calc(var(--slide-h-base) / 1.43),
+    calc(var(--slide-room) / 1.43)
+  );
   --slide-gap: 18px;
   --card-radius: 24px;
   --slider-moving: 0;
   margin-top: 48px;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.section[data-mode="pinned"] .sliderRoot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The free space the panel leaves under the heading: the strip is centred in
+   it, and its measured height caps the card size (see --slide-room). */
+.rail {
+  min-height: 0;
+}
+
+.section[data-mode="pinned"] .rail {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-height: 0;
 }
 
 .sliderViewport {
@@ -38,6 +109,7 @@
     var(--pad-x),
     calc((100% - var(--maxw)) / 2 + var(--pad-x))
   );
+  width: 100%;
   overflow: hidden;
   /* Keep the track moving, but never reveal a card to the left of the heading. */
   clip-path: inset(0 0 0 var(--slider-inset));
@@ -45,12 +117,7 @@
      the negative margins keep the section's layout footprint unchanged. */
   padding-block: 12px 24px;
   margin-block: -12px -24px;
-  cursor: grab;
   touch-action: pan-y;
-}
-
-.sliderRoot[data-dragging="true"] .sliderViewport {
-  cursor: grabbing;
 }
 
 .sliderStage {
@@ -64,7 +131,7 @@
 .sliderTrack {
   display: flex;
   width: max-content;
-  /* No permanent will-change: the strip is six thousand CSS pixels wide, and
+  /* No permanent will-change: the strip is thousands of CSS pixels wide, and
      asking iOS to keep it promoted (and rastered at 3×) for the whole visit
      wastes tens of megabytes of GPU memory. The transform below is already a
      compositing hint while the strip is moving. */
@@ -176,31 +243,93 @@
   color: rgb(241 239 234 / 0.85);
 }
 
-/* Reduced motion: no scroll-driven slide — expose the single set as a
-   plain horizontally scrollable strip with captions always visible. */
-.sliderRoot[data-reduced="true"] .sliderViewport {
+/* Static fallback (reduced motion / no room to pin): expose the single set as
+   a plain horizontally scrollable strip with captions always visible. */
+.section[data-mode="static"] .sliderViewport {
   overflow-x: auto;
-  cursor: default;
+  /* The pinned strip owns vertical gestures only; in the fallback the cards
+     must be swipeable sideways, so hand the browser both axes back. */
+  touch-action: auto;
   scroll-snap-type: x proximity;
   /* Keep scroll-snap from consuming the stage inset on initial load. */
   scroll-padding-left: var(--slider-inset);
 }
 
-.sliderRoot[data-reduced="true"] .set[aria-hidden="true"] {
+.section[data-mode="static"] .sliderTrack {
+  transform: none;
+}
+
+.section[data-mode="static"] .set[aria-hidden="true"] {
   display: none;
 }
 
-.sliderRoot[data-reduced="true"] .slide {
+.section[data-mode="static"] .slide {
   scroll-snap-align: start;
 }
 
-@media (max-width: 1023.98px) {
+/* The cards report their natural height at the current breakpoint through a
+   zero-size probe, so the component can tell when the panel is squeezing them
+   and drop the supporting copy (see measure()). */
+.sizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--slide-h-base);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   Breakpoints. Card width/height stay in a fixed portrait ratio at every
+   size; only the clamp changes, and the panel shrinks them further when it
+   has less room than they would like.
+
+   monitor  ≥ 1600px   shared maxw stretches to 1600, bigger cards
+   desktop  1025–1599  the reference sizes (24vw / 34.3vw)
+   tablet   ≤ 1024px   tab bar appears, wider cards (38vw), smaller panel
+   phone    ≤ 768px    nearly full-width cards (72vw)
+   small    ≤ 360px    tighter gutters, gaps and captions
+   ------------------------------------------------------------ */
+
+@media (min-width: 1600px) {
   .sliderRoot {
-    --slide-w: clamp(220px, 38vw, 340px);
-    --slide-h: clamp(315px, 54.3vw, 486px);
+    --slide-w-base: clamp(300px, 24vw, 480px);
+    --slide-h-base: clamp(429px, 34.3vw, 686px);
+    --slide-gap: 20px;
+    --card-radius: 26px;
+    margin-top: 56px;
+  }
+
+  .description {
+    max-width: 680px;
+    font-size: 17px;
+  }
+
+  .section[data-mode="pinned"] .panel {
+    padding-block: 56px 32px;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* The fixed tab bar sits over the page; the pinned panel stops above it so
+     no card is ever hidden underneath. */
+  .section {
+    --pin-panel-h: calc(100vh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px));
+    --pin-panel-h: calc(100svh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .sliderRoot {
+    --slide-w-base: clamp(220px, 38vw, 360px);
+    --slide-h-base: clamp(315px, 54.3vw, 515px);
     --slide-gap: 14px;
     --card-radius: 22px;
-    margin-top: 40px;
+    margin-top: 36px;
+  }
+
+  .description {
+    margin-top: 14px;
+    font-size: 15px;
   }
 
   .slideOverlay {
@@ -210,27 +339,85 @@
   .slideName {
     font-size: clamp(18px, 2.6vw, 26px);
   }
+
+  .section[data-mode="pinned"] .panel {
+    padding-block: 40px 20px;
+  }
 }
 
 @media (max-width: 767.98px) {
-  .section {
-    padding-block: 48px var(--home-section-bottom-space);
+  .panel {
+    padding-block: 44px var(--home-section-bottom-space);
   }
 
   .sliderRoot {
-    --slide-w: clamp(240px, 72vw, 340px);
-    --slide-h: clamp(343px, 102.8vw, 486px);
+    --slide-w-base: clamp(240px, 72vw, 340px);
+    --slide-h-base: clamp(343px, 102.8vw, 486px);
     --slide-gap: 12px;
     --card-radius: 20px;
-    margin-top: 32px;
+    margin-top: 28px;
+  }
+
+  .description {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.55;
   }
 
   .slideOverlay {
-    padding: 20px;
+    padding: 18px;
     gap: 6px;
+  }
+
+  .slideName {
+    font-size: clamp(18px, 5vw, 24px);
   }
 
   .slideMeta {
     font-size: 10px;
   }
+
+  .section[data-mode="pinned"] .panel {
+    padding-block: 28px 12px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .sliderRoot {
+    --slide-w-base: clamp(200px, 80vw, 268px);
+    --slide-h-base: clamp(286px, 114.3vw, 383px);
+    --slide-gap: 10px;
+    --card-radius: 18px;
+  }
+
+  .slideOverlay {
+    padding: 16px;
+  }
+
+  .section[data-mode="pinned"] .panel {
+    padding-block: 24px 10px;
+  }
+}
+
+/* Short panels (landscape phones, shallow laptop windows): tighten the panel
+   around the strip wherever the breakpoint left extra room. */
+@media (max-height: 760px) {
+  .section[data-mode="pinned"] .panel {
+    padding-block: 32px 16px;
+  }
+
+  .sliderRoot {
+    margin-top: 24px;
+  }
+
+  .section[data-mode="pinned"] .description {
+    margin-top: 10px;
+  }
+}
+
+/* Short panels: JS drops the supporting description (never the heading or the
+   strip) once the cards would otherwise be squeezed, and restores it when the
+   panel grows again — see TIGHT_SLACK in the component. */
+.section[data-tight="true"] .description {
+  display: none;
 }
