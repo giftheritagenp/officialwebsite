@@ -255,12 +255,25 @@ h2.title {
   }
   .actions {
     margin-top: 28px;
-    flex-wrap: wrap;
+    /* Both CTAs stay on one horizontal line: no wrapping to a second row. */
+    flex-wrap: nowrap;
+    gap: clamp(8px, 2.2vw, 12px);
   }
   /* Keep each CTA at its content width so the buttons don't stretch edge to
-     edge on phones; they stack left-aligned with the rest of the copy. */
+     edge on phones; they stay left-aligned with the rest of the copy and share
+     one row. `Button` reads its metrics from --btn-*, so the labels scale down
+     with the viewport instead of overflowing: at 320px the pair measures
+     ~250px against 296px of available width (19 + 13 characters of Geist Mono,
+     a 0.6em advance, plus padding and the gap), and it returns to the
+     reference 12px / 26px sizing above ~430px. */
   .actions > * {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    --btn-font-size: clamp(9px, 2.2vw + 2.6px, 12px);
+    --btn-letter-spacing: 0.07em;
+    --btn-pad-x: clamp(9px, 5.4vw - 8.5px, 26px);
+    /* 18px keeps the tap target ~45px tall even when the label shrinks. */
+    --btn-pad-y: 18px;
   }
   .meta {
     grid-template-columns: repeat(2, minmax(50px, 1fr));
