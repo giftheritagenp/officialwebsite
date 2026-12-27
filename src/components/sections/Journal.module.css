@@ -1,6 +1,6 @@
 .section {
   padding-block: 120px;
-  background: var(--surface);
+  background: #f8f9fa;
   /* small muted text needs the darker pairing on this tone */
   --muted: var(--muted-on-surface);
 }
