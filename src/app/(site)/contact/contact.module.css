@@ -23,7 +23,7 @@
 }
 
 .aside::after {
-  content: "GHN";
+  content: "ghn";
   position: absolute;
   z-index: -1;
   right: -0.06em;

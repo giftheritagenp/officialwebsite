@@ -43,7 +43,7 @@ export function GiftingCTA() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7, ease: [0, 0, 0.58, 1] }}
         >
-          GHN
+          ghn
         </motion.span>
       </div>
     </section>
