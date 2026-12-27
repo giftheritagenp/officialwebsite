@@ -1,11 +1,12 @@
 /* ============================================================
-   Brand statement — the centred "Every bond. Every gift." panel between the
-   hero and the new arrivals rail.
+   Brand statement — the left-aligned "Every bond. Every gift." panel between
+   the hero and the new arrivals rail.
 
-   Composition follows the reference: cream field, faint concentric rings,
-   a two-tone display headline and a centred supporting sentence. Type and
-   colour are the brand's own — Mona Sans (wdth 75) in ink with the second
-   half in rust, Geist Mono for the copy.
+   Composition: cream field, faint concentric rings, a two-tone display
+   headline and a supporting sentence, all anchored to the container's left
+   edge (eyebrow, headline and copy share the same left rule). Type and colour
+   are the brand's own — Mona Sans (wdth 75) in ink with the second half in
+   rust, Geist Mono for the copy.
 
    Height is deliberately short: the panel is a compact brand statement, so it
    sits at 50vh rather than filling the viewport like the hero does. 50svh
@@ -15,10 +16,12 @@
 .section {
   position: relative;
   display: grid;
-  place-items: center;
+  /* Vertical centring only: horizontally the copy starts at the wrap's left
+     padding edge instead of being centred in the field. */
+  align-items: center;
   overflow: hidden;
   background: var(--bone);
-  text-align: center;
+  text-align: left;
   height: 50vh;
   height: 50svh;
   padding-block: clamp(40px, 7vh, 96px);
@@ -68,7 +71,9 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  /* Left rule for every line of the statement: eyebrow, headline and copy all
+     start on the same vertical edge. */
+  align-items: flex-start;
   gap: clamp(16px, 2.8vh, 34px);
 }
 
@@ -78,8 +83,6 @@
   margin: 0;
   color: var(--ink);
   letter-spacing: 0.18em;
-  /* Cancel the trailing tracking space so the label stays optically centred. */
-  text-indent: 0.18em;
 }
 
 .title {
