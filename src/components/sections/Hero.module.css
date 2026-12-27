@@ -92,6 +92,12 @@
   width: 100%;
 }
 
+/* Section headings are set in normal case, not the uppercase inherited from .mona. */
+h1.title,
+h2.title {
+  text-transform: none;
+}
+
 .description {
   max-width: 620px;
   margin-top: 28px;
@@ -244,10 +250,10 @@
     margin-top: 28px;
     flex-wrap: wrap;
   }
-  /* stacked CTAs read as a ragged pair when widths are content-sized;
-     make both full-width rows so the block stays squared off. */
+  /* Keep each CTA at its content width so the buttons don't stretch edge to
+     edge on phones; they stack left-aligned with the rest of the copy. */
   .actions > * {
-    flex: 1 0 100%;
+    flex: 0 0 auto;
   }
   .meta {
     grid-template-columns: repeat(2, minmax(50px, 1fr));

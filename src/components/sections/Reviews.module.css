@@ -21,6 +21,12 @@
   margin: 0;
 }
 
+/* Section headings are set in normal case, not the uppercase inherited from .mona. */
+h1.title,
+h2.title {
+  text-transform: none;
+}
+
 .figures {
   display: flex;
   gap: 48px;
