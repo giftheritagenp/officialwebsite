@@ -7,10 +7,10 @@
    colour are the brand's own — Mona Sans (wdth 75) in ink with the second
    half in rust, Geist Mono for the copy.
 
-   Height matches the hero's convention: fill the viewport below the fixed
-   header (100vh/100svh minus the header, minus the mobile tab bar), but grow
-   instead of clipping if a short landscape screen needs the room.
-   ============================================================ */
+   Height is deliberately short: the panel is a compact brand statement, so it
+   sits at 50vh rather than filling the viewport like the hero does. 50svh
+   keeps the same size when the browser chrome collapses on mobile.
+  ============================================================ */
 
 .section {
   position: relative;
@@ -19,9 +19,9 @@
   overflow: hidden;
   background: var(--bone);
   text-align: center;
-  min-height: calc(100vh - var(--header-h));
-  min-height: calc(100svh - var(--header-h));
-  padding-block: clamp(56px, 11vh, 132px);
+  height: 50vh;
+  height: 50svh;
+  padding-block: clamp(40px, 7vh, 96px);
 }
 
 /* Decorative rings, drawn once as SVG so they stay crisp at any size and cost
@@ -111,13 +111,6 @@
 }
 
 @media (max-width: 1199.98px) {
-  .section {
-    /* 72px is the fixed bottom tab bar on phones and tablets; stop above it so
-       the sentence is never sat on. */
-    min-height: calc(100vh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px));
-    min-height: calc(100svh - var(--header-h) - 72px - env(safe-area-inset-bottom, 0px));
-  }
-
   .copy {
     max-width: 40ch;
   }
