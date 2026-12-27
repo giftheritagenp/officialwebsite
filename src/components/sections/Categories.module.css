@@ -1,5 +1,6 @@
 .section {
   padding-block: 120px calc(120px + var(--home-section-bottom-space));
+  background: #f8f9fa;
 }
 
 /* Five categories: three across, then the final two widen to fill the row

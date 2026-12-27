@@ -9,7 +9,7 @@ import { MotionLink } from "@/lib/motionLink";
 import { motion } from "framer-motion";
 import { enterContainer, enterItem } from "@/lib/motion";
 
-/** Journal — 3-col cards (image 400×340 on bone, panel on surface bg). */
+/** Journal — 3-col cards (image 400×340 on bone, panel on #f8f9fa section bg). */
 export function Journal({ articles }: { articles: JournalArticle[] }) {
   if (!articles.length) return null;
   return (
