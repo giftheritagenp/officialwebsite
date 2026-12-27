@@ -239,6 +239,13 @@ h2.title {
     padding-top: 36px;
     padding-bottom: 28px;
   }
+  /* The homepage headline "Made for Moments" wraps to two lines at 64px on
+     phones. Scale it with the viewport so it stays on one line on mobile,
+     while collection heroes keep the fixed 64px size — their longer titles
+     are meant to wrap to two lines. */
+  .hero:not(.collectionHero) .title {
+    font-size: min(64px, 14vw);
+  }
   .eyebrow {
     margin-bottom: 18px;
   }
