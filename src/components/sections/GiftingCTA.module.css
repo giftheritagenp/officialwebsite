@@ -31,6 +31,12 @@
   margin: 0;
 }
 
+/* Section headings are set in normal case, not the uppercase inherited from .mona. */
+h1.title,
+h2.title {
+  text-transform: none;
+}
+
 .lede {
   font-family: var(--font-switzer);
   font-size: 15px;
