@@ -31,7 +31,7 @@ export const Testimonials: CollectionConfig = {
     },
     {
       name: "content", type: "textarea", label: "Content", required: true, maxLength: 180,
-      admin: { description: "Keep the quote concise so it fits the existing cards on phones." },
+      admin: { description: "Cards grow to fit the quote on phones, tablets and desktop; a concise quote just keeps the row of cards more even." },
     },
     { name: "boughtProduct", type: "text", label: "Bought Product", required: true, maxLength: 90 },
   ],

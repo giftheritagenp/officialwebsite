@@ -8,7 +8,10 @@ import { enterContainer, enterItem } from "@/lib/motion";
 
 /**
  * Reviews — rating headline (count-up) plus a horizontal snap scroller
- * of bordered 340×515 cards (quote / name / city / item bought).
+ * of bordered cards (quote / name / city / item bought). Card width is
+ * responsive (340px on desktop, fluid below) and height is a min-height
+ * floor only — cards grow with their copy on every screen size rather
+ * than clipping it. See Reviews.module.css.
  * The section shows nothing until real testimonials exist in the CMS.
  */
 export function Reviews({ reviews }: { reviews: HomepageTestimonials }) {

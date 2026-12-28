@@ -57,17 +57,25 @@ async function homepage(page) {
       label: section.querySelector('h2')?.textContent?.trim(),
       figures: [...section.querySelectorAll('[class*="figureValue"]')].map((node) => node.textContent.trim()),
       captions: [...section.querySelectorAll('[class*="figureCaption"]')].map((node) => node.textContent.trim()),
-      cards: cards.map((card) => ({
-        name: card.querySelector('figcaption [class*="name"]')?.textContent?.trim(),
-        bought: card.querySelector('figcaption [class*="bought"]')?.textContent?.trim(),
-        quote: card.querySelector('blockquote')?.textContent?.trim(),
-        stars: card.querySelector('[class*="stars"]')?.textContent?.trim(),
-        rating: card.querySelector('[class*="stars"]')?.getAttribute("aria-label"),
-        width: card.getBoundingClientRect().width,
-        height: card.getBoundingClientRect().height,
-        images: card.querySelectorAll("img").length,
-        quoteOverflows: card.querySelector('blockquote').scrollHeight > card.querySelector('blockquote').clientHeight + 1,
-      })),
+      cards: cards.map((card) => {
+        const cardRect = card.getBoundingClientRect();
+        const captionRect = card.querySelector('figcaption')?.getBoundingClientRect();
+        return {
+          name: card.querySelector('figcaption [class*="name"]')?.textContent?.trim(),
+          bought: card.querySelector('figcaption [class*="bought"]')?.textContent?.trim(),
+          quote: card.querySelector('blockquote')?.textContent?.trim(),
+          stars: card.querySelector('[class*="stars"]')?.textContent?.trim(),
+          rating: card.querySelector('[class*="stars"]')?.getAttribute("aria-label"),
+          width: cardRect.width,
+          height: cardRect.height,
+          images: card.querySelectorAll("img").length,
+          quoteOverflows: card.querySelector('blockquote').scrollHeight > card.querySelector('blockquote').clientHeight + 1,
+          // The caption (name / bought) must sit inside the card border —
+          // the old fixed-height mobile card clipped it below the edge.
+          captionInside: Boolean(captionRect) &&
+            captionRect.bottom <= cardRect.bottom + 1 && captionRect.top >= cardRect.top - 1,
+        };
+      }),
     };
   });
 }
@@ -97,7 +105,7 @@ try {
   check("rating rejects values outside one to five", await rejected({
     customerName: "Invalid", rating: "6", content: "No", boughtProduct: "Unknown",
   }) === 400);
-  check("content is bounded to fit the current mobile cards", await rejected({
+  check("content length is bounded", await rejected({
     customerName: "Too long", rating: "5", content: "x".repeat(181), boughtProduct: "Soap",
   }) === 400);
 
@@ -161,8 +169,8 @@ try {
     one.cards[0]?.name === firstData.customerName && one.cards[0].quote === `“${firstData.content}”` &&
     one.cards[0].bought === `Bought: ${firstData.boughtProduct}` &&
     one.cards[0].stars === "★★★☆☆" && one.cards[0].rating === "3 out of 5 stars" &&
-    one.cards[0].images === 0 && !one.cards[0].quoteOverflows &&
-    one.cards[0].width === 340 && one.cards[0].height === 515, JSON.stringify(one.cards[0]));
+    one.cards[0].images === 0 && !one.cards[0].quoteOverflows && one.cards[0].captionInside &&
+    one.cards[0].width === 340 && one.cards[0].height >= 515, JSON.stringify(one.cards[0]));
   check("homepage summary uses real CMS rating and count, not the sample 4.9/312",
     one.figures[1] === String(recordsBefore.totalDocs + 1) &&
     one.captions[1] === (recordsBefore.totalDocs ? "customer testimonials" : "customer testimonial") &&
@@ -190,8 +198,30 @@ try {
 
   await page.setViewport({ width: 390, height: 844 });
   const mobile = await homepage(page);
-  check("mobile card keeps its original 260 × 323 dimensions without quote overflow",
-    mobile.cards.every((card) => card.width === 260 && card.height === 323 && !card.quoteOverflows));
+  // Cards are device-responsive now: width tracks the viewport (72vw,
+  // clamped 260–320px) and height is a 360px floor that grows with the
+  // copy — never the old fixed 260×323 that clipped long quotes. Every
+  // card must fit its copy fully inside the border at this size.
+  check("mobile cards are fluid-width, at least 360px tall, with nothing clipped",
+    mobile.cards.length > 0 && mobile.cards.every((card) =>
+      card.width >= 260 && card.width <= 320 && card.height >= 360 &&
+      !card.quoteOverflows && card.captionInside), JSON.stringify(mobile.cards.map((c) => [Math.round(c.width), Math.round(c.height)])));
+
+  // Small tablet in portrait (768px falls in the ≤809 fluid band) and
+  // tablet in landscape (1024px, the 810–1199 band) previously inherited
+  // phone/desktop fixed heights; both must grow with their copy too.
+  await page.setViewport({ width: 768, height: 1024 });
+  const smallTablet = await homepage(page);
+  check("portrait tablet cards fit their copy without clipping",
+    smallTablet.cards.length > 0 && smallTablet.cards.every((card) =>
+      card.width <= 340 && card.height >= 360 && !card.quoteOverflows && card.captionInside),
+    JSON.stringify(smallTablet.cards.map((c) => [Math.round(c.width), Math.round(c.height)])));
+  await page.setViewport({ width: 1024, height: 768 });
+  const tablet = await homepage(page);
+  check("landscape tablet cards fit their copy without clipping",
+    tablet.cards.length > 0 && tablet.cards.every((card) =>
+      card.width <= 340 && card.height >= 460 && !card.quoteOverflows && card.captionInside),
+    JSON.stringify(tablet.cards.map((c) => [Math.round(c.width), Math.round(c.height)])));
 
   for (const id of [...createdIds].reverse()) {
     await api("DELETE", `testimonials/${id}`);

@@ -116,7 +116,7 @@ for (const width of WIDTHS) {
 }
 
 const pad = (v, n = 7) => String(v ?? "—").padEnd(n);
-const row = (label, getter, expectedFor, tolerance = 1) => {
+const row = (label, getter, expectedFor, tolerance = 1, minimum = false) => {
   const cells = results.map((r) => {
     const actual = getter(r);
     const expected = expectedFor(r.width);
@@ -124,7 +124,9 @@ const row = (label, getter, expectedFor, tolerance = 1) => {
       expected === undefined || expected === null
         ? "?"
         : typeof expected === "number" && typeof actual === "number"
-          ? Math.abs(actual - expected) <= tolerance
+          // minimum=true: actual may legitimately exceed the expected floor
+          // (review cards grow past their min-height with long quotes).
+          ? (minimum ? actual >= expected - tolerance : Math.abs(actual - expected) <= tolerance)
             ? "ok"
             : "MISMATCH"
           : String(actual) === String(expected)
@@ -154,8 +156,18 @@ row("btn radius", (r) => r.btnRadius, () => "0px");
 console.log("");
 row("category card h", (r) => r.catCardH, (w) => (w >= 1200 ? 640 : w >= 810 ? 420 : 440));
 console.log("");
-row("review card w", (r) => r.reviewW, (w) => (w >= 1200 ? 340 : w >= 810 ? 340 : 260));
-row("review card h", (r) => r.reviewH, (w) => (w >= 1200 ? 515 : w >= 810 ? 515 : 323));
+// Review cards are fluid below desktop: width = clamp(300px, 38vw, 340px)
+// at tablet, clamp(260px, 72vw, 320px) on phone/small tablet, and
+// clamp(240px, 78vw, 260px) under 360px. Heights are min-height floors
+// (515/460/360/340) — cards grow past them with long quotes, so the
+// height row asserts "at least the floor", never an exact fixed height.
+row("review card w", (r) => r.reviewW, (w) =>
+  w >= 1200 ? 340
+  : w >= 810 ? Math.round(Math.min(340, Math.max(300, w * 0.38)))
+  : w > 359.98 ? Math.round(Math.min(320, Math.max(260, w * 0.72)))
+  : Math.round(Math.min(260, Math.max(240, w * 0.78))));
+row("review card h", (r) => r.reviewH, (w) =>
+  w >= 1200 ? 515 : w >= 810 ? 460 : w > 359.98 ? 360 : 340, 1, true);
 row("ig columns / slider", (r) => r.igCols, (w) => (w >= 1200 ? 6 : w >= 810 ? 3 : "slider"));
 row("ig tile h", (r) => r.igTileH, (w) =>
   w >= 1200 ? 300 : w >= 810 ? 338 : Math.round(Math.max(220, Math.min(w * 0.72, 320))));

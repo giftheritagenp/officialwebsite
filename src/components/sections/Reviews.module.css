@@ -61,6 +61,9 @@ h2.title {
 
 .scroller {
   display: flex;
+  /* Every card stretches to the tallest card in the row, so the rail stays
+     even while its height follows the longest quote (see .card). */
+  align-items: stretch;
   gap: 16px;
   margin-top: 48px;
   overflow-x: auto;
@@ -78,7 +81,15 @@ h2.title {
 
 .card {
   flex: 0 0 340px;
-  height: 515px;
+  /* min-height, never a fixed height: 515px is the desktop design floor for
+     a short quote, but the card must grow past it when a quote (up to the
+     CMS's 180 characters), a long name or a long "bought" line wraps onto
+     more lines — narrower cards wrap onto still more. With a fixed height
+     that extra copy spilled past the border and was clipped by the
+     scroller on phones and tablets. Height is auto here, so the flex
+     scroller stretches every card to the tallest one in the row. */
+  height: auto;
+  min-height: 515px;
   margin: 0;
   scroll-snap-align: start;
   background: transparent;
@@ -101,8 +112,12 @@ h2.title {
   font-size: 17px;
   line-height: 1.55;
   color: var(--ink);
-  /* takes the slack so the caption stays pinned to the card's bottom edge */
+  /* takes the slack so the caption stays pinned to the card's bottom edge;
+     its content box can only grow the card taller, never shrink to clip */
   flex: 1;
+  /* blockquote is not in the global overflow-wrap list; long unbroken
+     words must wrap inside the card instead of forcing it wider */
+  overflow-wrap: anywhere;
 }
 
 .caption {
@@ -119,6 +134,8 @@ h2.title {
   font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--ink);
+  /* names/cities come from the CMS (up to 80 chars) — wrap, don't overflow */
+  overflow-wrap: anywhere;
 }
 
 .bought {
@@ -127,6 +144,9 @@ h2.title {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted);
+  /* product names run to 90 chars in the CMS and wrap over several lines
+     on a narrow card; the card grows with them (see .card) */
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1199.98px) {
@@ -135,6 +155,15 @@ h2.title {
   }
   .figureValue {
     font-size: 40px;
+  }
+  /* Tablet (810–1199px): this breakpoint previously had no card rule at
+     all, so tablets inherited the desktop card unchanged. The width now
+     scales with the viewport (capped at the 340px desktop width, floored
+     so text keeps a readable measure) and the height floor drops to
+     460px — the card still grows past the floor for long quotes. */
+  .card {
+    flex-basis: clamp(300px, 38vw, 340px);
+    min-height: 460px;
   }
 }
 
@@ -154,18 +183,35 @@ h2.title {
   .scroller {
     margin-top: 32px;
     gap: 12px;
-  }
-  .scroller {
-    gap: 12px;
     padding-inline: var(--pad-x);
     margin-inline: calc(var(--pad-x) * -1);
   }
+  /* Phone / small tablet (≤809px, incl. 768px tablets in portrait): the
+     width tracks the viewport — 72vw between a 260px floor and a 320px
+     cap — so a card always fits the screen with the next card peeking in
+     to hint at the scroll, and a portrait tablet gets properly wide
+     cards instead of a phone-sized 260px one. min-height replaces the
+     old fixed 323px, which long quotes (180 chars wrap to ~8 lines in a
+     narrow card, plus a wrapping name/bought line) overflowed and were
+     clipped against: 360px is now only a floor, and the card grows to
+     whatever its copy needs on any device. */
   .card {
-    flex-basis: 260px;
-    height: 323px;
+    flex-basis: clamp(260px, 72vw, 320px);
+    min-height: 360px;
     padding: 20px;
   }
   .quote {
     font-size: 15px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  /* Smallest phones (≤359px): keep the card inside the 320px-minimum
+     viewport with the tighter page padding from globals.css, and trim
+     the inner padding so the quote keeps as much measure as possible. */
+  .card {
+    flex-basis: clamp(240px, 78vw, 260px);
+    min-height: 340px;
+    padding: 18px;
   }
 }
