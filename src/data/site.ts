@@ -79,6 +79,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "About", href: "/about" },
       { label: "Journal", href: "/journal" },
+      { label: "Giveaway 🎁", href: "/giveaway" },
     ],
   },
   {
