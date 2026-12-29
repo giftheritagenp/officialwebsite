@@ -1,17 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { PDFDocument } from "pdf-lib";
+
 import { deliveryChargeFor, formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../src/data/site.ts";
 import { bankPaymentInfo, BANK_NOTE, SAMPLE_ACCOUNT_NUMBER } from "../../src/lib/checkout/bank-payment.ts";
 import { validateCheckoutCustomer } from "../../src/lib/checkout/customer-details.ts";
 import { syncOrderCustomer } from "../../src/collections/Orders.ts";
 import { orderSaveErrorLog } from "../../src/lib/checkout/order-save-error.ts";
+import { createReceiptPdf } from "../../src/lib/receipt-pdf.ts";
+import { createReceiptToken, verifyReceiptToken } from "../../src/lib/receipt-token.ts";
+import { makeOrderReceipt } from "../../src/lib/receipts.ts";
 
 const customer = {
   name: "  Sita Gurung  ", email: "  SITA@example.com  ", phone: "+977 9812345678",
   city: "Kathmandu", preferredDeliveryLocation: "Home in Baluwatar",
   address: "Baluwatar, Ward 4, House 12", nearbyLandmark: "Next to the park",
   deliveryInstructions: "Call before arrival",
+};
+
+const receiptInput = {
+  orderNumber: "GHN-TEST01", createdAt: "2026-12-29T10:00:00.000Z",
+  customerName: "Sita नेपाल", customerEmail: "sita@example.com", phone: "+977 9812345678",
+  city: "Kathmandu", preferredDeliveryLocation: "Home in Baluwatar",
+  address: "Baluwatar, Ward 4, House 12", nearbyLandmark: "Next to the park",
+  deliveryInstructions: "Call before arrival",
+  items: [{ title: "Hand-poured candle", variant: "Medium", price: 1850, quantity: 2 }],
+  subtotal: 3700, discountCode: "GIFT", discountAmount: 370, shipping: 150, total: 3480,
+  paymentMethod: "online", paymentVerified: false, status: "pending",
 };
 
 test("guest delivery details are validated, normalized and include the requested location and landmark", () => {
@@ -161,4 +177,48 @@ test("sample QR/account or missing configuration cannot accept a bank-transfer o
   assert.equal(configured.qrImage, qr.url);
   assert.equal(configured.bankBranch, "");
   assert.equal(configured.note, BANK_NOTE);
+});
+
+test("order receipts use the saved snapshot and Nepal delivery dates", () => {
+  const receipt = makeOrderReceipt(receiptInput);
+  assert.equal(receipt.orderNumber, "GHN-TEST01");
+  assert.equal(receipt.orderDate, "29 December 2026");
+  assert.equal(receipt.estimatedDelivery.from, "30 December 2026");
+  assert.equal(receipt.estimatedDelivery.to, "31 December 2026");
+  assert.equal(receipt.items[0].title, "Hand-poured candle");
+  assert.equal(receipt.total, 3480);
+  assert.equal(receipt.customerName, "Sita नेपाल");
+});
+
+test("receipt capabilities reject a changed order or a different signing secret", () => {
+  const token = createReceiptToken(42, "GHN-TEST01", "test-secret");
+  assert.deepEqual(verifyReceiptToken(token, "test-secret"), {
+    orderId: "42", orderNumber: "GHN-TEST01",
+  });
+  assert.equal(verifyReceiptToken(token, "another-secret"), null);
+  const [body, signature] = token.split(".");
+  const changed = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+  changed.orderNumber = "GHN-OTHER";
+  const changedBody = Buffer.from(JSON.stringify(changed)).toString("base64url");
+  assert.equal(verifyReceiptToken(`${changedBody}.${signature}`, "test-secret"), null);
+  assert.equal(verifyReceiptToken("not-a-token", "test-secret"), null);
+});
+
+test("receipt PDFs are valid, Unicode-capable and paginate long orders", async () => {
+  const receipt = makeOrderReceipt(receiptInput);
+  const pdf = await createReceiptPdf(receipt);
+  const document = await PDFDocument.load(pdf);
+  assert.equal(document.getPageCount(), 1);
+  assert.equal(document.getTitle(), "Order receipt GHN-TEST01");
+
+  const longOrder = makeOrderReceipt({
+    ...receiptInput,
+    address: "A very long delivery address ".repeat(20),
+    items: Array.from({ length: 40 }, (_, index) => ({
+      title: `Gift item ${index + 1}`, variant: "Medium", price: 1000, quantity: 1,
+    })),
+  });
+  const longPdf = await createReceiptPdf(longOrder);
+  const longDocument = await PDFDocument.load(longPdf);
+  assert.ok(longDocument.getPageCount() > 1);
 });
