@@ -7,18 +7,14 @@ import { deliveryChargeFor, formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE }
 import { productForLine, useCart } from "@/lib/cart";
 import type { PaymentInfo } from "@/lib/checkout/bank-payment";
 import { CHECKOUT_FIELD_LIMITS, validateCheckoutCustomer, type CheckoutCustomer } from "@/lib/checkout/customer-details";
+import type { PlacedOrderReceipt } from "@/lib/receipts";
 
+import { OrderReceiptPreview } from "./OrderReceiptPreview";
 import styles from "./checkout.module.css";
 
 type AppliedDiscount = { code: string; amount: number; label: string };
 type PaymentMethod = "online" | "cod";
-type Placed = {
-  orderNumber: string;
-  total: number;
-  paymentMethod: PaymentMethod;
-  shipping: number;
-  estimatedDelivery?: { ordered: string; from: string; to: string };
-};
+type Placed = PlacedOrderReceipt;
 
 export function CheckoutForm() {
   const { lines, subtotal, clear, ready } = useCart();
@@ -134,13 +130,9 @@ export function CheckoutForm() {
         setError(data.message ?? "Something went wrong. Please try again.");
         return;
       }
-      setOrder({
-        orderNumber: data.orderNumber,
-        total: data.total,
-        shipping: data.shipping,
-        paymentMethod: data.paymentMethod,
-        estimatedDelivery: data.estimatedDelivery,
-      });
+      // The server returns the validated receipt snapshot and its private
+      // download capability. The cart is cleared only after that succeeds.
+      setOrder(data.receipt as Placed);
       clear();
     } catch {
       setError("Could not reach the store. Check your connection and try again.");
@@ -156,7 +148,7 @@ export function CheckoutForm() {
         <h2 className={styles.successTitle}>Thank you.</h2>
         <p className={styles.successBody}>
           Order <strong>{order.orderNumber}</strong> has been received for{" "}
-          <strong>{formatPrice(order.total)}</strong>. We have your contact email ({form.email})
+          <strong>{formatPrice(order.total)}</strong>. We have your contact email ({order.customerEmail})
           if we need to update you about delivery.
         </p>
         {order.estimatedDelivery && (
@@ -173,14 +165,23 @@ export function CheckoutForm() {
           </p>
         ) : (
           <p className={styles.successCallout}>
-            Your receipt is with us. We check the transfer before the order leaves the workshop.
+            Your payment proof is with us. We check the transfer before the order leaves the workshop.
           </p>
         )}
+        <OrderReceiptPreview receipt={order} />
         <div className={styles.successActions}>
-          <Link href="/shop" className={styles.primaryAction}>
+          <a
+            href={`/api/receipt?token=${encodeURIComponent(order.receiptToken)}`}
+            className={styles.primaryAction}
+            download
+            referrerPolicy="no-referrer"
+          >
+            Download receipt (PDF)
+          </a>
+          <Link href="/shop" className={styles.secondaryAction}>
             Keep shopping
           </Link>
-          <Link href="/help" className={styles.secondaryAction}>
+          <Link href="/help" className={styles.helpAction}>
             Delivery &amp; returns
           </Link>
         </div>

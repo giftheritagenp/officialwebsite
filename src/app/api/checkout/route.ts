@@ -7,8 +7,9 @@ import { bankPaymentInfo } from "@/lib/checkout/bank-payment";
 import { validateCheckoutCustomer } from "@/lib/checkout/customer-details";
 import { orderSaveErrorLog } from "@/lib/checkout/order-save-error";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
+import { createReceiptToken } from "@/lib/receipt-token";
+import { makeOrderReceipt } from "@/lib/receipts";
 import { resolveDiscount } from "@/lib/discounts";
-import { deliveryDates } from "@/lib/delivery-estimate";
 
 type IncomingItem = { slug: string; size?: string; qty: number };
 type PaymentMethod = "online" | "cod";
@@ -207,16 +208,46 @@ export async function POST(request: Request) {
       }
     }
 
-    const estimatedDelivery = deliveryDates(order.createdAt);
+    const receipt = makeOrderReceipt({
+      orderNumber: order.orderNumber,
+      createdAt: order.createdAt,
+      customerName: name,
+      customerEmail: email,
+      phone,
+      city,
+      preferredDeliveryLocation,
+      address,
+      nearbyLandmark,
+      deliveryInstructions,
+      items: lines.map((line) => ({
+        title: line.title,
+        variant: line.variant,
+        price: line.price,
+        quantity: line.quantity,
+      })),
+      subtotal,
+      discountCode: discount.ok ? discount.code : "",
+      discountAmount: discount.amount,
+      shipping,
+      total,
+      paymentMethod,
+      paymentVerified: false,
+      status: "pending",
+    });
+    const receiptToken = createReceiptToken(order.id, receipt.orderNumber, payload.secret);
+
     return NextResponse.json({
       ok: true,
-      orderNumber: order.orderNumber,
-      estimatedDelivery,
-      total,
-      subtotal,
-      discount: discount.amount,
-      shipping,
-      paymentMethod,
+      // Keep the original fields for existing consumers, and add the complete
+      // receipt for the confirmation screen and its private PDF download.
+      orderNumber: receipt.orderNumber,
+      estimatedDelivery: receipt.estimatedDelivery,
+      total: receipt.total,
+      subtotal: receipt.subtotal,
+      discount: receipt.discountAmount,
+      shipping: receipt.shipping,
+      paymentMethod: receipt.paymentMethod,
+      receipt: { ...receipt, receiptToken },
       message:
         paymentMethod === "cod"
           ? `Keep Rs ${total.toLocaleString("en-IN")} ready at your delivery location.`
