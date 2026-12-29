@@ -210,6 +210,11 @@ test("receipt PDFs are valid, Unicode-capable and paginate long orders", async (
   const document = await PDFDocument.load(pdf);
   assert.equal(document.getPageCount(), 1);
   assert.equal(document.getTitle(), "Order receipt GHN-TEST01");
+  const fontObjects = [...document.context.enumerateIndirectObjects()]
+    .map(([, object]) => object.toString()).join("\n");
+  assert.match(fontObjects, /GeistMono-Regular/);
+  assert.match(fontObjects, /GeistMono-Bold/);
+  assert.match(fontObjects, /NotoSansDevanagari/);
 
   const longOrder = makeOrderReceipt({
     ...receiptInput,
