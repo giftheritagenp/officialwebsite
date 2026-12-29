@@ -7,6 +7,7 @@
   padding: clamp(22px, 4vw, 38px);
   color: var(--ink);
   background: var(--white);
+  font-family: var(--font-mono), monospace;
   border: 1px solid #cfcabf;
   box-shadow: 0 14px 34px #0e0e0e0d;
   font-size: 13px;
@@ -38,16 +39,16 @@
   height: 42px;
   color: var(--bone);
   background: var(--ink);
-  font-family: var(--font-mona), var(--font-switzer);
+  font-family: var(--font-mono), monospace;
   font-size: 20px;
-  font-variation-settings: "wdth" 75, "wght" 800;
+  font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 1;
 }
 
 .brandName {
   margin: 0;
-  font-family: var(--font-mona), var(--font-switzer);
+  font-family: var(--font-mono), monospace;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.1;
