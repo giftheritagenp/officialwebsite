@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { deliveryChargeFor, formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/data/site";
-import { productForLine, useCart } from "@/lib/cart";
+import { lineUnitPrice, productForLine, useCart } from "@/lib/cart";
 import type { PaymentInfo } from "@/lib/checkout/bank-payment";
 import { CHECKOUT_FIELD_LIMITS, validateCheckoutCustomer, type CheckoutCustomer } from "@/lib/checkout/customer-details";
 import type { PlacedOrderReceipt } from "@/lib/receipts";
@@ -457,11 +457,7 @@ export function CheckoutForm() {
                   {product.name}
                   {line.size && line.size !== "One size" ? ` · ${line.size}` : ""} × {line.qty}
                 </span>
-                <span>
-                  {formatPrice(
-                    product.price ? Number(product.price.replace(/[^\d.]/g, "")) * line.qty : 0,
-                  )}
-                </span>
+                <span>{formatPrice(lineUnitPrice(line) * line.qty)}</span>
               </li>
             );
           })}

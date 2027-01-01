@@ -40,10 +40,19 @@ export function deliveryChargeFor(productValue: number) {
 
 export type ProductMedia = { type: "image" | "video"; src: string };
 
+/** One size/option row from the CMS "Variants" table. `price` is the variant's
+ * own price in NPR, or null when it inherits the product's base price. */
+export type ProductVariant = {
+  name: string;
+  price: number | null;
+};
+
 export type ProductDetail = {
   description: string;
   descriptionContent?: SerializedEditorState;
   sizes: string[];
+  /** Size names with their optional custom price, in CMS order. */
+  variants?: ProductVariant[];
   gallery: string[];
   // CMS products retain the editor's image/video gallery order. The
   // image-only `gallery` also supplies the product's SEO image and static fallback.

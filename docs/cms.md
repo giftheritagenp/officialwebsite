@@ -305,12 +305,38 @@ to Collection. The `/collection?category=` URLs and Shop filters still work.
 
 1. **Meta, slug & SEO** — slug, Meta Title/Description, Excerpt, Keywords, Canonical URL, Featured Image, noindex/nofollow and social overrides
 2. **Story & media** — rich-text story, photo/video gallery
-3. **Pricing & stock** — price, compare-at price, stock, SKU, low-stock threshold
-4. **Variants** — name, SKU, price, stock per variant
+3. **Pricing & stock** — base price, compare-at price, stock, SKU, low-stock threshold
+4. **Variants & per-size prices** — size name, variant SKU, per-variant price, stock
 5. **Size & weight** — length, width, height, weight, unit
 6. **Manufacturer** — name, country, contact, address
 7. **Occasion + collections** — on the *Gifting* tab
 8. **“Show in Bestsellers”** — on the *Gifting* tab
+
+#### Selling the same product at different prices per size
+
+Each row of **4 · Variants & per-size prices** is one size or option the customer
+picks. Put an amount in the row's **Price for this variant** to sell that size at
+its own price; leave it empty and the size inherits the **Base price** above.
+Nothing else needs changing — one rule prices the whole site:
+
+| Where | What the customer sees |
+|---|---|
+| Product page | “From Rs …” when sizes differ in price; the chosen size's exact price under the size buttons |
+| Bag and checkout summary | Each line uses its size's price |
+| `/api/checkout` | Re-resolves the size's price from the CMS and stores it on the order line, so the bag and browser can never set a price |
+| Order, receipt PDF and email | The price charged per line, with the size name |
+| Product structured data | The lowest chargeable price as the headline offer, plus one offer per sized variant |
+
+Rules worth knowing:
+
+- A variant price of `0`, blank, or text is **ignored** and falls back to the base
+  price — a typo can never make a product free.
+- Renaming a size after customers have it in their bag does not re-price their
+  bag: the old name no longer matches a variant, so that line falls back to the
+  base price and the customer pays the base price unless they re-select.
+- Per-variant **Stock** is recorded for your own tracking. Checkout still sells
+  against the product-level stock field.
+- Bags saved before per-size pricing existed keep working at the base price.
 
 Products with the bestseller flag checked are the only thing the homepage
 “Bestsellers” grid reads (up to eight checked products, newest first). Unchecking it removes the product on the next admin
@@ -479,7 +505,8 @@ checks the admin itself is untouched, then restores the previous values.
 
 - `/api/discount` validates a code against the CMS (active, expiry, minimum
   spend, usage limit) and returns the amount to deduct.
-- `/api/checkout` re-prices the bag from the catalogue, re-validates the code and
+- `/api/checkout` re-prices the bag from the catalogue (including each line's
+  size price, see the variants section above), re-validates the code and
   guest delivery fields, applies delivery, writes the order and increments the
   code's redemption count. Client prices are never trusted. Guests supply a
   name, email, reachable phone, city/district, preferred delivery location and

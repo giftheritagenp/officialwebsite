@@ -7,6 +7,7 @@ import { bankPaymentInfo } from "@/lib/checkout/bank-payment";
 import { validateCheckoutCustomer } from "@/lib/checkout/customer-details";
 import { orderSaveErrorLog } from "@/lib/checkout/order-save-error";
 import { getCmsOnlyProduct } from "@/lib/grouped-catalogue";
+import { variantUnitPrice } from "@/lib/variant-price";
 import { createReceiptToken } from "@/lib/receipt-token";
 import { makeOrderReceipt } from "@/lib/receipts";
 import { resolveDiscount } from "@/lib/discounts";
@@ -95,16 +96,19 @@ export async function POST(request: Request) {
     }
     // A client-side card snapshot is only for display. Resolve every item
     // and its price from the CMS here, never from localStorage or the POST.
-    const product = (await getCmsOnlyProduct(item.slug))?.product;
+    const cmsProduct = await getCmsOnlyProduct(item.slug);
+    const product = cmsProduct?.product;
     const qty = Math.floor(Number(item.qty));
     if (!product || !Number.isFinite(qty) || qty < 1 || qty > 20) {
       return NextResponse.json({ ok: false, message: "An item in your bag is unavailable." }, { status: 400 });
     }
+    // Each size may carry its own CMS price; a variant without one (or an
+    // unknown/legacy size) falls back to the product's base price.
     lines.push({
       slug: product.slug,
       title: product.name,
       variant: item.size ?? "",
-      price: parsePrice(product.price),
+      price: variantUnitPrice(parsePrice(product.price), cmsProduct?.detail.variants, item.size),
       quantity: qty,
     });
   }
