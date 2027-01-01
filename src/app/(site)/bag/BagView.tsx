@@ -9,7 +9,7 @@ import {
   deliveryChargeFor,
   formatPrice,
 } from "@/data/site";
-import { productForLine, useCart } from "@/lib/cart";
+import { lineUnitPrice, productForLine, useCart } from "@/lib/cart";
 import styles from "../inner.module.css";
 import bag from "./bag.module.css";
 
@@ -91,7 +91,7 @@ export function BagView() {
                       </button>
                     </div>
                   </div>
-                  <span className={bag.price}>{product.price}</span>
+                  <span className={bag.price}>{formatPrice(lineUnitPrice(line))}</span>
                 </li>
               );
             })}

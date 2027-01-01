@@ -3,7 +3,7 @@ import { getPayload } from "payload";
 import { cache } from "react";
 import type { SerializedEditorState } from "lexical";
 
-import { formatPrice, type ProductDetail, type ProductMedia } from "@/data/site";
+import { formatPrice, type ProductDetail, type ProductMedia, type ProductVariant } from "@/data/site";
 import { type Product } from "@/data/home";
 import type { SeoValues } from "@/lib/seo-metadata";
 import { cachedRead } from "@/lib/storefront-cache";
@@ -35,7 +35,7 @@ type CmsProduct = {
   } | null;
   collections?: Ref[] | null;
   occasion?: Ref;
-  variants?: { name: string }[] | null;
+  variants?: { name: string; price?: number | null }[] | null;
   featuredBestSeller?: boolean | null;
 };
 
@@ -289,6 +289,25 @@ async function findProduct(slug: string) {
   return result.docs[0];
 }
 
+/** Size/variant rows from the CMS, keeping each variant's optional price.
+ * Duplicate names and the "one size"/"default" placeholders are skipped, the
+ * same way the size picker has always filtered them. */
+function productVariants(doc: CmsProduct): ProductVariant[] {
+  const seen = new Set<string>();
+  const variants: ProductVariant[] = [];
+  for (const variant of doc.variants ?? []) {
+    const name = variant.name?.trim();
+    if (!name || /^(default|one size)$/i.test(name) || seen.has(name)) continue;
+    seen.add(name);
+    const price = Number(variant.price);
+    variants.push({
+      name,
+      price: variant.price != null && Number.isFinite(price) && price > 0 ? price : null,
+    });
+  }
+  return variants;
+}
+
 /** Storefront card and detail page content for one product record. */
 function productFromDoc(doc: unknown): { product: Product; detail: ProductDetail } | null {
   if (!isCmsProduct(doc)) return null;
@@ -296,9 +315,8 @@ function productFromDoc(doc: unknown): { product: Product; detail: ProductDetail
   if (!product) return null;
   const images = photos(doc);
   const media = uploadedMedia(doc);
-  const sizes = [...new Set((doc.variants ?? [])
-    .map((variant) => variant.name.trim())
-    .filter((name) => name && !/^(default|one size)$/i.test(name)))];
+  const variants = productVariants(doc);
+  const sizes = variants.map((variant) => variant.name);
   const description = lexicalText(doc.story?.description).trim() || doc.meta?.excerpt?.trim() ||
     "Please contact us for the latest details about this piece.";
   const details = [
@@ -312,6 +330,7 @@ function productFromDoc(doc: unknown): { product: Product; detail: ProductDetail
       description,
       descriptionContent: serializedContent(doc.story?.description),
       sizes,
+      variants,
       gallery: images.length ? images : [PLACEHOLDER],
       media: media.length ? media : [{ type: "image", src: PLACEHOLDER }],
       details,

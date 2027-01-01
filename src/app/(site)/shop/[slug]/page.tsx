@@ -7,6 +7,8 @@ import { PageHead } from "@/components/layout/PageHead";
 import { BuyPanel } from "@/components/ui/BuyPanel";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { brand } from "@/data/home";
+import { formatPrice, parsePrice } from "@/data/site";
+import { unitPriceRange } from "@/lib/variant-price";
 import { getCmsProducts, getProductPage, lexicalText } from "@/lib/grouped-catalogue";
 import { blogContentConverters } from "@/components/blog/BlogContentBlocks";
 import { pageMetadata } from "@/lib/seo-metadata";
@@ -54,6 +56,11 @@ export default async function ProductPage({
   const showExcerpt = excerpt && detail.descriptionContent &&
     !lexicalText(detail.descriptionContent).includes(excerpt.replace(/\.$/, ""));
   const sku = detail.details.find((item) => item.label === "SKU")?.value;
+  // A product whose sizes are priced individually reads "From Rs …"; the exact
+  // amount appears as soon as a size is chosen.
+  const basePrice = parsePrice(product.price);
+  const { lowest: lowestPrice, highest: highestPrice } = unitPriceRange(basePrice, detail.variants);
+  const fromPrice = lowestPrice > 0 && highestPrice > lowestPrice;
   const related = (await getCmsProducts()).filter((p) => p.slug !== product.slug).slice(0, 4);
   const path = `/shop/${slug}`;
 
@@ -97,7 +104,9 @@ export default async function ProductPage({
             {product.category} — {sku}
           </p>
           <h1 className={styles.productName}>{product.name}</h1>
-          <span className={styles.price}>{product.price}</span>
+          <span className={styles.price}>
+            {fromPrice ? `From ${formatPrice(lowestPrice)}` : product.price}
+          </span>
           {showExcerpt && <p className={styles.copy}>{excerpt}</p>}
           {detail.descriptionContent ? (
             <div className={`${styles.copy} ${styles.productDescription}`}>
@@ -107,7 +116,7 @@ export default async function ProductPage({
             <p className={styles.copy}>{detail.description}</p>
           )}
 
-          <BuyPanel product={product} sizes={detail.sizes} />
+          <BuyPanel product={product} sizes={detail.sizes} variants={detail.variants} />
 
           <dl className={styles.specs}>
             {detail.details.map((d) => (

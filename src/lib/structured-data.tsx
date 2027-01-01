@@ -1,6 +1,7 @@
 import type { Product } from "@/data/home";
 import { brand, hero } from "@/data/home";
 import type { ProductDetail } from "@/data/site";
+import { lowestUnitPrice } from "@/lib/variant-price";
 import type { JournalArticle } from "@/lib/seo-content";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -137,10 +138,19 @@ export function productEntity(path: string, product: Product, detail: ProductDet
   // Only the primary image is known to depict this exact item. Some checked-in
   // hover/gallery images show another piece in the range, not an alternate view.
   const photo = product.imagePending ? undefined : photoUrl(detail.gallery[0] ?? product.img);
-  // The same display price is used by BuyPanel and checkout. Zero/invalid
+  // Prices are the same numbers BuyPanel and checkout use. The headline offer is
+  // the lowest chargeable price (the page reads "From Rs …" when sizes differ),
+  // and each individually priced size gets its own variant offer. Zero/invalid
   // prices have no merchant Offer; stock is deliberately not inferred.
   const amount = /^Rs\s+((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)$/.exec(product.price.trim())?.[1];
-  const price = amount ? Number(amount.replaceAll(",", "")) : 0;
+  const basePrice = amount ? Number(amount.replaceAll(",", "")) : 0;
+  const price = lowestUnitPrice(basePrice, detail.variants);
+  const variantOffers = (detail.variants ?? []).flatMap((variant) => {
+    const variantPrice = typeof variant.price === "number" && variant.price > 0
+      ? variant.price
+      : basePrice;
+    return variantPrice > 0 ? [{ variant, variantPrice }] : [];
+  });
   return {
     "@type": "Product",
     "@id": `${url}#product`,
@@ -152,6 +162,14 @@ export function productEntity(path: string, product: Product, detail: ProductDet
     ...(photo ? { image: [photo] } : {}),
     ...(Number.isFinite(price) && price > 0 ? {
       offers: { "@type": "Offer", url, priceCurrency: "NPR", price },
+    } : {}),
+    ...(variantOffers.length > 0 ? {
+      hasVariant: variantOffers.map(({ variant, variantPrice }) => ({
+        "@type": "Product",
+        name: `${product.name} — ${variant.name}`,
+        url,
+        offers: { "@type": "Offer", url, priceCurrency: "NPR", price: variantPrice },
+      })),
     } : {}),
   };
 }

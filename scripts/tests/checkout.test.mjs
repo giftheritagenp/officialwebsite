@@ -7,10 +7,12 @@ import { deliveryChargeFor, formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE }
 import { bankPaymentInfo, BANK_NOTE, SAMPLE_ACCOUNT_NUMBER } from "../../src/lib/checkout/bank-payment.ts";
 import { validateCheckoutCustomer } from "../../src/lib/checkout/customer-details.ts";
 import { syncOrderCustomer } from "../../src/collections/Orders.ts";
+import { lineUnitPrice } from "../../src/lib/cart.tsx";
 import { orderSaveErrorLog } from "../../src/lib/checkout/order-save-error.ts";
 import { createReceiptPdf } from "../../src/lib/receipt-pdf.ts";
 import { createReceiptToken, verifyReceiptToken } from "../../src/lib/receipt-token.ts";
 import { makeOrderReceipt } from "../../src/lib/receipts.ts";
+import { hasVariantPricing, lowestUnitPrice, unitPriceRange, variantUnitPrice } from "../../src/lib/variant-price.ts";
 
 const customer = {
   name: "  Sita Gurung  ", email: "  SITA@example.com  ", phone: "+977 9812345678",
@@ -226,4 +228,56 @@ test("receipt PDFs are valid, Unicode-capable and paginate long orders", async (
   const longPdf = await createReceiptPdf(longOrder);
   const longDocument = await PDFDocument.load(longPdf);
   assert.ok(longDocument.getPageCount() > 1);
+});
+
+test("a variant price is charged for the chosen size and the base price is the fallback", () => {
+  const variants = [
+    { name: "Small", price: 2500 },
+    { name: "Medium", price: 3200 },
+    { name: "Large", price: null },
+  ];
+  assert.equal(variantUnitPrice(2500, variants, "Medium"), 3200);
+  assert.equal(variantUnitPrice(2500, variants, "Large"), 2500); // empty price inherits base
+  assert.equal(variantUnitPrice(2500, variants, "medium"), 3200); // legacy cart casing
+  assert.equal(variantUnitPrice(2500, variants, "Gift box"), 2500); // unknown size -> base
+  assert.equal(variantUnitPrice(2500, variants, ""), 2500);
+  assert.equal(variantUnitPrice(2500, [], "Medium"), 2500);
+  assert.equal(variantUnitPrice(2500, null, "Medium"), 2500);
+  // Zero and nonsense variant prices are never free gifts.
+  assert.equal(variantUnitPrice(2500, [{ name: "Small", price: 0 }], "Small"), 2500);
+  assert.equal(variantUnitPrice(2500, [{ name: "Small", price: Number.NaN }], "Small"), 2500);
+  // A product with no base price still sells its priced variants.
+  assert.equal(variantUnitPrice(0, [{ name: "Small", price: 900 }], "Small"), 900);
+});
+
+test("the headline offer is the lowest chargeable price and only priced variants are flagged", () => {
+  assert.equal(lowestUnitPrice(2500, [{ name: "Small", price: 2500 }, { name: "Large", price: 4500 }]), 2500);
+  assert.equal(lowestUnitPrice(3000, [{ name: "Small", price: 2500 }]), 2500);
+  assert.equal(lowestUnitPrice(2500, []), 2500);
+  assert.equal(lowestUnitPrice(2500, null), 2500);
+  assert.equal(lowestUnitPrice(0, []), 0);
+  assert.equal(hasVariantPricing([{ name: "Small", price: null }]), false);
+  assert.equal(hasVariantPricing([{ name: "Small", price: 2500 }]), true);
+  assert.equal(hasVariantPricing([]), false);
+  // "From Rs …" appears exactly when the chargeable prices differ.
+  assert.deepEqual(unitPriceRange(2500, [{ name: "S", price: 2500 }, { name: "L", price: 4500 }]), { lowest: 2500, highest: 4500 });
+  assert.deepEqual(unitPriceRange(2500, [{ name: "S", price: 2500 }]), { lowest: 2500, highest: 2500 });
+  assert.deepEqual(unitPriceRange(2500, null), { lowest: 2500, highest: 2500 });
+  assert.deepEqual(unitPriceRange(0, []), { lowest: 0, highest: 0 });
+  // Every variant keeps a usable price: a variant without the standard shipping
+  // fee is still charged its own amount or the base price, never nothing.
+  const variants = [{ name: "Small", price: 2500 }, { name: "Medium", price: null }];
+  assert.ok(variantUnitPrice(2000, variants, "Small") > 0);
+  assert.ok(variantUnitPrice(2000, variants, "Medium") > 0);
+});
+
+test("bag lines carry the chosen size's price and old saved bags keep working", () => {
+  const product = { slug: "candle", name: "Candle", category: "Candles", price: "Rs 2,500", img: "/x.png", imgHover: "/x.png" };
+  assert.equal(lineUnitPrice({ slug: "candle", size: "Large", qty: 2, unitPrice: 4500, product }), 4500);
+  // Bags saved before per-size prices existed have no unitPrice.
+  assert.equal(lineUnitPrice({ slug: "candle", size: "Medium", qty: 1, product }), 2500);
+  assert.equal(lineUnitPrice({ slug: "candle", size: "Medium", qty: 1, product: undefined }), 0);
+  // A tampered/nonsense value falls back instead of zeroing the line.
+  assert.equal(lineUnitPrice({ slug: "candle", size: "Small", qty: 1, unitPrice: Number.NaN, product }), 2500);
+  assert.equal(lineUnitPrice({ slug: "candle", size: "Small", qty: 1, unitPrice: -100, product }), 2500);
 });

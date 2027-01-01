@@ -78,7 +78,13 @@ export const Products: CollectionConfig = {
               type: "group",
               label: "3 · Pricing & stock",
               fields: [
-                { name: "price", type: "number", required: true, min: 0 },
+                {
+                  name: "price", type: "number", required: true, min: 0, label: "Base price (Rs)",
+                  admin: {
+                    description:
+                      "The price for one-size products, and for any variant whose own price is left empty.",
+                  },
+                },
                 { name: "compareAtPrice", type: "number", min: 0, label: "Compare-at price" },
                 { name: "stock", type: "number", defaultValue: 0, min: 0 },
                 { name: "lowStockThreshold", type: "number", defaultValue: 5, min: 0 },
@@ -87,12 +93,33 @@ export const Products: CollectionConfig = {
             {
               name: "variants",
               type: "array",
-              label: "4 · Variants",
+              label: "4 · Variants & per-size prices",
+              labels: { singular: "Variant", plural: "Variants" },
+              admin: {
+                description:
+                  "Each row is one size or option shown on the product page. Put a price in a row to sell that size at its own price — leave it empty to use the base price above. The product page then reads “From …” and the bag, order and receipt use the size's price.",
+                initCollapsed: false,
+              },
               fields: [
-                { name: "name", type: "text", required: true },
-                { name: "sku", type: "text" },
-                { name: "price", type: "number", min: 0 },
-                { name: "stock", type: "number", defaultValue: 0, min: 0 },
+                {
+                  name: "name", type: "text", required: true, label: "Size / variant name",
+                  admin: { description: "The label customers pick, e.g. Small, Medium, Large, 250 g." },
+                },
+                { name: "sku", type: "text", label: "Variant SKU" },
+                {
+                  name: "price", type: "number", min: 0, label: "Price for this variant (Rs)",
+                  admin: {
+                    description:
+                      "Charged instead of the base price for this size. Leave empty to inherit the base price.",
+                  },
+                },
+                {
+                  name: "stock", type: "number", defaultValue: 0, min: 0, label: "Stock (reference)",
+                  admin: {
+                    description:
+                      "Recorded per size for your own tracking. Checkout still sells against the product's stock field.",
+                  },
+                },
               ],
             },
             {
